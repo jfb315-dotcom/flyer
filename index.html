@@ -1131,7 +1131,7 @@
             <button type="button" class="pill-btn slb-opt" data-ig-style="bold">Headline Banner</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="split">Color Block</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="frame">Framed Border</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="corner">Minimal Corner</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="corner">Photo wall</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="ribbon">Diagonal Ribbon</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="flyer">Whole Flyer</button>
           </div>
@@ -4590,7 +4590,7 @@
     // One thumbnail per post look, drawn by the same code as the post itself
     // (this listing's photo, accents, logo, cutout and branding), so what the
     // gallery shows is what the post will be.
-    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Minimal corner'], ['ribbon', 'Diagonal ribbon'], ['flyer', 'Whole flyer']];
+    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['flyer', 'Whole flyer']];
     function buildPostGallery() {
       const body = $('#galleryBody');
       const grid = document.createElement('div');
@@ -5287,7 +5287,7 @@
       bold:   'Headline Banner',
       split:  'Color Block',
       frame:  'Framed Border',
-      corner: 'Minimal Corner',
+      corner: 'Photo wall',
       ribbon: 'Diagonal Ribbon'
     };
 
@@ -5303,7 +5303,8 @@
       const agentPhone = val('agentPhone', '(555) 000-0000');
       const agentCompany = val('agentCompany', 'Brokerage Name');
       const statusText = status ? (status + (status === 'Open House' && openHouse ? ' &middot; ' + openHouse : '')) : '';
-      return { address, price, status, statusText, beds, baths, sqft, agentName, agentPhone, agentCompany };
+      const desc = val('shortDesc', 'Stunning open-concept home with modern updates, fully renovated kitchen, and fenced backyard.');
+      return { address, price, status, statusText, beds, baths, sqft, desc, agentName, agentPhone, agentCompany };
     }
 
     // A compact beds/baths/sqft row in white-on-dark, sized for the tight
@@ -5314,8 +5315,8 @@
       const ic = iconColor || (dark === false ? accentOnLight() : accentOnDark());
       const cell = (icon, num, label) => `
         <div style="display:flex;align-items:center;gap:5px;color:${numColor};white-space:nowrap">
-          <span style="display:inline-flex;color:${ic}">${icon}</span><span style="font-size:14px;font-weight:700;color:${numColor}">${num}</span>
-          <span style="font-size:8.5px;letter-spacing:1px;text-transform:uppercase;color:${labelColor}">${label}</span>
+          <span style="display:inline-flex;color:${ic}">${icon}</span><span style="font-size:${igCtx.H > 600 ? 18 : 16}px;font-weight:700;color:${numColor}">${num}</span>
+          <span style="font-size:9.5px;color:${labelColor}">${label}</span>
         </div>`;
       return `
         <div style="display:flex;align-items:center;justify-content:${justify || 'center'};gap:${gap || 18}px">
@@ -5416,16 +5417,16 @@
       const subColor = light ? '#4a453e' : 'rgba(255,255,255,0.86)';
       const accC = accentC || (light ? accentOnLight() : accentOnDark());
       const tall = igCtx.H > 600;
-      const photo = igCtx.wide ? 72 : (tall ? 104 : 88);
-      const nameSize = igCtx.wide ? 20 : (tall ? 26 : 23);
-      const subSize = igCtx.wide ? 11.5 : (tall ? 14 : 13);
-      const phoneSize = igCtx.wide ? 14 : (tall ? 18 : 16);
+      const photo = tall ? 76 : 62;
+      const nameSize = tall ? 21 : 18.5;
+      const subSize = tall ? 12.5 : 12;
+      const phoneSize = tall ? 16 : 14.5;
       return `
         <div style="display:flex;align-items:center;gap:${tall ? 16 : 13}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};align-self:${align === 'center' ? 'center' : 'stretch'}">
           ${headshotShowing() ? agentCutoutHTML(photo, !light, accC) : ''}
           <div style="min-width:0;text-align:left;line-height:1.2">
-            <div style="font-family:var(--font-serif);font-size:${nameSize}px;font-weight:800;color:${nameColor};overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.agentName}</div>
-            <div style="font-size:${subSize}px;color:${subColor};margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.agentCompany}</div>
+            <div style="font-family:var(--font-serif);font-size:${nameSize}px;font-weight:800;line-height:1.1;color:${nameColor};overflow-wrap:anywhere;max-height:2.25em;overflow:hidden">${f.agentName}</div>
+            <div style="font-size:${subSize}px;line-height:1.2;color:${subColor};margin-top:2px;overflow-wrap:anywhere;max-height:2.45em;overflow:hidden">${f.agentCompany}</div>
             <div style="font-size:${phoneSize}px;font-weight:800;color:${accC};margin-top:3px;white-space:nowrap">${f.agentPhone}</div>
           </div>
         </div>`;
@@ -5433,139 +5434,128 @@
     // A thin neutral rule, or a thick accent-colored one when given a color.
     const igRule = (dark, color) => `<div style="height:${color ? 3 : 1}px;background:${color || (dark === false ? 'rgba(28,26,23,0.15)' : 'rgba(255,255,255,0.22)')};align-self:stretch;flex-shrink:0"></div>`;
 
-    // Headline Banner: big status headline over the photo, info on a dark fade.
-    // The accent colors the headline, the price tag, the rules, icons and phone.
-    function buildIgBold(f, W, H, wide) {
-      const tall = H > 600;
-      const A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
-      const headline = exclaim(f.status || 'Just Listed');
-      const photo = `<div style="position:absolute;inset:0">${panImageFill(0)}</div>`;
-      const pill = `<span style="display:inline-block;background:${fill};color:${ink};padding:${tall ? '11px 28px' : '9px 24px'};font-size:${tall ? 19 : 17}px;letter-spacing:2.5px;text-transform:uppercase;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.4)">Listed at ${f.price}</span>`;
-      if (wide) {
-        return igShell(W, H, '#000', `
-          ${photo}
-          <div style="position:absolute;inset:0;background:linear-gradient(90deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.75) 40%, rgba(0,0,0,0) 66%)"></div>
-          <div class="ig-text" style="position:absolute;top:0;bottom:0;left:0;width:56%;padding:18px 24px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px">
-            <div style="font-family:var(--font-serif);font-style:italic;font-size:34px;font-weight:800;color:${A};line-height:1.05">${headline}</div>
-            ${pill}
-            <div style="font-size:12px;letter-spacing:0.8px;color:rgba(255,255,255,0.9)">${f.address}</div>
-            ${socialStatRow(f.beds, f.baths, f.sqft, true, 'flex-start', 14)}
-            ${igAgent(f, 36, 'left')}
-            ${socialBrand(true, 'left')}
-          </div>`);
-      }
-      return igShell(W, H, '#000', `
-        ${photo}
-        <div class="ig-text" style="position:absolute;top:0;left:0;right:0;padding:26px 24px 48px;background:linear-gradient(180deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.45) 65%, transparent 100%);text-align:center">
-          <div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 46 : 40}px;font-weight:800;color:${A};text-shadow:0 2px 14px rgba(0,0,0,0.55)">${headline}</div>
-          <div style="margin-top:10px">${pill}</div>
-        </div>
-        <div class="ig-text" style="position:absolute;left:0;right:0;bottom:0;padding:40px 22px 16px;background:linear-gradient(0deg, rgba(0,0,0,0.9) 55%, rgba(0,0,0,0.6) 80%, transparent 100%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
-          <div style="font-size:13px;letter-spacing:1px;color:rgba(255,255,255,0.92)">${f.address}</div>
-          ${socialStatRow(f.beds, f.baths, f.sqft)}
-          ${igAgent(f, H > 600 ? 46 : 40, 'center')}
-          ${igRule(true, A)}
-          ${socialBrand(true, 'center')}
-        </div>`);
+    /* ---------- Post looks ----------
+       Every look carries the same content, so a realtor never loses
+       information by choosing a look: up to four property photos, the status,
+       price, address, beds/baths/sqft, a trimmed description, the realtor,
+       financing options if ticked, and John's branding (Full = his whole
+       block, big; Minimal = the pre-approval line and one compliance line).
+       The photo area takes whatever height is left, so everything fits the
+       4:5 and 1:1 shapes. */
+    function postDescription(f) {
+      const max = igCtx.H > 600 ? 190 : 130;
+      let t = (f.desc || '').trim().replace(/\s+/g, ' ');
+      if (t.length > max) t = t.slice(0, max).replace(/\s+\S*$/, '').replace(/[,.;:\-–—]+$/, '') + '…';
+      return escapeHTML(t);
     }
-
-    // Color Block: photo plus a solid accent-color panel, all left-aligned.
-    // Lettering on the panel flips dark when the accent is light (white).
-    function buildIgSplit(f, W, H, wide) {
-      const tall = H > 600;
-      const fill = state.accent, ink = inkOn(fill), onDark = ink === '#ffffff';
-      const sub = onDark ? 'rgba(255,255,255,0.92)' : 'rgba(28,26,23,0.78)';
-      const chip = f.statusText ? `<div style="position:absolute;top:16px;left:16px;background:${fill};color:${ink};padding:10px 22px;font-size:14px;letter-spacing:2.2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.35)">${f.statusText}</div>` : '';
-      const info = `
-        <div>
-          <div style="font-family:var(--font-serif);font-size:${tall ? 42 : 36}px;font-weight:800;line-height:1.05">${f.price}</div>
-          <div style="font-size:13px;color:${sub};margin-top:3px;word-break:break-word">${f.address}</div>
-        </div>
-        ${socialStatRow(f.beds, f.baths, f.sqft, onDark, 'flex-start', 14, ink)}
-        ${igAgent(f, wide ? 32 : 38, 'left', onDark, ink)}
-        ${igRule(onDark, ink)}
-        ${socialBrand(onDark, 'left', ink)}`;
-      if (wide) {
-        return igShell(W, H, fill, `
-          <div style="position:relative;width:56%;flex-shrink:0">${panImageFill(0)}${chip}</div>
-          <div class="ig-text" style="flex:1;min-width:0;color:${ink};padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:8px">${info}</div>`, 'display:flex');
-      }
-      return igShell(W, H, fill, `
-        <div style="position:relative;flex:1;min-height:0">${panImageFill(0)}${chip}</div>
-        <div class="ig-text" style="flex-shrink:0;color:${ink};padding:18px 24px;display:flex;flex-direction:column;gap:10px">${info}</div>`, 'display:flex;flex-direction:column');
+    function postPhotoCount() { return Math.min(4, Math.max(1, state.photos.length)); }
+    function collageCell(i, x, y, w, h) {
+      return `<div style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;padding:1.5px;box-sizing:border-box"><div style="position:relative;width:100%;height:100%;overflow:hidden">${panImageFill(i)}</div></div>`;
     }
-
-    // Framed Border: photo matted on cream, everything centered. The accent
-    // colors the photo frame, the badge, the price and the rule.
-    function buildIgFrame(f, W, H, wide) {
-      const tall = H > 600;
-      const A = accentOnLight(), ink = inkOn(A);
-      const badge = f.statusText ? `<div style="position:absolute;top:14px;right:14px;background:${A};color:${ink};padding:9px 20px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.3)">${f.statusText}</div>` : '';
-      const text = `
-        <div style="font-family:var(--font-serif);font-size:${tall ? 24 : 22}px;font-weight:700;word-break:break-word;line-height:1.2">${f.address}</div>
-        <div style="font-family:var(--font-serif);font-size:${tall ? 40 : 34}px;font-weight:800;color:${A};line-height:1.05">${f.price}</div>
-        ${socialStatRow(f.beds, f.baths, f.sqft, false, 'center', 16)}
-        ${igAgent(f, wide ? 32 : 38, 'center', false)}
-        ${igRule(false, A)}
-        ${socialBrand(false, 'center')}`;
-      const frame = `<div style="position:relative;border:4px solid ${A};${wide ? 'width:52%;flex-shrink:0' : 'flex:1;min-height:0'}">${panImageFill(0)}${badge}</div>`;
-      if (wide) {
-        return igShell(W, H, '#faf8f4', `${frame}
-          <div class="ig-text" style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;text-align:center">${text}</div>`,
-          'display:flex;gap:18px;padding:18px;color:#1c1a17');
-      }
-      return igShell(W, H, '#faf8f4', `${frame}
-        <div class="ig-text" style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px 10px 0">${text}</div>`,
-        'display:flex;flex-direction:column;padding:26px 26px 20px;color:#1c1a17');
+    // kind: 'strip' = one big photo with the rest in a row beneath; 'stack' = one
+    // big photo on the left with the rest stacked on the right; 'grid' = an even grid.
+    function collage(kind) {
+      const n = postPhotoCount();
+      let cells = '';
+      if (n === 1) cells = collageCell(0, 0, 0, 100, 100);
+      else if (kind === 'strip') {
+        const strip = igCtx.H > 600 ? 26 : 30, w = 100 / (n - 1);
+        cells = collageCell(0, 0, 0, 100, 100 - strip);
+        for (let i = 1; i < n; i++) cells += collageCell(i, (i - 1) * w, 100 - strip, w, strip);
+      } else if (kind === 'stack') {
+        const x = n === 2 ? 60 : 62, h = 100 / (n - 1);
+        cells = collageCell(0, 0, 0, x, 100);
+        for (let i = 1; i < n; i++) cells += collageCell(i, x, (i - 1) * h, 100 - x, h);
+      } else if (n === 2) cells = collageCell(0, 0, 0, 50, 100) + collageCell(1, 50, 0, 50, 100);
+      else if (n === 3) cells = collageCell(0, 0, 0, 56, 100) + collageCell(1, 56, 0, 44, 50) + collageCell(2, 56, 50, 44, 50);
+      else cells = collageCell(0, 0, 0, 50, 50) + collageCell(1, 50, 0, 50, 50) + collageCell(2, 0, 50, 50, 50) + collageCell(3, 50, 50, 50, 50);
+      return `<div style="position:absolute;inset:-1.5px">${cells}</div>`;
     }
-
-    // Minimal Corner: the whole photo, with a floating left-aligned card that
-    // has an accent stripe, an accent price and an accent status tag.
-    function buildIgCorner(f, W, H, wide) {
-      const tall = H > 600;
-      const A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
-      const pill = f.statusText ? `<div style="position:absolute;top:20px;right:20px;background:${fill};color:${ink};padding:10px 24px;border-radius:30px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.35)">${f.statusText}</div>` : '';
-      return igShell(W, H, '#000', `
-        <div style="position:absolute;inset:0">${panImageFill(0)}</div>
-        ${pill}
-        <div class="ig-text" style="position:absolute;left:16px;bottom:16px;width:${wide ? 350 : W - 32}px;background:rgba(10,10,10,0.7);border-left:8px solid ${fill};border-radius:10px;padding:${wide ? '12px 16px' : '16px 18px'};box-shadow:0 8px 24px rgba(0,0,0,0.4);display:flex;flex-direction:column;gap:${wide ? 7 : 9}px;color:#fff">
-          <div>
-            <div style="font-family:var(--font-serif);font-size:${wide ? 28 : (tall ? 40 : 36)}px;font-weight:800;line-height:1.05;color:${A}">${f.price}</div>
-            <div style="font-size:12.5px;color:rgba(255,255,255,0.88);margin-top:3px;word-break:break-word">${f.address}</div>
+    function statusChip(f, fill, ink) {
+      return f.statusText ? `<div style="position:absolute;top:14px;left:14px;z-index:6;background:${fill};color:${ink};padding:9px 20px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.35)">${f.statusText}</div>` : '';
+    }
+    // John's block, big: his photo, name, title, phone and website.
+    function johnBlock(text, strong, acc) {
+      const L = CONFIG.lender, tall = igCtx.H > 600, ph = tall ? 76 : 62;
+      return `
+        <div style="display:flex;align-items:center;gap:11px;min-width:0">
+          <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${ph}px;height:${ph}px;flex-shrink:0" />
+          <div style="min-width:0;line-height:1.25;color:${text}">
+            <div style="font-family:var(--font-serif);font-size:${tall ? 19 : 16.5}px;font-weight:800;color:${strong};white-space:nowrap">${L.name}</div>
+            <div style="font-size:${tall ? 12 : 11}px;white-space:nowrap">${L.title}</div>
+            <div style="font-size:${tall ? 16 : 14.5}px;font-weight:800;color:${acc};white-space:nowrap;margin-top:2px">${L.phone}</div>
+            <div style="font-size:${tall ? 11.5 : 10.5}px;white-space:nowrap">${L.siteDisplay}</div>
           </div>
-          ${socialStatRow(f.beds, f.baths, f.sqft, true, 'flex-start', 14)}
-          ${igAgent(f, wide ? 28 : 34, 'left')}
-          ${igRule(true, A)}
-          ${socialBrand(true, 'left')}
-        </div>`);
+        </div>`;
+    }
+    // The information panel under the photos, the same on every look.
+    // o: bg, ink (main text), sub (softer text), acc (accent text), dark (light-on-dark text),
+    //    rule (accent rule color), showPrice, priceColor, align, pad
+    function postPanel(f, o) {
+      const tall = igCtx.H > 600, L = CONFIG.lender;
+      const full = state.igBrand !== 'minimal', center = o.align === 'center';
+      const ink = o.ink, sub = o.sub, acc = o.acc, dark = o.dark;
+      const fin = financingLine();
+      const finLine = fin ? `<div style="font-size:${tall ? 11.5 : 10.5}px;line-height:1.4;color:${sub}"><strong style="color:${acc}">Financing options to explore:</strong> ${fin}</div>` : '';
+      const price = o.showPrice === false ? '' : `<div style="font-family:var(--font-serif);font-size:${tall ? 42 : 34}px;font-weight:800;line-height:1.02;color:${o.priceColor || ink}">${f.price}</div>`;
+      const addr = `<div style="font-size:${tall ? 14 : 13}px;color:${sub};margin-top:${price ? 3 : 0}px;word-break:break-word;line-height:1.25">${f.address}</div>`;
+      const stats = socialStatRow(f.beds, f.baths, f.sqft, dark, center ? 'center' : 'flex-end', 14, o.iconColor);
+      const head = center
+        ? `<div>${price}${addr}</div>${stats}`
+        : `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0">${price}${addr}</div>${stats}</div>`;
+      const desc = `<div style="font-size:${tall ? 13 : 12}px;line-height:1.45;color:${sub}">${postDescription(f)}</div>`;
+      const agent = igAgent(f, 0, center && !full ? 'center' : 'left', dark, acc);
+      const row = full
+        ? `<div style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0">${agent}</div><div style="width:1px;align-self:stretch;background:rgba(128,128,128,0.4)"></div><div style="flex:1;min-width:0">${johnBlock(sub, ink, acc)}</div></div>`
+        : agent;
+      const comp = `<div style="display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:${tall ? 10 : 9.5}px;color:${sub};${center ? 'justify-content:center' : ''}"><img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" /><span style="white-space:nowrap">${L.company} NMLS #${L.companyNmls}</span><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span>${ehoMark(sub, 9, tall ? 10 : 9.5)}</div>`;
+      return `<div class="ig-text" data-post-panel="1" style="flex-shrink:0;background:${o.bg};padding:${o.pad || (tall ? '16px 22px 14px' : '12px 20px 10px')};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${ink};text-align:${center ? 'center' : 'left'}">${head}${desc}${finLine}${igRule(dark, o.rule)}${row}${ctaLine(sub, ink, tall ? 12 : 11)}${comp}</div>`;
+    }
+    const REGION = 'position:relative;flex:1;min-height:0;overflow:hidden';
+
+    // Headline banner: a big headline and price tag on the photo, a row of photos beneath, deep slate panel.
+    function buildIgBold(f, W, H) {
+      const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
+      const pill = `<span style="display:inline-block;background:${fill};color:${ink};padding:${tall ? '9px 24px' : '7px 20px'};font-size:${tall ? 17 : 15}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.4)">Listed at ${f.price}</span>`;
+      const top = `<div style="position:absolute;top:0;left:0;right:0;z-index:6;padding:${tall ? '20px 22px 36px' : '14px 20px 28px'};background:linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.4) 62%, transparent 100%);text-align:center"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 42 : 34}px;font-weight:800;color:${A};text-shadow:0 2px 14px rgba(0,0,0,0.55);line-height:1.1">${exclaim(f.status || 'Just Listed')}</div><div style="margin-top:8px">${pill}</div></div>`;
+      return igShell(W, H, '#24404C', `
+        <div style="${REGION}">${collage('strip')}${top}</div>
+        ${postPanel(f, { bg: '#24404C', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
-    // Diagonal Ribbon: a wide corner ribbon on the photo and an accent panel.
-    function buildIgRibbon(f, W, H, wide) {
-      const tall = H > 600;
+    // Color block: one big photo with the rest stacked beside it, solid accent panel.
+    function buildIgSplit(f, W, H) {
       const fill = state.accent, ink = inkOn(fill), onDark = ink === '#ffffff';
-      const sub = onDark ? 'rgba(255,255,255,0.92)' : 'rgba(28,26,23,0.78)';
-      const headline = f.status || 'Just Listed';
-      const ribbon = `<div style="position:absolute;z-index:6;top:52px;left:-86px;width:340px;transform:rotate(-45deg);background:${fill};color:${ink};text-align:center;padding:11px 0;font-size:16px;letter-spacing:3px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.45)">${headline}</div>`;
-      const info = `
-        <div>
-          <div style="font-family:var(--font-serif);font-size:${tall ? 40 : 34}px;font-weight:800;line-height:1.05">${f.price}</div>
-          <div style="font-size:13px;color:${sub};margin-top:3px;word-break:break-word">${f.address}</div>
-        </div>
-        ${socialStatRow(f.beds, f.baths, f.sqft, onDark, 'flex-start', 14, ink)}
-        ${igAgent(f, wide ? 32 : 38, 'left', onDark, ink)}`;
-      const strip = `<div class="ig-text" style="flex-shrink:0;background:#14141a;padding:10px ${wide ? 16 : 22}px">${socialBrand(true, 'left')}</div>`;
-      const photo = `<div style="position:relative;overflow:hidden;${wide ? 'width:56%;flex-shrink:0' : 'flex:1;min-height:0'}">${panImageFill(0)}${ribbon}</div>`;
-      if (wide) {
-        return igShell(W, H, fill, `${photo}
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column;color:${ink}">
-            <div class="ig-text" style="flex:1;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;gap:8px">${info}</div>
-            ${strip}
-          </div>`, 'display:flex');
-      }
-      return igShell(W, H, '#14141a', `${photo}
-        <div class="ig-text" style="flex-shrink:0;background:${fill};color:${ink};padding:16px 22px;display:flex;flex-direction:column;gap:9px">${info}</div>
-        ${strip}`, 'display:flex;flex-direction:column');
+      return igShell(W, H, fill, `
+        <div style="${REGION}">${collage('stack')}${statusChip(f, fill, ink)}</div>
+        ${postPanel(f, { bg: fill, ink, sub: onDark ? 'rgba(255,255,255,0.9)' : 'rgba(36,64,76,0.88)', acc: ink, dark: onDark, rule: ink })}`, 'display:flex;flex-direction:column');
+    }
+
+    // Framed border: the photos in an accent frame on cream, everything centered.
+    function buildIgFrame(f, W, H) {
+      const tall = H > 600, A = accentOnLight(), ink = inkOn(A);
+      const badge = f.statusText ? `<div style="position:absolute;top:14px;right:14px;z-index:6;background:${A};color:${ink};padding:9px 20px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.3)">${f.statusText}</div>` : '';
+      return igShell(W, H, '#faf8f4', `
+        <div style="${REGION};margin:${tall ? '22px 22px 0' : '16px 20px 0'};border:4px solid ${A}">${collage('grid')}${badge}</div>
+        ${postPanel(f, { bg: 'transparent', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A, align: 'center' })}`, 'display:flex;flex-direction:column;color:#1c1a17');
+    }
+
+    // Photo wall: the photos edge to edge in an even grid with a price tag on them, dark panel.
+    function buildIgCorner(f, W, H) {
+      const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
+      const tag = `<div style="position:absolute;z-index:6;left:0;bottom:${tall ? 18 : 12}px;background:${fill};color:${ink};padding:8px 22px 8px 20px;font-family:var(--font-serif);font-size:${tall ? 34 : 28}px;font-weight:800;line-height:1.05;box-shadow:0 4px 14px rgba(0,0,0,0.4)">${f.price}</div>`;
+      return igShell(W, H, '#14141a', `
+        <div style="${REGION}">${collage('grid')}${statusChip(f, fill, ink)}${tag}</div>
+        ${postPanel(f, { bg: '#14141a', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
+    }
+
+    // Diagonal ribbon: a wide corner ribbon over the photos, white panel.
+    function buildIgRibbon(f, W, H) {
+      const fill = state.accent, ink = inkOn(fill), A = accentOnLight();
+      const ribbon = `<div style="position:absolute;z-index:6;top:52px;left:-86px;width:340px;transform:rotate(-45deg);background:${fill};color:${ink};text-align:center;padding:11px 0;font-size:16px;letter-spacing:3px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.45)">${f.status || 'Just Listed'}</div>`;
+      return igShell(W, H, '#ffffff', `
+        <div style="${REGION}">${collage('stack')}${ribbon}</div>
+        ${postPanel(f, { bg: '#ffffff', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
     // Preview of the "whole flyer on blurred photo" image (the real file is
@@ -6296,7 +6286,7 @@
       $$('[data-ig-format]').forEach(b => { b.classList.toggle('active', !whole && b.dataset.igFormat === state.igFormat); b.disabled = whole; });
       $$('[data-ig-brand]').forEach(b => b.classList.toggle('active', b.dataset.igBrand === state.igBrand));
       $('#slbNote').textContent = whole ? 'Whole Flyer is always portrait.' : '';
-      $('#brandNote').textContent = state.igBrand === 'minimal' ? 'Minimal: the pre-approval line (text 3131) and the NMLS and Equal Housing line.' : 'Full: the pre-approval line plus John’s photo, title, both NMLS numbers, phone and website. Financing options show above if ticked.';
+      $('#brandNote').textContent = state.igBrand === 'minimal' ? 'Minimal: the pre-approval line (text 3131) and the NMLS and Equal Housing line.' : 'Full: John’s photo, name, title, phone and website, big, plus the pre-approval line and the NMLS and Equal Housing line.';
       $$('[data-photo-accent]').forEach(b => b.classList.toggle('active', hasAccent(b.dataset.photoAccent)));
       const n = (state.accents || []).length;
       $('#accentNote').textContent = hasAccent('beachgrass') ? 'Beach grass shows on the Facebook & Instagram posts; the others also show on the printed flyer.'

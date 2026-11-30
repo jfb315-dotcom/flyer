@@ -40,3 +40,9 @@ Minimal branding line: "Get pre-approved & qualified by John Bischof at Home Mor
 - Browse all designs opens on what is being previewed: post view shows the six post looks, drawn by the same code as the post (photo, accents, logo, cutout, branding); printed view shows the 25 printed designs. A tab switches between them.
 - Branding: Full = pre-approval line + John's photo, title, both NMLS numbers, phone, site, Equal Housing. Minimal = pre-approval line + one NMLS / Equal Housing line.
 - Phone: a small live preview is pinned at the top while scrolling the right-hand controls, hidden while the real preview is on screen.
+
+## Post looks redesigned (30 Nov 2026)
+
+Every look now carries the same content: up to 4 property photos, status, price, address, beds/baths/sqft, a trimmed description (190 characters portrait, 130 square), the realtor, financing options if ticked, and John's branding. Full = John's photo, name, title, phone and website next to the realtor, big, plus the pre-approval line and the NMLS and Equal Housing line. Minimal = the realtor, the pre-approval line and the NMLS and Equal Housing line.
+
+Looks: Headline banner (hero plus a row of photos, deep slate), Color block (hero with photos stacked beside it, accent panel), Framed border (photos in an accent frame, cream, centered), Photo wall (even photo grid with a price tag, dark), Diagonal ribbon (ribbon over the photos, white), Whole flyer. "Minimal corner" became "Photo wall" (the floating card could not hold this much content).
