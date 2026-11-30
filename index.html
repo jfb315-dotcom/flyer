@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-title" content="FlyerGen" />
+  <meta name="theme-color" content="#345A6B" />
+  <link rel="icon" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>FlyerGen Nexus – Provided by John Bischof | Home Mortgage Solutions LLC</title>
   <!--
     OFFLINE SUPPORT: these try a local copy first (works with no signal at a
@@ -29,19 +32,24 @@
   <script src="assets/js/gif.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js';document.head.appendChild(s);"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --accent: #b8863f;
-      --accent-glow: rgba(184, 134, 63, 0.35);
-      --bg-dark: #07090e;
-      --bg-panel: rgba(13, 17, 23, 0.85);
-      --bg-card: rgba(22, 27, 34, 0.7);
-      --border: rgba(48, 54, 61, 0.8);
-      --text: #f0f6fc;
-      --text-muted: #8b949e;
+      /* Home Mortgage Solutions brand (john.hmsloan.com) */
+      --accent: #E0DA82;            /* gold */
+      --on-accent: #24404C;         /* deep slate text on gold */
+      --accent-glow: rgba(255, 255, 255, 0.14);
+      --slate: #345A6B;             /* header, surfaces */
+      --bg-dark: #24404C;           /* deep slate page */
+      --bg-panel: #24404C;
+      --bg-card: rgba(255, 255, 255, 0.07);
+      --bg-stage: #1b3039;          /* behind the flyer preview */
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #ffffff;
+      --text-muted: #C5CFDC;
       --success: #3fb950;
-      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-ui: 'Source Sans 3', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-head: 'Poppins', 'Source Sans 3', system-ui, sans-serif;
       --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
       --font-flyer: 'Inter', system-ui, -apple-system, sans-serif;
     }
@@ -50,9 +58,6 @@
     body {
       font-family: var(--font-ui);
       background: var(--bg-dark);
-      background-image:
-        radial-gradient(circle at 10% 10%, rgba(184, 134, 63, 0.04) 0%, transparent 40%),
-        radial-gradient(circle at 90% 90%, rgba(139, 92, 246, 0.04) 0%, transparent 40%);
       color: var(--text);
       height: 100vh;
       overflow: hidden;
@@ -60,41 +65,34 @@
       flex-direction: column;
     }
 
-    /* HEADER */
+    /* HEADER (matches john.hmsloan.com: slate bar, logo, divider, gold NMLS line) */
     .header {
-      background: rgba(10, 14, 20, 0.9);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      background: var(--slate);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
-      height: 78px;
+      min-height: 84px;
       z-index: 10;
     }
     .header-left { display: flex; align-items: center; gap: 16px; }
-    .header-accent-bar {
-      width: 4px; height: 50px; background: var(--accent); border-radius: 2px;
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-    .header-photo-square { width: 54px; height: 54px; border-radius: 50%; }
-    .header-text h1 {
-      font-size: 24px; font-weight: 800; color: var(--accent);
-      line-height: 1.1; letter-spacing: -0.5px; text-shadow: 0 0 15px var(--accent-glow);
-    }
-    .header-text .provided { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .header-text .company { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 0.5px; }
+    .hdr-logo { height: 64px; width: auto; display: block; }
+    .header-text { border-left: 1px solid rgba(255, 255, 255, 0.35); padding-left: 16px; }
+    .header-text h1 { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: #fff; line-height: 1.15; }
+    .header-text .provided { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .header-text .provided strong { color: #fff; }
+    .header-text .provided .nmls { color: var(--accent); font-weight: 600; }
 
     .color-swatches { display: flex; gap: 8px; align-items: center; }
     .swatch {
       width: 22px; height: 22px; border-radius: 50%; cursor: pointer;
-      border: 2px solid transparent; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid rgba(255, 255, 255, 0.4); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .swatch:hover { transform: scale(1.2); }
     .swatch.active { border-color: #fff; box-shadow: 0 0 12px currentColor; }
-    .swatch-white { border-color: rgba(255,255,255,0.35); }
-    .swatch-white.active { border-color: var(--accent); box-shadow: 0 0 0 2px #fff; }
+        .swatch-white.active { border-color: var(--accent); box-shadow: 0 0 0 2px #fff; }
     .custom-color-wrap {
       position: relative; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; padding: 3px 12px 3px 4px;
@@ -127,7 +125,7 @@
     }
     .section { margin-bottom: 24px; }
     .section-title {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px;
+      font-family: var(--font-head); font-size: 14px; font-weight: 700;
       color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
     }
     .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
@@ -138,7 +136,7 @@
 
     .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
     .form-group { flex: 1; margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
+    .form-group label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 5px; font-weight: 500; }
 
     input[type="text"], input[type="number"], input[type="tel"], input[type="email"], textarea, select {
       width: 100%; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
@@ -157,7 +155,7 @@
       cursor: pointer; transition: all 0.2s; background: var(--bg-card);
     }
     .upload-zone:hover, .upload-zone.dragover {
-      border-color: var(--accent); background: rgba(184, 134, 63, 0.06); box-shadow: inset 0 0 15px var(--accent-glow);
+      border-color: var(--accent); background: rgba(224, 218, 130, 0.06); box-shadow: inset 0 0 15px var(--accent-glow);
     }
     .upload-zone p { font-size: 12px; color: var(--text-muted); }
     .photo-thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
@@ -205,21 +203,22 @@
     .thumb-wrap:hover .thumb-move, .thumb-move:focus-visible { opacity: 1; }
     @media (hover: none) { .thumb-move { opacity: 0.9; } }
     .thumb-hero-tag {
-      position: absolute; bottom: 3px; left: 3px; background: var(--accent); color: #fff;
-      font-size: 8px; font-weight: 800; letter-spacing: 0.5px; padding: 1px 5px; border-radius: 3px; text-transform: uppercase;
+      position: absolute; bottom: 3px; left: 3px; background: var(--accent); color: var(--on-accent);
+      font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 3px;
     }
 
     /* PHOTO SELECTOR PILLS (layout picker still uses this) */
     .photo-select-pills { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .pill-btn {
-      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
-      padding: 6px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; transition: all 0.15s;
+      background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(255, 255, 255, 0.3); color: #fff;
+      padding: 7px 14px; border-radius: 999px; font-family: var(--font-head); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
     }
-    .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+    .pill-btn.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 700; }
 
     /* REALTOR PORTAL BADGE BOX */
     .portal-banner {
-      background: linear-gradient(135deg, rgba(184, 134, 63, 0.15), rgba(22, 27, 34, 0.8));
+      background: linear-gradient(135deg, rgba(224, 218, 130, 0.15), rgba(255, 255, 255, 0.07));
       border: 1px solid var(--accent); border-radius: 10px; padding: 12px; margin-bottom: 16px;
       font-size: 11.5px; color: var(--text-muted); line-height: 1.4;
     }
@@ -230,7 +229,7 @@
     .agent-photo-wrap { position: relative; flex-shrink: 0; }
     .agent-photo-box {
       width: 58px; height: 70px; border-radius: 6px; overflow: hidden;
-      background: #21262d; border: 2px solid var(--border); position: relative; cursor: pointer;
+      background: #1b3039; border: 2px solid var(--border); position: relative; cursor: pointer;
     }
     .agent-photo-box img {
       width: 100%; height: 100%; object-fit: cover; position: absolute;
@@ -250,17 +249,16 @@
     /* BUTTONS */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer; border: none; transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 12px 18px; border-radius: 999px; font-family: var(--font-head); font-size: 14px; font-weight: 700;
+      cursor: pointer; border: none; transition: all 0.2s;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #8a6329); color: #fff; width: 100%; margin-bottom: 8px;
-      box-shadow: 0 0 15px var(--accent-glow);
+      background: var(--accent); color: var(--on-accent); width: 100%; margin-bottom: 8px;
     }
-    .btn-primary:hover { opacity: 0.95; box-shadow: 0 0 25px var(--accent-glow); }
+    .btn-primary:hover { background: #ece79a; }
     .btn-secondary {
-      background: var(--bg-card); color: var(--text); border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1.5px solid rgba(255, 255, 255, 0.55);
       width: 100%; margin-bottom: 8px;
     }
     .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
@@ -268,28 +266,28 @@
     .btn-text:hover { color: var(--accent); }
     .btn-link {
       background: transparent; border: none; color: var(--accent); font-size: 11px; font-weight: 600;
-      cursor: pointer; padding: 4px 0; text-transform: none; letter-spacing: 0; display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; padding: 4px 0; text-transform: none; display: inline-flex; align-items: center; gap: 5px;
     }
     .btn-link:hover { text-decoration: underline; }
 
     /* RIGHT PANEL */
-    .right-panel { flex: 1; display: flex; flex-direction: column; background: #04060a; overflow: hidden; position: relative; min-width: 0; }
+    .right-panel { flex: 1; display: flex; flex-direction: column; background: var(--bg-stage); overflow-x: hidden; overflow-y: auto; position: relative; min-width: 0; }
     .preview-toolbar {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: rgba(7, 9, 14, 0.5);
+      padding: 12px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: rgba(255, 255, 255, 0.04);
       flex-wrap: wrap; gap: 8px;
     }
     .preview-export-bar {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 10px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: rgba(7, 9, 14, 0.3);
+      padding: 10px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: rgba(255, 255, 255, 0.04);
     }
     .aspect-toggles { display: flex; gap: 6px; }
     .aspect-btn {
       padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
       background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; transition: all 0.2s;
     }
-    .aspect-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 10px var(--accent-glow); }
-    .live-label { font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .aspect-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .live-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
     .live-dot {
       width: 8px; height: 8px; background: var(--success); border-radius: 50%;
       box-shadow: 0 0 8px var(--success); animation: pulse 1.5s infinite;
@@ -303,25 +301,25 @@
       font-weight: 700;
     }
     @keyframes flashCta {
-      0%, 100% { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 0 0 var(--accent-glow); }
-      50% { background: transparent; color: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px 3px var(--accent-glow); }
+      0%, 100% { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+      50% { background: transparent; color: var(--accent); border-color: var(--accent); }
     }
     .section-highlight { animation: sectionHighlight 1.6s ease-out; }
     @keyframes sectionHighlight {
-      0% { box-shadow: 0 0 0 3px var(--accent-glow); background: rgba(184, 134, 63, 0.08); }
+      0% { box-shadow: 0 0 0 3px var(--accent-glow); background: rgba(224, 218, 130, 0.08); }
       100% { box-shadow: 0 0 0 0 transparent; background: transparent; }
     }
 
     .preview-container {
-      flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start;
+      flex: 0 0 auto; overflow-x: auto; display: flex; justify-content: center; align-items: flex-start;
       padding: 40px 20px; position: relative; min-width: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(184, 134, 63, 0.05) 0%, transparent 70%), #04060a;
+      background: radial-gradient(circle at 50% 50%, rgba(224, 218, 130, 0.05) 0%, transparent 70%), var(--bg-stage);
     }
 
     /* SMART HINT TOAST */
     .hint-toast {
       position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--accent); color: #f8fafc;
+      background: rgba(27, 48, 57, 0.97); border: 1px solid var(--accent); color: #f8fafc;
       padding: 8px 16px; border-radius: 8px; font-size: 11.5px; font-weight: 500;
       box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 50; display: flex; align-items: center; gap: 8px;
       opacity: 0; transition: opacity 0.4s ease; pointer-events: none; text-align: center; max-width: 90%;
@@ -331,7 +329,7 @@
     /* FLYER CANVAS */
     #flyer {
       width: 440px; background: #ffffff; color: #111827; border-radius: 4px; overflow: hidden;
-      box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 35px rgba(184, 134, 63, 0.18);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 35px rgba(224, 218, 130, 0.18);
       font-family: var(--font-flyer); transition: width 0.25s ease; flex-shrink: 0; word-break: break-word;
     }
     #flyer.square { width: 420px; }
@@ -350,12 +348,12 @@
     }
     .pan-edit-hint {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px;
-      background: rgba(15, 13, 10, 0.5); color: #fff; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      background: rgba(15, 13, 10, 0.5); color: #fff; font-size: 10px;
       opacity: 0; transition: opacity 0.15s ease; pointer-events: none; font-weight: 700;
     }
     .pan-container:hover .pan-edit-hint, .agent-pan-box:hover .pan-edit-hint, .co-agent-box:hover .pan-edit-hint { opacity: 1; }
     .coagent-block { margin-top: 4px; margin-bottom: 8px; }
-    .coagent-fields { border: 1px solid var(--border); border-radius: 10px; padding: 12px 12px 4px; margin-top: 6px; background: rgba(22, 27, 34, 0.4); }
+    .coagent-fields { border: 1px solid var(--border); border-radius: 10px; padding: 12px 12px 4px; margin-top: 6px; background: rgba(255, 255, 255, 0.07); }
 
     /* CURRENT LISTING BAR + PERSISTENT "LAST SAVED" INDICATOR */
     .listing-bar {
@@ -363,7 +361,7 @@
       border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
     }
     .listing-bar-info { flex: 1; min-width: 0; }
-    .listing-bar-label { font-size: 9.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); }
+    .listing-bar-label { font-size: 11.5px; color: var(--text-muted); }
     .listing-bar-name { font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
     .save-indicator { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
     .save-indicator .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
@@ -379,8 +377,8 @@
     .listings-head .btn { width: auto; margin: 0; padding: 9px 14px; font-size: 11px; }
     .listings-list { flex: 1; overflow-y: auto; margin-bottom: 16px; border-top: 1px solid var(--border); min-height: 80px; }
     .listing-row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
-    .listing-row.current { background: rgba(184, 134, 63, 0.08); }
-    .listing-thumb { width: 72px; height: 54px; border-radius: 6px; object-fit: cover; background: #161b22; border: 1px solid var(--border); flex-shrink: 0; }
+    .listing-row.current { background: rgba(224, 218, 130, 0.08); }
+    .listing-thumb { width: 72px; height: 54px; border-radius: 6px; object-fit: cover; background: #1b3039; border: 1px solid var(--border); flex-shrink: 0; }
     .listing-meta { flex: 1; min-width: 0; }
     .listing-addr { font-size: 13px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .listing-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -393,7 +391,7 @@
 
     /* BUSY OVERLAY (shown while multi-step exports render) */
     #busy-overlay { z-index: 10050; background: rgba(4, 6, 10, 0.97); }
-    #busy-overlay .busy-box { color: var(--text); font-size: 13px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 12px; }
+    #busy-overlay .busy-box { color: var(--text); font-size: 13px; display: flex; align-items: center; gap: 12px; }
     #busy-overlay .busy-spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -404,11 +402,11 @@
       font-family: var(--font-flyer); background: #1c1815; color: #ffffff;
     }
     #social-stage .pan-container { cursor: default; }
-    .export-group-label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin: 6px 0 6px; }
+    .export-group-label { font-size: 10px; color: var(--text-muted); margin: 6px 0 6px; }
     .export-divider { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
     .social-look-bar {
       display: flex; flex-direction: column; gap: 8px;
-      padding: 8px 24px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: rgba(7, 9, 14, 0.3);
+      padding: 8px 24px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; background: rgba(255, 255, 255, 0.04);
     }
     .slb-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .slb-row .live-label { min-width: 92px; }
@@ -432,10 +430,11 @@
        then the export buttons. */
     .post-options-bar {
       display: none; flex-direction: column; gap: 8px;
-      padding: 10px 24px; border-top: 1px solid var(--border); flex-shrink: 0; background: rgba(7, 9, 14, 0.3);
+      padding: 10px 24px; border-top: 1px solid var(--border); flex-shrink: 0; background: rgba(255, 255, 255, 0.04);
     }
     .social-view .post-options-bar { display: flex; }
-    .preview-export-bar { border-top: 1px solid var(--border); border-bottom: 0; }
+    .preview-export-bar { border-top: 1px solid var(--border); border-bottom: 0; position: sticky; bottom: 0; z-index: 20; background: #22404c; }
+    @media (max-width: 640px) { .preview-export-bar { position: static; background: transparent; } }
     .accent-row .color-swatches { gap: 10px; }
     .cutout-size { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
     .cutout-size input { width: 140px; accent-color: var(--accent); }
@@ -445,11 +444,14 @@
     #socialPreview .cutout-layer:hover, #socialPreview .cutout-layer.dragging { outline-color: rgba(255,255,255,0.7); }
     #socialPreview .cutout-layer.dragging { cursor: grabbing; }
     .photo-accent { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-    .accents-box { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: rgba(22, 27, 34, 0.35); }
-    .accents-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .accents-box { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: rgba(255, 255, 255, 0.07); }
+    .accents-box .slb-note { flex: 1 1 100%; }
+    .accents-head .slb-note { flex: 0 1 auto; }
+    #accentNote:empty { display: none; }
+    .accents-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1 1 100%; }
     .accents-head .btn-link { margin-left: auto; }
-    .accents-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .accents-sub { min-width: 70px; font-size: 10.5px; color: var(--text-muted); letter-spacing: 0.8px; text-transform: uppercase; }
+    .accents-group { display: contents; }
+    .accents-sub { flex: 0 0 auto; margin: 0 2px 0 8px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
     .accent-chip.active::before { content: "\2713  "; }
     @media (max-width: 640px) { .accents-sub { flex: 1 1 100%; } }
     .beach-grass { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1000 / 360; z-index: 5; pointer-events: none; }
@@ -462,22 +464,22 @@
     .fin-options { display: flex; flex-wrap: wrap; gap: 8px; }
     .fin-disclaimer {
       font-size: 11.5px; line-height: 1.5; color: var(--text-muted); margin: -2px 0 10px; padding: 8px 10px;
-      border-left: 3px solid var(--accent); background: rgba(184, 134, 63, 0.07); border-radius: 0 6px 6px 0;
+      border-left: 3px solid var(--accent); background: rgba(224, 218, 130, 0.07); border-radius: 0 6px 6px 0;
     }
     .fin-disclaimer strong { color: var(--text); }
     .price-slider { width: 100%; margin-top: 10px; accent-color: var(--accent); height: 28px; }
     .fin-chip {
       display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; cursor: pointer;
       background: var(--bg-card); border: 1px solid var(--border); font-size: 12.5px; color: var(--text);
-      text-transform: none; letter-spacing: 0; margin: 0;
+      text-transform: none; margin: 0;
     }
     .fin-chip input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
-    .fin-chip:has(input:checked) { border-color: var(--accent); background: rgba(184, 134, 63, 0.12); }
+    .fin-chip:has(input:checked) { border-color: var(--accent); background: rgba(224, 218, 130, 0.12); }
     .cutout-preview {
       height: 52px; width: auto; max-width: 80px; object-fit: contain; border-radius: 4px; border: 1px solid var(--border);
       background: repeating-conic-gradient(#2a3038 0% 25%, #1b2027 0% 50%) 50% / 12px 12px;
     }
-    .headshot-thumb { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); background: #21262d; }
+    .headshot-thumb { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); background: #1b3039; }
     .cutout-help { margin-top: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
     .cutout-help summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 4px 0; }
     .cutout-help p { margin: 6px 0 0; }
@@ -510,7 +512,7 @@
       background: var(--bg-panel); color: var(--text); padding: 24px; border-radius: 12px; width: 450px; max-width: 90%;
       box-shadow: 0 10px 40px rgba(0,0,0,0.9); border: 1px solid var(--accent); backdrop-filter: blur(10px);
     }
-    .modal-content h3 { margin-top: 0; color: var(--accent); font-size: 16px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .modal-content h3 { font-family: var(--font-head); margin-top: 0; color: var(--accent); font-size: 17px; margin-bottom: 6px; }
     .modal-content p { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
     .modal-content textarea { width: 100%; box-sizing: border-box; background: var(--bg-dark); color: var(--text); border: 1px solid var(--border); padding: 12px; font-size: 12px; border-radius: 8px; resize: none; margin-bottom: 16px; outline: none; }
     .modal-content textarea:focus { border-color: var(--accent); }
@@ -535,7 +537,7 @@
     /* DESIGN PICKER EXTRAS: browse-all + favorites stars on the pills */
     .design-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     .design-tools .pill-btn { color: var(--text); border-color: var(--accent); font-weight: 600; }
-    .design-tools .pill-btn:hover { background: rgba(184, 134, 63, 0.12); }
+    .design-tools .pill-btn:hover { background: rgba(224, 218, 130, 0.12); }
     .layout-option-btn { display: inline-flex; align-items: center; gap: 5px; }
     .fav-star {
       display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px;
@@ -557,7 +559,7 @@
       padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
       background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; transition: all 0.2s;
     }
-    .gview-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 10px var(--accent-glow); }
+    .gview-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .gallery-body { flex: 1; overflow-y: auto; margin-bottom: 16px; border-top: 1px solid var(--border); padding-top: 14px; min-height: 120px; }
     .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
     .gallery-card {
@@ -566,7 +568,7 @@
     }
     .gallery-card:hover, .gallery-card:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
     .gallery-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 12px var(--accent-glow); }
-    .gallery-thumb { position: relative; height: 210px; overflow: hidden; background: #0b0e13; }
+    .gallery-thumb { position: relative; height: 210px; overflow: hidden; background: #1b3039; }
     .gallery-flyer {
       position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none;
       background: #ffffff; color: #111827; font-family: var(--font-flyer); word-break: break-word; overflow: hidden;
@@ -588,11 +590,11 @@
       display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--border);
       cursor: pointer; font-size: 13px; color: var(--text);
     }
-    .gallery-row:hover, .gallery-row:focus-visible { background: rgba(184, 134, 63, 0.08); outline: none; }
+    .gallery-row:hover, .gallery-row:focus-visible { background: rgba(224, 218, 130, 0.08); outline: none; }
     .gallery-row.current { color: var(--accent); font-weight: 700; }
     .gallery-row .gallery-name { font-size: 13px; }
-    .gallery-row-tag { font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); flex-shrink: 0; }
-    .gallery-section-label { grid-column: 1 / -1; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); margin: 2px 0 -4px; }
+    .gallery-row-tag { font-size: 9.5px; color: var(--accent); flex-shrink: 0; }
+    .gallery-section-label { grid-column: 1 / -1; font-size: 10px; color: var(--text-muted); margin: 2px 0 -4px; }
     .gallery-list .gallery-section-label { margin: 10px 0 2px; }
     .gallery-list .gallery-section-label:first-child { margin-top: 0; }
 
@@ -608,7 +610,7 @@
       display: flex; align-items: center; gap: 10px; width: 100%; background: transparent; border: none; text-align: left;
       padding: 6px 2px; color: var(--text); font-size: 12.5px; cursor: pointer; border-radius: 6px; font-family: var(--font-ui);
     }
-    .checklist-item:hover { background: rgba(184, 134, 63, 0.07); }
+    .checklist-item:hover { background: rgba(224, 218, 130, 0.07); }
     .checklist-check {
       width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--text-muted); flex-shrink: 0;
       display: flex; align-items: center; justify-content: center; transition: all 0.2s;
@@ -646,7 +648,7 @@
       .modal-content.tour-card { left: 12px !important; right: 12px; top: auto !important; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; }
       .tour-spot { transition: none; }
     }
-    .tour-card .tour-step { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .tour-card .tour-step { font-size: 10px; color: var(--text-muted); margin-bottom: 6px; }
     .tour-card p { margin-bottom: 12px; }
     .tour-card .modal-btn-row { align-items: center; }
     .tour-card .btn { margin: 0; width: auto; padding: 10px 16px; font-size: 12px; }
@@ -683,7 +685,7 @@
       .layout-option-btn.pill-btn, .aspect-btn { padding: 9px 12px; font-size: 12px; }
       /* All 25 design pills would fill the whole preview pane on a phone, so
          here the row only keeps the design in use plus starred favorites;
-         everything else is one tap away in Browse All Designs. */
+         everything else is one tap away in Browse all designs. */
       #layoutPills .layout-option-btn:not(.active):not(.is-fav-pill) { display: none; }
       .mobile-only { display: block; }
 
@@ -711,8 +713,8 @@
 
       /* Header: stack the title and put the brand colors on their own row. */
       .header { height: auto; flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
-      .header-accent-bar, .header h1 span { display: none; }
-      .header-photo-square { width: 44px; height: 44px; }
+      .hdr-logo { height: 44px; }
+      .header-text { padding-left: 12px; }
       .header-text h1 { font-size: 21px; }
       .color-swatches { gap: 10px; }
       .swatch { width: 32px; height: 32px; }
@@ -751,7 +753,7 @@
       /* Floating button to jump between the form and the flyer. */
       .preview-jump {
         position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 60;
-        padding: 13px 18px; border-radius: 999px; border: 0; background: var(--accent); color: #fff;
+        padding: 13px 18px; border-radius: 999px; border: 0; background: var(--accent); color: var(--on-accent); font-family: var(--font-head);
         font-size: 15px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,0.5); cursor: pointer;
         transition: opacity 0.2s ease, transform 0.2s ease;
       }
@@ -775,15 +777,10 @@
 
   <header class="header">
     <div class="header-left">
-      <div class="header-accent-bar"></div>
-      <img id="headerPhoto" class="header-photo-square"
-           src="john-headshot.png"
-           onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2750%27 height=%2750%27 viewBox=%270 0 50 50%27%3E%3Crect width=%2750%27 height=%2750%27 fill=%27%23161b22%27/%3E%3Ctext x=%2725%27 y=%2730%27 text-anchor=%27middle%27 fill=%27%23b8863f%27 font-size=%2715%27 font-weight=%27bold%27 font-family=%27sans-serif%27%3EJB%3C/text%3E%3C/svg%3E'"
-           alt="John Bischof" />
+      <img class="hdr-logo" src="hms-logo.png" alt="Home Mortgage Solutions, LLC" />
       <div class="header-text">
-        <h1>FlyerGen <span style="font-size:12px;font-weight:400;color:var(--text-muted)">NEXUS</span></h1>
-        <div class="provided">Provided by <strong style="color:#f0f6fc">John Bischof</strong> <span class="mobile-hide">&middot; <button type="button" id="btnReplayTour" class="btn-link" title="Replay the quick walkthrough">Show me how this works</button></span></div>
-        <div class="company">Home Mortgage Solutions LLC</div>
+        <h1>FlyerGen</h1>
+        <div class="provided">Provided by <strong>John Bischof</strong> &middot; <span class="nmls">NMLS #165831</span> <span class="mobile-hide">&middot; <button type="button" id="btnReplayTour" class="btn-link" title="Replay the quick walkthrough">Show me how this works</button></span></div>
       </div>
     </div>
   </header>
@@ -791,28 +788,28 @@
   <div class="main">
     <aside class="left-panel">
       <!-- Desktop Shortcut -->
-      <button id="btn-save-desktop" class="btn btn-secondary mobile-hide" style="border-color: var(--accent); color: var(--accent); margin-bottom: 12px;">Save App Shortcut to Desktop</button>
-      <button type="button" id="btnHomeScreen" class="btn btn-secondary mobile-only" style="border-color: var(--accent); color: var(--accent); margin-bottom: 6px;">Add FlyerGen to Your Home Screen</button>
+      <button id="btn-save-desktop" class="btn btn-secondary mobile-hide" style="border-color: var(--accent); color: var(--accent); margin-bottom: 12px;">Save app shortcut to desktop</button>
+      <button type="button" id="btnHomeScreen" class="btn btn-secondary mobile-only" style="border-color: var(--accent); color: var(--accent); margin-bottom: 6px;">Add FlyerGen to your home screen</button>
       <div class="mobile-only" style="text-align:center;margin:0 0 12px"><button type="button" id="btnEmailLink" class="btn-link">Email me this link to use on my computer</button></div>
 
       <!-- Current listing + library -->
       <div class="listing-bar">
         <div class="listing-bar-info">
-          <div class="listing-bar-label">Current Listing</div>
+          <div class="listing-bar-label">Current listing</div>
           <div class="listing-bar-name" id="currentListingName">New listing</div>
           <div class="save-indicator unsaved" id="saveIndicator"><span class="save-dot"></span><span id="saveStatusText">Not saved yet</span></div>
         </div>
-        <button type="button" id="btnMyListings" class="btn btn-secondary">My Listings</button>
+        <button type="button" id="btnMyListings" class="btn btn-secondary">My listings</button>
       </div>
 
-      <!-- Start a new listing (the current one stays saved in My Listings) -->
-      <button id="btn-clear-form" class="btn btn-secondary" style="margin-bottom: 24px;">+ Start New Listing</button>
+      <!-- Start a new listing (the current one stays saved in My listings) -->
+      <button id="btn-clear-form" class="btn btn-secondary" style="margin-bottom: 24px;">+ Start new listing</button>
       <div class="mobile-only" style="text-align:center;margin:-16px 0 16px"><button type="button" id="btnReplayTourMobile" class="btn-link">Show me how this works</button></div>
 
       <!-- Getting-started checklist (checks itself off from real state) -->
       <div class="section" id="checklistSection" style="display:none">
         <div class="checklist-title-row">
-          <div class="section-title" id="checklistTitle">Steps to Your Flyer</div>
+          <div class="section-title" id="checklistTitle">Steps to your flyer</div>
           <button type="button" id="checklistHideBtn" class="btn-link" title="Hide this checklist (bring it back with &ldquo;Show me how this works&rdquo;)">Hide</button>
         </div>
         <div class="checklist-progress"><div class="checklist-progress-fill" id="checklistProgress"></div></div>
@@ -822,14 +819,14 @@
           <li><button type="button" class="checklist-item" data-step="design"><span class="checklist-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="checklist-label">Pick a design</span><span class="checklist-go">Show me</span></button></li>
           <li><button type="button" class="checklist-item" data-step="export"><span class="checklist-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="checklist-label">Download or share your flyer</span><span class="checklist-go">Show me</span></button></li>
         </ul>
-        <div class="checklist-done"><strong>All set!</strong> This flyer is finished. Start a new listing any time &mdash; this one stays saved in My Listings.</div>
+        <div class="checklist-done"><strong>All set!</strong> This flyer is finished. Start a new listing any time &mdash; this one stays saved in My listings.</div>
       </div>
 
       <!-- Status -->
       <div class="section" id="statusSection">
-        <div class="section-title">Campaign Status</div>
+        <div class="section-title">Campaign status</div>
         <div class="form-group">
-          <label>Listing Status Banner</label>
+          <label>Listing status banner</label>
           <select id="status">
             <option value="">None</option>
             <option value="Coming Soon">Coming Soon</option>
@@ -843,16 +840,16 @@
           <input type="text" id="statusCustom" maxlength="32" placeholder="Type your own, e.g. Back on Market" style="display:none;margin-top:8px" />
         </div>
         <div class="form-group">
-          <label>Event Schedule (optional)</label>
+          <label>Event schedule (optional)</label>
           <input type="text" id="openHouse" placeholder="Saturday 1–4 PM" />
         </div>
       </div>
 
       <!-- Property Details -->
       <div class="section" id="detailsSection">
-        <div class="section-title">Property Metrics</div>
+        <div class="section-title">Property metrics</div>
         <div class="form-group">
-          <label>Address / Title Header</label>
+          <label>Address / title header</label>
           <input type="text" id="address" placeholder="123 ABC Street" />
         </div>
         <div class="form-group">
@@ -863,15 +860,15 @@
         <div class="form-row">
           <div class="form-group"><label>Beds</label><input type="number" id="beds" placeholder="3" min="0" step="1" /></div>
           <div class="form-group"><label>Baths</label><input type="number" id="baths" placeholder="2.5" min="0" step="0.5" /></div>
-          <div class="form-group"><label>Sq Ft</label><input type="text" id="sqft" placeholder="2,100" /></div>
+          <div class="form-group"><label>Sq ft</label><input type="text" id="sqft" placeholder="2,100" /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>Year Built</label><input type="text" id="yearBuilt" placeholder="2015" /></div>
-          <div class="form-group"><label>Lot Size</label><input type="text" id="lotSize" placeholder="0.5 Acres" /></div>
+          <div class="form-group"><label>Year built</label><input type="text" id="yearBuilt" placeholder="2015" /></div>
+          <div class="form-group"><label>Lot size</label><input type="text" id="lotSize" placeholder="0.5 Acres" /></div>
           <div class="form-group"><label>HOA</label><input type="text" id="hoa" placeholder="$50/mo" /></div>
         </div>
         <div class="form-group">
-          <label>Main Summary Description</label>
+          <label>Main summary description</label>
           <textarea id="shortDesc" maxlength="350" placeholder="Stunning open-concept home with modern updates, fully renovated kitchen, new roof & HVAC (2024), and a fenced backyard with deck. Perfect for families looking for luxury and comfort."></textarea>
           <div class="char-count" id="descCount" aria-live="polite"></div>
         </div>
@@ -879,7 +876,7 @@
 
       <!-- Financing options the realtor recommends. Nothing ticked = no financing section on the flyer or posts. -->
       <div class="section" id="financingSection">
-        <div class="section-title">Financing Options to Explore</div>
+        <div class="section-title">Financing options to explore</div>
         <div class="fin-disclaimer"><strong>Your recommendation only.</strong> These are programs you suggest based on your own research. They are not a loan offer, approval or guarantee, and every buyer is subject to qualification.</div>
         <div class="fin-options" id="financingOptions">
           <label class="fin-chip"><input type="checkbox" value="conventional" /><span>Conventional</span></label>
@@ -893,7 +890,7 @@
 
       <!-- Photos -->
       <div class="section" id="photosSection">
-        <div class="section-title">Property Photos</div>
+        <div class="section-title">Property photos</div>
         <div class="upload-zone" id="photoZone">
           <p class="mobile-hide">Drag property photos here or click<br><small>Upload property showcase images</small></p>
           <p class="mobile-only upload-phone"><strong>+ Add Photos</strong><br><small>Pick several at once from your camera roll, or take new ones</small></p>
@@ -908,10 +905,10 @@
 
       <!-- Realtor Portal Mode -->
       <div class="section" id="realtorSection">
-        <div class="section-title">Realtor Partner Portal (Auto-Stored)</div>
+        <div class="section-title">Realtor partner portal (auto-stored)</div>
         <button type="button" id="realtorToggle" class="realtor-toggle mobile-only" aria-expanded="true"></button>
         <div class="portal-banner">
-          <strong>Private Realtor Session</strong>
+          <strong>Private realtor session</strong>
           Your info and headshot are saved on this device only, so they&rsquo;re ready for your next flyer. Nothing is uploaded or shared.
         </div>
         <div class="agent-row">
@@ -925,18 +922,18 @@
           </div>
           <div style="flex:1">
             <div class="form-group">
-              <label>Realtor Name</label>
+              <label>Realtor name</label>
               <input type="text" id="agentName" placeholder="Your Name" />
             </div>
             <div class="form-group">
-              <label>Brokerage / Agency Name</label>
+              <label>Brokerage / agency name</label>
               <input type="text" id="agentCompany" placeholder="Brokerage Name" />
             </div>
           </div>
         </div>
         <div class="form-row" style="margin-top:6px">
-          <div class="form-group"><label>Agent Phone</label><input type="tel" id="agentPhone" placeholder="(555) 000-0000" /></div>
-          <div class="form-group"><label>Agent Email</label><input type="email" id="agentEmail" placeholder="agent@realty.com" /></div>
+          <div class="form-group"><label>Agent phone</label><input type="tel" id="agentPhone" placeholder="(555) 000-0000" /></div>
+          <div class="form-group"><label>Agent email</label><input type="email" id="agentEmail" placeholder="agent@realty.com" /></div>
         </div>
         <div class="form-group">
           <label>Website URL</label>
@@ -945,7 +942,7 @@
 
         <!-- Optional co-listing agent (per listing; off by default) -->
         <div class="coagent-block">
-          <button type="button" id="btnAddCoAgent" class="btn-link">+ Add Co-Listing Agent</button>
+          <button type="button" id="btnAddCoAgent" class="btn-link">+ Add co-listing agent</button>
           <div class="coagent-fields" id="coAgentFields" style="display:none">
             <div class="agent-row">
               <div class="agent-photo-wrap">
@@ -957,11 +954,11 @@
               </div>
               <div style="flex:1">
                 <div class="form-group">
-                  <label>Co-Listing Agent Name</label>
+                  <label>Co-listing agent name</label>
                   <input type="text" id="coAgentName" placeholder="Co-Agent Name" />
                 </div>
                 <div class="form-group">
-                  <label>Co-Agent Phone</label>
+                  <label>Co-agent phone</label>
                   <input type="tel" id="coAgentPhone" placeholder="(555) 000-0000" />
                 </div>
               </div>
@@ -982,50 +979,50 @@
         </div>
       </div>
 
-      <!-- Export Suite (phones use the export bar above the preview instead) -->
+      <!-- Export (phones use the export bar above the preview instead) -->
       <div class="section mobile-hide" id="exportSection">
-        <div class="section-title">Export Suite</div>
-        <button class="btn btn-primary" id="btnPdf">Download PDF Flyer</button>
-        <button class="btn btn-secondary share-btn" id="btnShare" style="display:none" title="Send the flyer image straight to Messages, email, AirDrop and more">Share Flyer Image&hellip;</button>
+        <div class="section-title">Export</div>
+        <button class="btn btn-primary" id="btnPdf">Download PDF flyer</button>
+        <button class="btn btn-secondary share-btn" id="btnShare" style="display:none" title="Send the flyer image straight to Messages, email, AirDrop and more">Share flyer image&hellip;</button>
         <button class="btn btn-secondary" id="btnSocial" title="One high-quality image that fits Facebook posts and Instagram posts and stories">Download for Facebook &amp; Instagram</button>
       </div>
 
-      <!-- Animate for Facebook Post -->
+      <!-- Animate for Facebook post -->
       <div class="section mobile-hide" id="animateSection">
-        <div class="section-title">Animate for Facebook Post</div>
+        <div class="section-title">Animate for Facebook post</div>
         <div style="font-size:10px;color:var(--text-muted);line-height:1.5;margin:-2px 0 10px">
           Adds real motion over your flyer and exports as a looping GIF &mdash; it plays automatically the moment it&rsquo;s posted, no tap needed. Instagram doesn&rsquo;t accept a raw upload like this, so it&rsquo;s Facebook-only.
         </div>
         <div class="form-group">
           <label>Effect</label>
           <select id="animationType">
-            <option value="">No Animation</option>
+            <option value="">No animation</option>
             <option value="snow">Snow</option>
             <option value="sunrise">Sunrise</option>
             <option value="sunset">Sunset</option>
             <option value="wind">Wind</option>
-            <option value="dollarbills">Dollar Bills</option>
-            <option value="leaves">Falling Leaves</option>
+            <option value="dollarbills">Dollar bills</option>
+            <option value="leaves">Falling leaves</option>
             <option value="confetti">Confetti</option>
             <option value="fireflies">Fireflies</option>
             <option value="rain">Rain</option>
-            <option value="embers">Rising Embers</option>
-            <option value="bokeh">Bokeh Glow</option>
-            <option value="stars">Twinkling Stars</option>
-            <option value="balloons">Rising Balloons</option>
-            <option value="fog">Drifting Fog</option>
+            <option value="embers">Rising embers</option>
+            <option value="bokeh">Bokeh glow</option>
+            <option value="stars">Twinkling stars</option>
+            <option value="balloons">Rising balloons</option>
+            <option value="fog">Drifting fog</option>
             <option value="streamers">Streamers</option>
             <option value="fireworks">Fireworks</option>
             <option value="butterflies">Butterflies</option>
             <option value="bubbles">Bubbles</option>
-            <option value="meteors">Meteor Shower</option>
-            <option value="petals">Falling Petals</option>
+            <option value="meteors">Meteor shower</option>
+            <option value="petals">Falling petals</option>
           </select>
         </div>
         <div class="form-group">
           <label>Badge (optional)</label>
           <select id="animationBadge">
-            <option value="">No Badge</option>
+            <option value="">No badge</option>
             <option value="sold">SOLD!</option>
             <option value="newlisting">NEW LISTING!</option>
             <option value="reduced">PRICE REDUCED!</option>
@@ -1035,22 +1032,22 @@
             <option value="multipleoffers">MULTIPLE OFFERS!</option>
             <option value="backonmarket">BACK ON MARKET!</option>
           </select>
-          <div class="section-hint" style="margin:6px 0 0">A badge takes the place of the Listing Status Banner, so only one shows at a time.</div>
+          <div class="section-hint" style="margin:6px 0 0">A badge takes the place of the Listing status banner, so only one shows at a time.</div>
         </div>
         <div class="form-group">
-          <label style="display:flex;justify-content:space-between">Effect Size <span id="animScaleVal">1.0&times;</span></label>
+          <label style="display:flex;justify-content:space-between">Effect size <span id="animScaleVal">1.0&times;</span></label>
           <input type="range" id="animationScale" min="0.5" max="2.5" step="0.1" value="1" />
         </div>
         <div class="form-group">
-          <label style="display:flex;justify-content:space-between">Effect Amount <span id="animAmountVal">1.0&times;</span></label>
+          <label style="display:flex;justify-content:space-between">Effect amount <span id="animAmountVal">1.0&times;</span></label>
           <input type="range" id="animationAmount" min="0.5" max="3" step="0.1" value="1" />
         </div>
         <div class="form-group">
-          <label style="display:flex;justify-content:space-between">Badge Size <span id="animBadgeScaleVal">1.0&times;</span></label>
+          <label style="display:flex;justify-content:space-between">Badge size <span id="animBadgeScaleVal">1.0&times;</span></label>
           <input type="range" id="animationBadgeScale" min="0.5" max="2.5" step="0.1" value="1" />
         </div>
-        <button class="btn btn-secondary" id="btnDownloadAnimatedFb" disabled>Download Animated Facebook Post (GIF)</button>
-        <button class="btn btn-secondary" id="btnDownloadAnimStill" disabled title="One frozen frame of the effect and badge, as a Facebook &amp; Instagram image">Download Still Image (Facebook &amp; Instagram)</button>
+        <button class="btn btn-secondary" id="btnDownloadAnimatedFb" disabled>Download animated Facebook post (GIF)</button>
+        <button class="btn btn-secondary" id="btnDownloadAnimStill" disabled title="One frozen frame of the effect and badge, as a Facebook &amp; Instagram image">Download still image (Facebook &amp; Instagram)</button>
       </div>
     </aside>
 
@@ -1059,8 +1056,8 @@
         <div style="display:flex; align-items:center; gap:12px; flex-wrap: wrap;">
           <div class="live-label">Design:</div>
           <div class="design-tools">
-            <button type="button" id="btnBrowseDesigns" class="pill-btn" title="See every design as a preview with this listing's details">Browse All Designs</button>
-            <button type="button" id="btnSurprise" class="pill-btn" title="Try a random design and accent color">Surprise Me</button>
+            <button type="button" id="btnBrowseDesigns" class="pill-btn" title="See every design as a preview with this listing's details">Browse all designs</button>
+            <button type="button" id="btnSurprise" class="pill-btn" title="Try a random design and accent color">Surprise me</button>
           </div>
           <div class="photo-select-pills" id="layoutPills" style="margin: 0;">
             <button type="button" class="layout-option-btn pill-btn active" data-layout="classic">Standard Print</button>
@@ -1098,8 +1095,8 @@
       <div class="social-look-bar">
         <div class="slb-row">
           <span class="live-label">Preview:</span>
-          <button type="button" class="pill-btn slb-view" data-view="flyer">Printed Flyer</button>
-          <button type="button" class="pill-btn slb-view active" data-view="social">Facebook &amp; Instagram Post</button>
+          <button type="button" class="pill-btn slb-view" data-view="flyer">Printed flyer</button>
+          <button type="button" class="pill-btn slb-view active" data-view="social">Facebook &amp; Instagram post</button>
         </div>
         <div class="slb-social">
           <div class="slb-row">
@@ -1122,9 +1119,9 @@
           <span class="live-label">Accent color:</span>
           <div class="color-swatches">
             <div class="swatch swatch-white active" data-color="#ffffff" style="background:#ffffff" title="White"></div>
-            <div class="swatch" data-color="#b8863f" style="background:#b8863f" title="Estate Gold"></div>
-            <div class="swatch" data-color="#0f4c3a" style="background:#0f4c3a" title="Deep Emerald"></div>
-            <div class="swatch" data-color="#1e2a4a" style="background:#1e2a4a" title="Navy"></div>
+            <div class="swatch" data-color="#E0DA82" style="background:#E0DA82" title="Gold"></div>
+            <div class="swatch" data-color="#345A6B" style="background:#345A6B" title="Slate"></div>
+            <div class="swatch" data-color="#24404C" style="background:#24404C" title="Deep slate"></div>
             <div class="swatch" data-color="#6b2737" style="background:#6b2737" title="Wine"></div>
             <div class="swatch" data-color="#3b3b3b" style="background:#3b3b3b" title="Charcoal"></div>
             <label class="custom-color-wrap" id="customColorWrap" title="Pick any color you like">
@@ -1143,19 +1140,19 @@
           </div>
           <div class="accents-group">
             <span class="accents-sub">Nature</span>
-            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="beachgrass">Beach Grass</button>
-            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="windleaves">Windy Leaves</button>
+            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="beachgrass">Beach grass</button>
+            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="windleaves">Windy leaves</button>
           </div>
           <div class="accents-group">
             <span class="accents-sub">Light</span>
             <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="sun">Sunshine</button>
-            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="sunset">Sunset Glow</button>
+            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="sunset">Sunset glow</button>
             <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="sparkles">Sparkles</button>
           </div>
           <div class="accents-group">
             <span class="accents-sub">Season</span>
-            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="snow">Snow &amp; Snowman</button>
-            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="leaves">Fall Leaves</button>
+            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="snow">Snow &amp; snowman</button>
+            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="leaves">Fall leaves</button>
           </div>
           <div class="slb-note" id="accentNote"></div>
         </div>
@@ -1186,13 +1183,13 @@
         </div>
         <div class="slb-row" id="headshotRow">
           <img id="headshotThumb" class="headshot-thumb" alt="Your headshot" />
-          <button type="button" class="pill-btn slb-opt" id="btnChangeHeadshot">Change Headshot</button>
+          <button type="button" class="pill-btn slb-opt" id="btnChangeHeadshot">Change headshot</button>
           <button type="button" class="btn-link" id="btnClearHeadshot">Remove</button>
           <span class="slb-note">Tap the round photo on the post to reposition and zoom it.</span>
         </div>
         <div class="slb-row" id="cutoutRow">
           <img id="agentCutoutPreview" class="cutout-preview" style="display:none" alt="Cutout photo" />
-          <button type="button" class="pill-btn slb-opt" id="btnCutoutUpload">Replace Cutout</button>
+          <button type="button" class="pill-btn slb-opt" id="btnCutoutUpload">Replace cutout</button>
           <button type="button" class="btn-link" id="btnCutoutClear" style="display:none">Remove</button>
           <input type="file" id="agentCutoutInput" accept="image/png,image/webp,image/*" hidden />
           <label class="cutout-size" id="cutoutSizeWrap">Size <input type="range" id="cutoutSize" min="0.15" max="0.85" step="0.01" value="0.32" /></label>
@@ -1209,10 +1206,10 @@
         <div class="slb-row" id="logoRow">
           <span class="live-label">Your company logo:</span>
           <img id="agentLogoPreview" class="cutout-preview" style="display:none" alt="Logo" />
-          <button type="button" class="pill-btn slb-opt" id="btnLogoUpload">Upload Logo</button>
+          <button type="button" class="pill-btn slb-opt" id="btnLogoUpload">Upload logo</button>
           <button type="button" class="btn-link" id="clearLogoBtn" style="display:none">Clear</button>
           <input type="file" id="agentLogoInput" accept="image/*" hidden />
-          <button type="button" class="pill-btn slb-opt" id="btnLogoToggle">Show on Post</button>
+          <button type="button" class="pill-btn slb-opt" id="btnLogoToggle">Show on post</button>
           <label class="cutout-size" id="logoSizeWrap">Size <input type="range" id="logoSize" min="0.06" max="0.6" step="0.01" value="0.26" /></label>
           <span class="slb-note" id="logoNote"></span>
         </div>
@@ -1235,7 +1232,7 @@
   <!-- ====== PAN / ZOOM EDITOR MODAL ====== -->
   <div id="pan-modal" class="modal-overlay">
     <div class="modal-content">
-      <h3 id="panModalTitle">Adjust Photo</h3>
+      <h3 id="panModalTitle">Adjust photo</h3>
       <p id="panModalHelp">Drag inside the box to reposition and use the slider to zoom.</p>
       <div class="pan-stage-wrap">
         <div class="pan-stage" id="panStage">
@@ -1258,8 +1255,8 @@
   <div id="listings-modal" class="modal-overlay">
     <div class="modal-content listings-modal-content">
       <div class="listings-head">
-        <h3 style="margin:0">My Listings</h3>
-        <button id="listingsNewBtn" type="button" class="btn btn-primary">+ New Listing</button>
+        <h3 style="margin:0">My listings</h3>
+        <button id="listingsNewBtn" type="button" class="btn btn-primary">+ New listing</button>
       </div>
       <p>Every listing auto-saves in this browser on this computer, with its own photos, crops, status and layout.</p>
       <div id="listingsList" class="listings-list"></div>
@@ -1273,7 +1270,7 @@
   <div id="gallery-modal" class="modal-overlay">
     <div class="modal-content gallery-modal-content" role="dialog" aria-labelledby="galleryTitle">
       <div class="gallery-head">
-        <h3 id="galleryTitle" style="margin:0">All Designs</h3>
+        <h3 id="galleryTitle" style="margin:0">All designs</h3>
         <div class="gallery-view-toggle">
           <button type="button" class="gview-btn active" data-gview="grid">Grid</button>
           <button type="button" class="gview-btn" data-gview="list">List</button>
@@ -1282,7 +1279,7 @@
       <p>Previews use this listing&rsquo;s real details and photos. Click a design to use it; click the star to pin a favorite to the front.</p>
       <div id="galleryBody" class="gallery-body"></div>
       <div class="modal-btn-row">
-        <button id="gallerySurpriseBtn" type="button" class="btn btn-secondary" style="margin:0;width:auto;padding:12px 18px;">Surprise Me</button>
+        <button id="gallerySurpriseBtn" type="button" class="btn btn-secondary" style="margin:0;width:auto;padding:12px 18px;">Surprise me</button>
         <button id="galleryCloseBtn" type="button" class="btn btn-secondary" style="margin:0;flex:1;">Close</button>
       </div>
     </div>
@@ -1312,7 +1309,7 @@
   <!-- ====== SHARE READY (shown only if the browser needs a fresh tap to open the share sheet) ====== -->
   <div id="share-modal" class="modal-overlay">
     <div class="modal-content">
-      <h3>Your Flyer Is Ready to Share</h3>
+      <h3>Your flyer is ready to share</h3>
       <p>Tap Share to send it to Messages, email, AirDrop, or save it to your photos.</p>
       <div class="modal-btn-row">
         <button id="shareNowBtn" type="button" class="btn btn-primary" style="margin:0;flex:1;">Share</button>
@@ -1324,11 +1321,11 @@
   <!-- ====== POP-UP MODAL FOR SOCIAL CAPTION ====== -->
   <div id="caption-modal" class="modal-overlay">
     <div class="modal-content">
-        <h3>Your Flyer Is Ready!</h3>
+        <h3>Your flyer is ready!</h3>
         <p>Here&rsquo;s a ready-to-paste caption to go with your post:</p>
         <textarea id="modal-caption-text" rows="8" readonly></textarea>
         <div class="modal-btn-row">
-            <button id="modal-btn-copy" class="btn btn-primary" style="margin: 0; flex: 1;">Copy Caption</button>
+            <button id="modal-btn-copy" class="btn btn-primary" style="margin: 0; flex: 1;">Copy caption</button>
             <button id="modal-btn-close" class="btn btn-secondary" style="margin: 0; width: 100px;">Close</button>
         </div>
     </div>
@@ -1344,45 +1341,51 @@
        URL (raw.githubusercontent.com/...), which is what's used below.
        If you ever rename the files or move repos, update these two lines.
        ============================================================ */
+    // John's cell number is never written out in this file: scrapers read page
+    // source and that drives spam calls. The pieces are joined in the browser
+    // when a flyer is drawn.
+    const CELL = ['423', '505', '9811'];
     const CONFIG = {
       lender: {
         name: 'John Bischof',
-        company: 'HOME MORTGAGE SOLUTIONS LLC',
-        companyDisplay: 'Home Mortgage Solutions LLC',
+        company: 'Home Mortgage Solutions, LLC',
+        companyDisplay: 'Home Mortgage Solutions, LLC',
+        companyNmls: '168687',
+        title: 'Senior Mortgage Lender',
         nmls: '165831',
-        phone: '(423) 505-9811',
+        phone: '(' + CELL[0] + ') ' + CELL[1] + '-' + CELL[2],
         // "Text 3131 to ..." is printed on the Minimal branding line.
         textKeyword: '3131',
-        textNumber: '423-505-9811',
+        textNumber: CELL.join('-'),
         email: 'john@hmsloan.com',
-        website: 'https://hmsloan.com/',
-        // Where the flyer's QR code goes when the realtor leaves the listing link blank.
-        qrUrl: 'https://homemortgagesolutionsllc1.godaddysites.com/',
+        website: 'https://john.hmsloan.com/',
+        siteDisplay: 'john.hmsloan.com',
+        // Where the flyer's QR code goes: John's site (calculator and application).
+        qrUrl: 'https://john.hmsloan.com/',
         // Square PNG, round with its own gold ring and a see-through outside.
         // Must stay square: the image export can't crop (object-fit), so a
         // tall photo in a square box came out squashed.
         photoUrl: 'https://raw.githubusercontent.com/jfb315-dotcom/flyer/main/john-headshot.png',
-        logoUrl: 'https://raw.githubusercontent.com/jfb315-dotcom/flyer/main/email-logo.png',
+        // The logo from john.hmsloan.com (white roofline on slate). Never redrawn or recolored.
+        logoUrl: 'hms-logo.png',
         tagline: 'Three decades of mortgage lending expertise, proudly serving Cleveland, Tennessee and the surrounding communities.',
-        // Fair-lending legend printed beside the NMLS line (with the house
-        // icon) on every layout and every social export. "Equal Housing
-        // Lender" is the usual wording for a mortgage lender; change to
-        // 'Equal Housing Opportunity' if your compliance team prefers.
-        ehoLabel: 'Equal Housing Lender'
+        // Fair-housing legend printed beside the NMLS line (with the house icon)
+        // on every layout and every social export.
+        ehoLabel: 'Equal Housing Opportunity'
       },
       // Where the Financing Highlight box links to in exported PDFs (and the
       // copyable social caption). Point this at a dedicated "Apply Now" or
       // financing landing page instead of the homepage if you have one.
-      financingUrl: 'https://hmsloan.com/'
+      financingUrl: 'https://john.hmsloan.com/'
     };
 
-    // Loan programs the realtor can tick per listing (Property Metrics), in
+    // Loan programs the realtor can tick per listing (Property metrics), in
     // print order. VA and USDA carry their 100% financing selling point.
     const FINANCING_PROGRAMS = [
       { key: 'conventional', label: 'Conventional' },
       { key: 'fha', label: 'FHA' },
-      { key: 'va', label: 'VA 100%' },
-      { key: 'usda', label: 'USDA 100%' },
+      { key: 'va', label: 'VA' },
+      { key: 'usda', label: 'USDA' },
       { key: 'dpa', label: 'Down payment assistance' }
     ];
     // Nothing is ticked until the realtor chooses: the section only appears
@@ -1447,11 +1450,12 @@
     }
     // White (the default) is an accent like any other. On photos and dark
     // surfaces it is drawn as white; on white and cream surfaces it can't be,
-    // so accentOnLight() turns it into charcoal. inkOn() picks readable
-    // lettering for any solid accent fill (dark on white, white on gold).
+    // so accentOnLight() turns it into deep slate. inkOn() picks readable
+    // lettering for any solid accent fill (dark on white or gold, white on dark).
     function accentIsLight() { return relativeLuminance(state.accent) > 0.8; }
-    function accentOnLight() { return accentIsLight() ? '#1c1a17' : state.accent; }
-    function inkOn(hex) { return relativeLuminance(hex) > 0.6 ? '#1c1a17' : '#ffffff'; }
+    // On light surfaces a white or gold accent becomes the brand's deep slate (gold is too faint there).
+    function accentOnLight() { return accentIsLight() ? '#24404C' : state.accent; }
+    function inkOn(hex) { return relativeLuminance(hex) > 0.6 ? '#24404C' : '#ffffff'; }
 
     const ICONS = {
       bed: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 18v2"/><path d="M21 18v2"/><path d="M3 13h18"/><path d="M7 13V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/></svg>',
@@ -1484,7 +1488,7 @@
       igFormat: 'portrait',
       // 'full' = financing options + full lender info; 'minimal' = one slim credit line
       igBrand: 'full',
-      // Loan programs ticked under Property Metrics (per listing)
+      // Loan programs ticked under Property metrics (per listing)
       financing: DEFAULT_FINANCING.slice(),
       // Decoration along the main photo's edges: '', grass, flowers, sun, snow, leaves (per listing)
       accents: [],
@@ -1515,7 +1519,7 @@
     // Shown in the footer's logo slot until assets/company-logo.png exists — makes
     // clear there IS a dedicated place for the company logo, not a hidden gap.
     function lenderLogoPlaceholder() {
-      return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="30"><rect x="0.5" y="0.5" width="71" height="29" rx="3" fill="none" stroke="#b8863f" stroke-width="1" stroke-dasharray="3,2"/><text x="36" y="19" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" letter-spacing="1" fill="#b8863f">LOGO</text></svg>`)}`;
+      return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="30"><rect x="0.5" y="0.5" width="71" height="29" rx="3" fill="none" stroke="#345A6B" stroke-width="1" stroke-dasharray="3,2"/><text x="36" y="19" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#345A6B">Logo</text></svg>`)}`;
     }
 
     function getPhotoAt(i) {
@@ -1783,7 +1787,7 @@
           <div style="width:1px;height:26px;background:${divider}"></div>
           ${cell(ICONS.bath, baths, 'Baths')}
           <div style="width:1px;height:26px;background:${divider}"></div>
-          ${cell(ICONS.sqft, sqft, 'Sq Ft')}
+          ${cell(ICONS.sqft, sqft, 'Sq ft')}
         </div>`;
     }
 
@@ -1864,7 +1868,7 @@
       return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" style="flex-shrink:0;display:block" aria-hidden="true"><path d="M12 2.5 L1.8 10.2 H4.6 V21.5 H19.4 V10.2 H22.2 Z" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="miter"/><rect x="8" y="11.6" width="8" height="2.1" fill="${color}"/><rect x="8" y="15.6" width="8" height="2.1" fill="${color}"/></svg>`;
     }
     function ehoMark(color, size, fontPx) {
-      return `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:${fontPx || 8}px;letter-spacing:0.8px;text-transform:uppercase;color:${color};font-weight:600">${ehoIcon(color, size)}${CONFIG.lender.ehoLabel}</span>`;
+      return `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:${fontPx || 8}px;color:${color};font-weight:600">${ehoIcon(color, size)}${CONFIG.lender.ehoLabel}</span>`;
     }
 
     function lenderFooter(dark) {
@@ -1882,11 +1886,12 @@
           <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="${L.name}"
                style="width:30px;height:30px;flex-shrink:0" />
           <div style="flex:1;min-width:0;font-size:8px;color:${subColor};line-height:1.4">
-            <div style="font-size:7.5px;letter-spacing:1px;text-transform:uppercase;color:${labelAccent};font-weight:700;margin-bottom:1px">${L.company}</div>
-            <div><strong style="color:${nameColor}">${L.name}</strong> &middot; NMLS #${L.nmls} &middot; ${L.phone}</div>
-            <div style="margin-top:2px">${ehoMark(dark ? '#d6d4d2' : '#4a453e', 8.5, 6.5)}</div>
+            <div style="font-size:8.5px;color:${labelAccent};font-weight:700;margin-bottom:1px">${L.company} &middot; NMLS #${L.companyNmls}</div>
+            <div><strong style="color:${nameColor}">${L.name}</strong>, ${L.title} &middot; NMLS #${L.nmls}</div>
+            <div>Call or text ${L.phone} &middot; ${L.siteDisplay}</div>
+            <div style="margin-top:2px">${ehoMark(dark ? '#d6d4d2' : '#4a453e', 9, 7.5)}</div>
           </div>
-          <img src="${L.logoUrl}" onerror="this.onerror=null;this.src='${lenderLogoPlaceholder()}'" alt="Company logo" style="max-height:30px;max-width:66px;object-fit:contain;flex-shrink:0;border-radius:0" />
+          <img src="${L.logoUrl}" alt="Home Mortgage Solutions, LLC" style="height:30px;width:auto;flex-shrink:0;border-radius:2px" />
           <div id="qrcode" data-pdf-link="${qrTargetUrl()}" style="flex-shrink:0"></div>
         </div>`;
     }
@@ -1905,9 +1910,11 @@
       return `
         <div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;flex-direction:column;gap:4px;align-items:${left ? 'flex-start' : 'center'};text-align:${left ? 'left' : 'center'};color:${color}">
           <div style="font-size:11px;line-height:1.4">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. Text <strong style="color:${strong}">${L.textKeyword}</strong> to <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:${left ? 'flex-start' : 'center'};font-size:8.5px;letter-spacing:0.4px">
-            <img src="${L.logoUrl}" onerror="this.onerror=null;this.src='${lenderLogoPlaceholder()}'" alt="" style="height:12px;width:auto;object-fit:contain;flex-shrink:0;opacity:0.95" />
-            <span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">NMLS #${L.nmls} ${ehoIcon(color, 9)}</span>
+          <div style="display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;justify-content:${left ? 'flex-start' : 'center'};font-size:9px">
+            <img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" />
+            <span style="white-space:nowrap">${L.company} NMLS #${L.companyNmls}</span>
+            <span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span>
+            ${ehoMark(color, 9, 9)}
           </div>
         </div>`;
     }
@@ -1934,10 +1941,11 @@
           <div style="display:flex;align-items:center;gap:8px;justify-content:${left ? 'flex-start' : 'center'}">
             <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:32px;height:32px;flex-shrink:0" />
             <div style="font-size:9px;line-height:1.4;color:${text};text-align:left">
-              <div><strong style="color:${strong}">${L.name}</strong> &middot; NMLS #${L.nmls} &middot; <span style="white-space:nowrap">${L.phone}</span></div>
-              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">${L.company} ${ehoIcon(text, 9)}</div>
+              <div><strong style="color:${strong}">${L.name}</strong>, ${L.title} &middot; NMLS #${L.nmls}</div>
+              <div>${L.company} &middot; NMLS #${L.companyNmls}</div>
+              <div>Call or text <span style="white-space:nowrap">${L.phone}</span> &middot; ${L.siteDisplay} &middot; ${ehoMark(text, 9, 9)}</div>
             </div>
-            <img src="${L.logoUrl}" onerror="this.onerror=null;this.src='${lenderLogoPlaceholder()}'" alt="" style="height:20px;width:auto;max-width:56px;object-fit:contain;flex-shrink:0" />
+            <img src="${L.logoUrl}" alt="Home Mortgage Solutions, LLC" style="height:22px;width:auto;flex-shrink:0;border-radius:2px" />
           </div>
         </div>`;
     }
@@ -1963,7 +1971,7 @@
       const color = dark ? 'rgba(255,255,255,0.75)' : '#4a453e';
       const noteAccent = dark ? accentOnDark() : accentOnLight();
       return `<div data-protect="1" style="border:1px solid ${border};background:${bg};padding:10px 14px;font-size:10px;color:${color};line-height:1.5">
-        <strong style="color:${noteAccent}">Financing Options to Explore:</strong> ${text}
+        <strong style="color:${noteAccent}">Financing options to explore:</strong> ${text}
       </div>`;
     }
 
@@ -2044,7 +2052,7 @@
             </div>
             <div style="margin-bottom:16px">${statBar(beds, baths, sqft, false)}</div>
             <div style="text-align:center;font-size:9.5px;letter-spacing:0.5px;color:rgba(28,26,23,0.5);margin-bottom:16px">
-              Year Built ${yearBuilt} &nbsp;&middot;&nbsp; Lot ${lotSize} &nbsp;&middot;&nbsp; HOA ${hoa}
+              Year built ${yearBuilt} &nbsp;&middot;&nbsp; Lot ${lotSize} &nbsp;&middot;&nbsp; HOA ${hoa}
             </div>
             <div style="font-size:12px;color:#3d3830;line-height:1.65;margin-bottom:16px">${shortDesc}</div>
             <div style="margin-bottom:16px">${presentedByBar(false)}</div>
@@ -2178,7 +2186,7 @@
               ${specRow('Bedrooms', beds)}
               ${specRow('Bathrooms', baths)}
               ${specRow('Square Feet', sqft)}
-              ${specRow('Year Built', yearBuilt)}
+              ${specRow('Year built', yearBuilt)}
               <div style="font-size:11px;color:rgba(255,255,255,0.65);line-height:1.6;margin:14px 0 16px">${shortDesc}</div>
               <div style="margin-bottom:16px">${presentedByBar(true)}</div>
               ${financingText ? `<div style="margin-bottom:18px">${financingNote(financingText, true)}</div>` : ''}
@@ -2216,7 +2224,7 @@
                 <div style="display:flex;gap:16px;flex-wrap:wrap">
                   <div><div style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Bedrooms</div><div style="font-weight:700;font-size:13px">${beds}</div></div>
                   <div><div style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Bathrooms</div><div style="font-weight:700;font-size:13px">${baths}</div></div>
-                  <div><div style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Sq Ft</div><div style="font-weight:700;font-size:13px">${sqft}</div></div>
+                  <div><div style="font-size:8px;letter-spacing:1px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Sq ft</div><div style="font-weight:700;font-size:13px">${sqft}</div></div>
                 </div>
                 ${statusText ? `<div style="margin-top:12px;display:inline-block;background:${accentOnLight()};color:#fff;padding:5px 16px;font-size:12.2px;letter-spacing:2px;text-transform:uppercase;font-weight:700">${statusText}</div>` : ''}
               </div>
@@ -2442,7 +2450,7 @@
                 ${stop(`<div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Now Arriving</div><div style="font-family:var(--font-serif);font-size:17px;font-weight:700;word-break:break-word">${address}</div>`)}
                 ${stop(`<div style="border-radius:4px;overflow:hidden">${panImageHTML(0, computeHeroHeight(shortDesc, 170))}</div>`)}
                 ${stop(`<div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Fare</div><div style="font-family:var(--font-serif);font-size:20px;font-weight:800;color:${lineColor}">${price}</div>`)}
-                ${stop(`<div style="display:flex;gap:18px"><div><div style="font-weight:700;font-size:13px">${beds}</div><div style="font-size:8px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Beds</div></div><div><div style="font-weight:700;font-size:13px">${baths}</div><div style="font-size:8px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Baths</div></div><div><div style="font-weight:700;font-size:13px">${sqft}</div><div style="font-size:8px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Sq Ft</div></div></div>`)}
+                ${stop(`<div style="display:flex;gap:18px"><div><div style="font-weight:700;font-size:13px">${beds}</div><div style="font-size:8px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Beds</div></div><div><div style="font-weight:700;font-size:13px">${baths}</div><div style="font-size:8px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Baths</div></div><div><div style="font-weight:700;font-size:13px">${sqft}</div><div style="font-size:8px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Sq ft</div></div></div>`)}
                 ${stop(`<div style="font-size:11px;color:#3d3830;line-height:1.6">${shortDesc}</div>`)}
                 ${stop(`<div style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(28,26,23,0.5)">Final Stop</div><div style="font-family:var(--font-serif);font-size:13px;font-weight:700">Contact ${val('agentName', 'Your Name')}</div>`)}
               </div>
@@ -2506,7 +2514,7 @@
                 <div style="display:flex;gap:8px;margin-top:12px">
                   ${statCell('Beds', beds)}
                   ${statCell('Baths', baths)}
-                  ${statCell('Sq Ft', sqft)}
+                  ${statCell('Sq ft', sqft)}
                 </div>
                 <div style="font-size:10px;color:rgba(255,255,255,0.7);line-height:1.55;margin-top:12px;text-align:center;font-style:italic">${shortDesc}</div>
               </div>
@@ -2763,7 +2771,7 @@
                 <div style="position:absolute;top:4px;left:16.5%;right:16.5%;height:1px;background:${starColor};opacity:0.4"></div>
                 ${star('Beds', beds)}
                 ${star('Baths', baths)}
-                ${star('Sq Ft', sqft)}
+                ${star('Sq ft', sqft)}
               </div>
               <div style="font-size:11px;color:rgba(255,255,255,0.68);line-height:1.6;margin-bottom:16px;text-align:center;font-style:italic">${shortDesc}</div>
               <div style="margin-bottom:16px">${presentedByBar(true)}</div>
@@ -2865,8 +2873,8 @@
       aspect = Math.min(3, Math.max(0.5, aspect));
       stage.style.aspectRatio = String(aspect);
       stage.style.maxWidth = `min(100%, calc(min(46vh, 400px) * ${aspect.toFixed(3)}))`;
-      $('#panModalTitle').textContent = target.type === 'agent' ? 'Adjust Your Headshot'
-        : target.type === 'coagent' ? 'Adjust Co-Agent Headshot' : 'Adjust Photo Position';
+      $('#panModalTitle').textContent = target.type === 'agent' ? 'Adjust your headshot'
+        : target.type === 'coagent' ? 'Adjust co-agent headshot' : 'Adjust photo position';
       $('#panModalHelp').textContent = 'Drag inside the box to reposition and use the slider to zoom. The box is the same shape as the spot you tapped, so this is exactly how it will look there.';
       $('#panEnhanceBtn').style.display = target.type === 'photo' ? '' : 'none';
       updateEnhanceBtn();
@@ -3480,7 +3488,7 @@
       return !l.photos.length && !['address', 'price', 'beds', 'baths', 'sqft', 'yearBuilt', 'lotSize', 'hoa', 'shortDesc', 'openHouse'].some(k => (l[k] || '').trim());
     }
 
-    // Small cover-cropped thumbnail for the My Listings library (cached per image).
+    // Small cover-cropped thumbnail for the My listings library (cached per image).
     const thumbCache = new Map();
     function makeThumb(src) {
       if (!src) return Promise.resolve(null);
@@ -3784,7 +3792,7 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushListingSave(); });
     window.addEventListener('pagehide', () => { flushListingSave(); });
 
-    /* ---------- My Listings library UI ---------- */
+    /* ---------- My listings library UI ---------- */
     async function renderListingsLibrary() {
       const list = $('#listingsList');
       list.innerHTML = '<div class="listings-empty">Loading…</div>';
@@ -4177,7 +4185,7 @@
       prev.style.display = state.agentCutout ? 'block' : 'none';
       if (state.agentCutout) prev.src = state.agentCutout;
       $('#btnCutoutClear').style.display = state.agentCutout ? 'inline' : 'none';
-      $('#btnCutoutUpload').textContent = state.agentCutout ? 'Replace Cutout' : 'Upload Cutout';
+      $('#btnCutoutUpload').textContent = state.agentCutout ? 'Replace cutout' : 'Upload cutout';
     }
     $('#btnGoCutout').addEventListener('click', () => goToCutout(false));
     $('#btnGoLogo').addEventListener('click', goToLogo);
@@ -4249,7 +4257,7 @@
       $('#btnRemoveHeadshot').style.display = state.agentPhoto ? '' : 'none';
       $('#headshotThumb').src = state.agentPhoto || AGENT_PLACEHOLDER;
       $('#btnClearHeadshot').style.display = state.agentPhoto ? '' : 'none';
-      $('#btnChangeHeadshot').textContent = state.agentPhoto ? 'Change Headshot' : 'Add Headshot';
+      $('#btnChangeHeadshot').textContent = state.agentPhoto ? 'Change headshot' : 'Add headshot';
     }
     function clearHeadshot() {
       state.agentPhoto = null;
@@ -4287,7 +4295,7 @@
       prev.style.display = state.agentLogo ? 'block' : 'none';
       if (state.agentLogo) prev.src = state.agentLogo;
       $('#clearLogoBtn').style.display = state.agentLogo ? 'inline' : 'none';
-      $('#btnLogoUpload').textContent = state.agentLogo ? 'Replace Logo' : 'Upload Logo';
+      $('#btnLogoUpload').textContent = state.agentLogo ? 'Replace logo' : 'Upload logo';
     }
     $('#btnLogoUpload').addEventListener('click', () => $('#agentLogoInput').click());
     $('#agentLogoInput').addEventListener('change', async e => {
@@ -4669,7 +4677,7 @@
       });
     });
 
-    /* ---------- Surprise Me: random design + random accent ---------- */
+    /* ---------- Surprise me: random design + random accent ---------- */
     // The header swatches plus a few extra tasteful, print-safe accents. All
     // are mid/dark tones so white badge text on them stays readable, and
     // accentOnDark() already lightens them for text on dark designs.
@@ -4697,7 +4705,7 @@
       const color = colors[Math.floor(Math.random() * colors.length)];
       setAccent(color);
       setLayout(layout.key);   // re-renders via updatePreview()
-      showToast('Surprise! Trying ' + layout.label + ' in a new accent color. Hit Surprise Me again for another.');
+      showToast('Surprise! Trying ' + layout.label + ' in a new accent color. Hit Surprise me again for another.');
     }
     $('#btnSurprise').addEventListener('click', surpriseMe);
     $('#gallerySurpriseBtn').addEventListener('click', () => { closeDesignGallery(); surpriseMe(); });
@@ -4724,7 +4732,7 @@
     // Starts a fresh listing with blank property fields and no photos, while
     // keeping the realtor's own profile (name, contact info, headshot, logo).
     // The listing you were working on is NOT erased — it stays saved in
-    // My Listings and can be reopened any time.
+    // My listings and can be reopened any time.
     async function clearForm() {
       await startNewListing();
       const addr = $('#address');
@@ -4768,8 +4776,8 @@
       if (agentPhone) text += `${agentPhone}\n`;
       if (agentEmail) text += `${agentEmail}\n`;
       if (coPhone) text += `${coName || 'Co-listing agent'}: ${coPhone}\n`;
-      text += `\nFinancing Partner: ${L.name} - Loan Originator NMLS #${L.nmls}\n`;
-      text += `${L.company} - ${L.phone} - ${L.email} - ${L.ehoLabel}\n`;
+      text += `\nFinancing partner: ${L.name}, ${L.title} - NMLS #${L.nmls}\n`;
+      text += `${L.company} NMLS #${L.companyNmls} - ${L.phone} - ${L.email} - ${L.ehoLabel}\n`;
       const fin = financingLine();
       if (fin) text += `Financing options to explore: ${fin}\n`;
       text += `Apply for financing: ${CONFIG.financingUrl}\n`;
@@ -6116,7 +6124,7 @@
       $('#brandNote').textContent = state.igBrand === 'minimal' ? 'The pre-approval line: text 3131 to qualify. Your financing options still show if you ticked any.' : 'John’s photo, phone and NMLS. Your financing options show above it if you ticked any.';
       $$('[data-photo-accent]').forEach(b => b.classList.toggle('active', hasAccent(b.dataset.photoAccent)));
       const n = (state.accents || []).length;
-      $('#accentNote').textContent = hasAccent('beachgrass') ? 'Beach Grass shows on the Facebook & Instagram posts; the others also show on the printed flyer.'
+      $('#accentNote').textContent = hasAccent('beachgrass') ? 'Beach grass shows on the Facebook & Instagram posts; the others also show on the printed flyer.'
         : n ? 'Shown on the main photo, on the printed flyer and every post.' : '';
       $('#btnClearAccents').style.visibility = n ? '' : 'hidden';
       // your photo on the post: one choice, and only its controls show
@@ -6134,7 +6142,7 @@
       const hasLogo = !!state.agentLogo;
       $('#btnLogoToggle').style.display = hasLogo ? '' : 'none';
       $('#btnLogoToggle').classList.toggle('active', logoShowing());
-      $('#btnLogoToggle').textContent = logoShowing() ? 'Showing on Post' : 'Show on Post';
+      $('#btnLogoToggle').textContent = logoShowing() ? 'Showing on post' : 'Show on post';
       $('#logoSizeWrap').style.display = logoShowing() ? '' : 'none';
       $('#logoSize').value = state.logoPlace.w;
       $('#logoNote').textContent = !hasLogo ? 'Upload your company logo to place it on the post.'
@@ -6405,7 +6413,7 @@
     }
     $('#btnDownloadAnimStill').addEventListener('click', downloadAnimationStill);
 
-    // A badge replaces the Listing Status Banner, so picking one sets the
+    // A badge replaces the Listing status banner, so picking one sets the
     // banner to None; clearing the badge puts the previous status back.
     let statusBeforeBadge = null, syncingStatus = false;
     function setStatusValue(v) {
@@ -6503,8 +6511,8 @@
       },
       {
         target: '.design-tools',
-        title: 'Pick a design — or hit Surprise Me',
-        text: 'Browse All Designs shows every layout with your listing’s real details. Star the ones you like to keep them up front, or let Surprise Me pick a design and color for you.'
+        title: 'Pick a design — or hit Surprise me',
+        text: 'Browse all designs shows every layout with your listing’s real details. Star the ones you like to keep them up front, or let Surprise me pick a design and color for you.'
       },
       {
         target: '.preview-export-bar',
@@ -6686,7 +6694,7 @@
         }
       });
       $('#checklistProgress').style.width = (done / keys.length * 100) + '%';
-      $('#checklistTitle').textContent = done === keys.length ? 'Flyer Checklist' : `Steps to Your Flyer · ${done} of ${keys.length}`;
+      $('#checklistTitle').textContent = done === keys.length ? 'Flyer Checklist' : `Steps to your flyer · ${done} of ${keys.length}`;
       sec.classList.toggle('all-done', done === keys.length);
     }
     function markExported() {

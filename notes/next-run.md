@@ -16,7 +16,7 @@ Tall Grass and Spring Flowers were removed (John: too generic). Old listings tha
 
 "Financing Options to Explore": chosen by the realtor, nothing ticked by default, disclaimer on the input (their recommendation only, not an offer). No "Apply" line. Shows under both Full and Minimal branding; if nothing is ticked there is no financing section at all.
 
-Minimal branding line: "Get pre-approved & qualified by John Bischof at Home Mortgage Solutions LLC. Text 3131 to 423-505-9811", with NMLS and the Equal Housing mark kept underneath.
+Minimal branding line: "Get pre-approved & qualified by John Bischof at Home Mortgage Solutions LLC. Text 3131 to John's cell (joined from pieces in the code, never written out)", with NMLS and the Equal Housing mark kept underneath.
 
 ## Accent color and placed items (20 Nov 2026)
 
@@ -25,3 +25,12 @@ Minimal branding line: "Get pre-approved & qualified by John Bischof at Home Mor
 - "Any color" rainbow button next to the swatches, with a hint line.
 - Posts: the accent colors the headline, price tag, rules, stat icons, headshot ring, phone, panels, frame border and status tags, all larger. Printed flyers: status tags are about 35% bigger on all designs.
 - Company logo is placed on the post like the cutout (own row under the preview, drag/pinch/corner dot). Saved as PNG so transparency survives. The flyer's own logo is left out of the Whole Flyer post when a logo is placed.
+
+## Brand pass (30 Nov 2026): HMS look from john.hmsloan.com
+
+- App interface: deep slate page (#24404C), slate header (#345A6B) with the site logo (hms-logo.png), gold (#E0DA82) pill buttons with deep-slate text, white outline pills, Poppins for headings and buttons, Source Sans 3 for body, sentence case, no all-caps labels. Preview backdrop is a deeper slate (#1b3039) so flyers stand out.
+- Flyer and post designs keep their own looks (they are the realtor's marketing). John's parts follow the brand rules: both NMLS numbers (company #168687, John #165831), title, "Equal Housing Opportunity", Call or text, john.hmsloan.com. QR code and caption link now go to john.hmsloan.com.
+- Phone privacy rule: John's cell is never written in the source. It is joined from pieces in the browser (CELL in the config). Search every format before each push.
+- Reg Z wording: "VA 100%" and "USDA 100%" became "VA" and "USDA".
+- Accent swatches: White (default), Gold, Slate, Deep slate, Wine, Charcoal, plus Any color. On light surfaces a white or gold accent is drawn in deep slate.
+- Desktop: the right side scrolls as one column with the Export bar pinned at the bottom.
