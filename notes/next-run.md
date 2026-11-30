@@ -34,3 +34,9 @@ Minimal branding line: "Get pre-approved & qualified by John Bischof at Home Mor
 - Reg Z wording: "VA 100%" and "USDA 100%" became "VA" and "USDA".
 - Accent swatches: White (default), Gold, Slate, Deep slate, Wine, Charcoal, plus Any color. On light surfaces a white or gold accent is drawn in deep slate.
 - Desktop: the right side scrolls as one column with the Export bar pinned at the bottom.
+
+## Phone workflow fixes (30 Nov 2026)
+
+- Browse all designs opens on what is being previewed: post view shows the six post looks, drawn by the same code as the post (photo, accents, logo, cutout, branding); printed view shows the 25 printed designs. A tab switches between them.
+- Branding: Full = pre-approval line + John's photo, title, both NMLS numbers, phone, site, Equal Housing. Minimal = pre-approval line + one NMLS / Equal Housing line.
+- Phone: a small live preview is pinned at the top while scrolling the right-hand controls, hidden while the real preview is on screen.

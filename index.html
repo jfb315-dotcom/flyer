@@ -439,6 +439,21 @@
     .cutout-size { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
     .cutout-size input { width: 140px; accent-color: var(--accent); }
     .cutout-layer { position: absolute; z-index: 6; }
+    /* Phone: a small live copy of the preview stays pinned at the top while the
+       controls scroll under it, so you see what each tap does. It tucks away
+       while the real preview is on screen. */
+    .mini-preview { display: none; }
+    @media (max-width: 640px) {
+      .mini-preview {
+        display: block; position: sticky; top: 0; z-index: 40; text-align: center;
+        background: var(--bg-stage); border-bottom: 1px solid var(--border); padding: 6px 12px 9px;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); transition: opacity 0.15s;
+      }
+      .mini-preview.mini-off { opacity: 0; pointer-events: none; }
+      .mini-label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+      .mini-stage { position: relative; margin: 0 auto; overflow: hidden; border-radius: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); background: #fff; }
+      .mini-inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+    }
     .cutout-layer img { display: block; width: 100%; height: auto; pointer-events: none; }
     #socialPreview .cutout-layer { cursor: grab; touch-action: none; outline: 1px dashed rgba(255,255,255,0); transition: outline-color 0.15s; }
     #socialPreview .cutout-layer:hover, #socialPreview .cutout-layer.dragging { outline-color: rgba(255,255,255,0.7); }
@@ -555,6 +570,14 @@
     .modal-content.gallery-modal-content { width: 960px; max-width: 96%; max-height: 90vh; display: flex; flex-direction: column; }
     .gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; flex-wrap: wrap; }
     .gallery-view-toggle { display: flex; gap: 6px; }
+    .gallery-mode-toggle { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+    .gmode-btn {
+      padding: 8px 16px; border-radius: 999px; font-family: var(--font-head); font-size: 13px; font-weight: 600;
+      background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.3); color: #fff; cursor: pointer;
+    }
+    .gmode-btn.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+    .post-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+    .post-grid .gallery-thumb { height: 250px; }
     .gview-btn {
       padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
       background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; transition: all 0.2s;
@@ -1052,6 +1075,10 @@
     </aside>
 
     <section class="right-panel">
+      <div class="mini-preview" id="miniPreview" aria-hidden="true">
+        <div class="mini-label">Live preview &middot; tap to jump to it</div>
+        <div class="mini-stage" id="miniStage"><div class="mini-inner" id="miniInner"></div></div>
+      </div>
       <div class="preview-toolbar">
         <div style="display:flex; align-items:center; gap:12px; flex-wrap: wrap;">
           <div class="live-label">Design:</div>
@@ -1276,7 +1303,11 @@
           <button type="button" class="gview-btn" data-gview="list">List</button>
         </div>
       </div>
-      <p>Previews use this listing&rsquo;s real details and photos. Click a design to use it; click the star to pin a favorite to the front.</p>
+      <div class="gallery-mode-toggle">
+        <button type="button" class="gmode-btn" data-gmode="post">Facebook &amp; Instagram posts</button>
+        <button type="button" class="gmode-btn" data-gmode="flyer">Printed flyers</button>
+      </div>
+      <p id="galleryIntro">Previews use this listing&rsquo;s real details and photos.</p>
       <div id="galleryBody" class="gallery-body"></div>
       <div class="modal-btn-row">
         <button id="gallerySurpriseBtn" type="button" class="btn btn-secondary" style="margin:0;width:auto;padding:12px 18px;">Surprise me</button>
@@ -1881,8 +1912,9 @@
       const nameColor = dark ? '#ffffff' : '#1c1a17';
       const subColor = dark ? 'rgba(255,255,255,0.82)' : '#4a453e';
       const labelAccent = dark ? accentOnDark() : accentOnLight();
+      const cta = brandOverride === 'full' ? `<div style="text-align:center;margin-bottom:7px">${ctaLine(subColor, nameColor, 9.5)}</div>` : '';
       return `
-        <div data-lender-footer="1" style="background:${bg};border-top:1px solid ${accentOnLight()};padding:9px 14px;display:flex;align-items:center;gap:8px">
+        <div data-lender-footer="1" style="background:${bg};border-top:1px solid ${accentOnLight()};padding:9px 14px">${cta}<div style="display:flex;align-items:center;gap:8px">
           <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="${L.name}"
                style="width:30px;height:30px;flex-shrink:0" />
           <div style="flex:1;min-width:0;font-size:8px;color:${subColor};line-height:1.4">
@@ -1893,7 +1925,7 @@
           </div>
           <img src="${L.logoUrl}" alt="Home Mortgage Solutions, LLC" style="height:30px;width:auto;flex-shrink:0;border-radius:2px" />
           <div id="qrcode" data-pdf-link="${qrTargetUrl()}" style="flex-shrink:0"></div>
-        </div>`;
+        </div></div>`;
     }
 
     // A slim, single-line lender credit for the new full-bleed Instagram
@@ -1902,6 +1934,11 @@
     // phone/email block and QR code. Those designs are built to look like a
     // realtor's own marketing post first; this keeps John's presence honest
     // and clickable without it competing for space with the listing itself.
+    // The pre-approval call to action: in both Full and Minimal branding.
+    function ctaLine(color, strong, size) {
+      const L = CONFIG.lender;
+      return `<div style="font-size:${size || 10.5}px;line-height:1.4;color:${color}">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. Text <strong style="color:${strong}">${L.textKeyword}</strong> to <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div>`;
+    }
     function socialCredit(dark, align) {
       const L = CONFIG.lender;
       const color = dark ? 'rgba(255,255,255,0.88)' : 'rgba(28,26,23,0.78)';
@@ -1909,7 +1946,7 @@
       const left = align === 'left';
       return `
         <div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;flex-direction:column;gap:4px;align-items:${left ? 'flex-start' : 'center'};text-align:${left ? 'left' : 'center'};color:${color}">
-          <div style="font-size:11px;line-height:1.4">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. Text <strong style="color:${strong}">${L.textKeyword}</strong> to <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div>
+          ${ctaLine(color, strong, 11)}
           <div style="display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;justify-content:${left ? 'flex-start' : 'center'};font-size:9px">
             <img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" />
             <span style="white-space:nowrap">${L.company} NMLS #${L.companyNmls}</span>
@@ -1938,8 +1975,9 @@
       return `
         <div style="${wrap}">
           ${finLine}
-          <div style="display:flex;align-items:center;gap:8px;justify-content:${left ? 'flex-start' : 'center'}">
-            <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:32px;height:32px;flex-shrink:0" />
+          ${ctaLine(text, strong, 10.5)}
+          <div style="display:flex;align-items:center;gap:9px;justify-content:${left ? 'flex-start' : 'center'}">
+            <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:44px;height:44px;flex-shrink:0" />
             <div style="font-size:9px;line-height:1.4;color:${text};text-align:left">
               <div><strong style="color:${strong}">${L.name}</strong>, ${L.title} &middot; NMLS #${L.nmls}</div>
               <div>${L.company} &middot; NMLS #${L.companyNmls}</div>
@@ -3191,6 +3229,35 @@
     }
 
     let lastFlyerHTML = null;
+    // The pinned live preview (phone): a scaled copy of whatever preview is showing.
+    let miniRaf = 0;
+    function phoneLayout() { return window.matchMedia('(max-width: 640px)').matches; }
+    function scheduleMiniPreview() {
+      if (miniRaf || !phoneLayout()) return;
+      miniRaf = requestAnimationFrame(() => { miniRaf = 0; updateMiniPreview(); });
+    }
+    function updateMiniPreview() {
+      const stage = $('#miniStage'), inner = $('#miniInner');
+      if (!stage || !phoneLayout()) return;
+      const src = socialView ? $('#socialPreview') : $('#flyer');
+      if (!src) return;
+      const w = socialView ? parseFloat(src.style.width) : src.offsetWidth;
+      const h = socialView ? parseFloat(src.style.height) : src.offsetHeight;
+      if (!w || !h) return;
+      const k = Math.min(Math.min(190, Math.round(window.innerHeight * 0.22)) / h, (window.innerWidth - 32) / w);
+      const clone = src.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.className = 'gallery-flyer';
+      clone.style.cssText = `width:${w}px;height:${h}px`;
+      clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      clone.querySelectorAll('.cutout-handle, canvas').forEach(el => el.remove());
+      inner.replaceChildren(clone);
+      inner.style.width = w + 'px';
+      inner.style.height = h + 'px';
+      inner.style.transform = `scale(${k})`;
+      stage.style.width = Math.round(w * k) + 'px';
+      stage.style.height = Math.round(h * k) + 'px';
+    }
     // Long descriptions make every design taller (and print smaller), so the
     // description is capped at DESC_MAX characters with a live counter.
     const DESC_MAX = 350;
@@ -3238,6 +3305,7 @@
       saveToLocal();
       restartLivePreviewIfActive();
       if (typeof renderSocialPreview === 'function') renderSocialPreview();
+      scheduleMiniPreview();
     }
 
     function looksLikeHeic(file) {
@@ -4447,6 +4515,7 @@
     // with this listing's data and shrunk with a CSS transform (no html2canvas).
     let galleryView = 'grid';
     try { if (localStorage.getItem('flyergen_gallery_view') === 'list') galleryView = 'list'; } catch (e) { /* ignore */ }
+    let galleryMode = 'flyer';  // 'post' (the Facebook & Instagram looks) or 'flyer' (the printed designs)
     let galleryCards = {};      // layout key -> grid card element (built on open)
     let galleryLabels = null;   // { fav, rest } section labels in the grid
 
@@ -4461,6 +4530,7 @@
       state.photos.forEach(p => { if (p && p.src) map.push(p.src); });
       if (state.agentPhoto) map.push(state.agentPhoto);
       if (state.agentLogo) map.push(state.agentLogo);
+      if (state.agentCutout) map.push(state.agentCutout);
       return Array.from(new Set(map)).filter(s => s.length > 400);
     }
     function buildLayoutThumbHTML(key, srcs) {
@@ -4504,6 +4574,82 @@
     function chooseFromGallery(key) {
       setLayout(key);
       closeDesignGallery();
+      // Picking a printed design while looking at a post look that doesn't use it: show the printed flyer.
+      if (socialView && state.igStyle !== 'flyer') setSocialView(false);
+    }
+    // Picks one of the post looks from the gallery and shows the post.
+    function chooseSocialLook(key) {
+      state.igStyle = key;
+      state.designPicked = true;
+      saveSocialPrefs();
+      closeDesignGallery();
+      if (!socialView) setSocialView(true); else { syncSocialButtons(); updatePreview(); }
+      const wrap = $('#socialPreviewWrap');
+      if (wrap) scrollIntoPanel(wrap);
+    }
+    // One thumbnail per post look, drawn by the same code as the post itself
+    // (this listing's photo, accents, logo, cutout and branding), so what the
+    // gallery shows is what the post will be.
+    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Minimal corner'], ['ribbon', 'Diagonal ribbon'], ['flyer', 'Whole flyer']];
+    function buildPostGallery() {
+      const body = $('#galleryBody');
+      const grid = document.createElement('div');
+      grid.className = 'gallery-grid post-grid';
+      const srcs = galleryImageSources();
+      galleryCards = {};
+      galleryLabels = null;
+      POST_LOOKS.forEach(([key, label]) => {
+        const whole = key === 'flyer';
+        const fmt = whole ? { w: 540, h: 675 } : (IG_FORMATS[state.igFormat] || IG_FORMATS.portrait);
+        let html = whole ? buildWholeFlyerPreviewHTML() : buildSocialPostHTML(key, state.igFormat);
+        html = html.replace(/id="qrcode"/g, 'data-gallery-qr="1"');
+        srcs.forEach((sv, i) => { html = html.split(`src="${sv}"`).join(`data-gsrc="${i}"`); });
+        const card = document.createElement('div');
+        card.className = 'gallery-card' + (state.igStyle === key ? ' current' : '');
+        card.dataset.look = key;
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', 'Use the ' + label + ' post look');
+        const box = document.createElement('div');
+        box.className = 'gallery-thumb';
+        const fl = document.createElement('div');
+        fl.className = 'gallery-flyer';
+        fl.style.width = fmt.w + 'px';
+        fl.style.height = fmt.h + 'px';
+        fl.innerHTML = html;
+        fl.querySelectorAll('img[data-gsrc]').forEach(img => { img.src = srcs[+img.dataset.gsrc]; });
+        box.appendChild(fl);
+        card.appendChild(box);
+        const foot = document.createElement('div');
+        foot.className = 'gallery-card-foot';
+        const name = document.createElement('span');
+        name.className = 'gallery-name';
+        name.textContent = label;
+        foot.appendChild(name);
+        if (state.igStyle === key) {
+          const tag = document.createElement('span');
+          tag.className = 'gallery-row-tag';
+          tag.textContent = 'In use';
+          foot.appendChild(tag);
+        }
+        card.appendChild(foot);
+        card.addEventListener('click', () => chooseSocialLook(key));
+        activateOnKey(card, () => chooseSocialLook(key));
+        galleryCards[key] = card;
+        grid.appendChild(card);
+      });
+      body.innerHTML = '';
+      body.appendChild(grid);
+      // Whole flyer: shrink the flyer to sit inside the 4:5 frame like the real image does.
+      grid.querySelectorAll('.whole-flyer-preview').forEach(c => {
+        const sc = Math.min(1, (675 * 0.9) / c.offsetHeight, (540 * 0.86) / c.offsetWidth);
+        c.style.setProperty('--wf-scale', sc.toFixed(3));
+        c.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        c.querySelectorAll('[data-gallery-qr]').forEach(el => el.remove());
+      });
+      renderPreviewImages(grid);
+      fitAllGalleryThumbs();
+      waitForImages(grid, 4000).then(() => { if (grid.isConnected) { fitAllGalleryThumbs(); renderPreviewImages(grid); } });
     }
     function activateOnKey(el, fn) {
       el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
@@ -4624,16 +4770,33 @@
       });
     }
 
+    function renderGallery() {
+      $$('.gmode-btn').forEach(b => b.classList.toggle('active', b.dataset.gmode === galleryMode));
+      $$('.gview-btn').forEach(b => b.classList.toggle('active', b.dataset.gview === galleryView));
+      $('.gallery-view-toggle').style.display = galleryMode === 'flyer' ? '' : 'none';
+      $('#galleryTitle').textContent = galleryMode === 'post' ? 'Facebook & Instagram post looks' : 'Printed flyer designs';
+      $('#galleryIntro').textContent = galleryMode === 'post'
+        ? 'Each look is drawn exactly as the post will be: your photo, shape, accents, logo and branding. Whole flyer uses your printed design (pick it under Printed flyers). Tap one to use it.'
+        : 'Previews use this listing’s real details and photos. Tap a design to use it; tap the star to pin a favorite to the front.';
+      if (galleryMode === 'post') buildPostGallery();
+      else if (galleryView === 'grid') buildGalleryGrid();
+      else buildGalleryList();
+      $('#galleryBody').scrollTop = 0;
+    }
     function setGalleryView(view) {
       galleryView = view === 'list' ? 'list' : 'grid';
       try { localStorage.setItem('flyergen_gallery_view', galleryView); } catch (e) { /* ignore */ }
-      $$('.gview-btn').forEach(b => b.classList.toggle('active', b.dataset.gview === galleryView));
-      if (galleryView === 'grid') buildGalleryGrid(); else buildGalleryList();
-      $('#galleryBody').scrollTop = 0;
+      renderGallery();
     }
+    function setGalleryMode(mode) {
+      galleryMode = mode === 'post' ? 'post' : 'flyer';
+      renderGallery();
+    }
+    // Opens on whatever is being previewed, so the designs shown are the ones you'd get.
     function openDesignGallery() {
+      galleryMode = socialView ? 'post' : 'flyer';
       $('#gallery-modal').classList.add('show');
-      setGalleryView(galleryView);
+      renderGallery();
     }
     function closeDesignGallery() {
       $('#gallery-modal').classList.remove('show');
@@ -4646,6 +4809,7 @@
     $('#btnBrowseDesigns').addEventListener('click', openDesignGallery);
     $('#galleryCloseBtn').addEventListener('click', closeDesignGallery);
     $$('.gview-btn').forEach(b => b.addEventListener('click', () => setGalleryView(b.dataset.gview)));
+    $$('.gmode-btn').forEach(b => b.addEventListener('click', () => setGalleryMode(b.dataset.gmode)));
     $('#gallery-modal').addEventListener('click', e => { if (e.target === $('#gallery-modal')) closeDesignGallery(); });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && $('#gallery-modal').classList.contains('show')) closeDesignGallery();
@@ -4708,7 +4872,18 @@
       showToast('Surprise! Trying ' + layout.label + ' in a new accent color. Hit Surprise me again for another.');
     }
     $('#btnSurprise').addEventListener('click', surpriseMe);
-    $('#gallerySurpriseBtn').addEventListener('click', () => { closeDesignGallery(); surpriseMe(); });
+    $('#gallerySurpriseBtn').addEventListener('click', () => {
+      closeDesignGallery();
+      if (galleryMode !== 'post') { surpriseMe(); return; }
+      // post view: a random post look and a random accent
+      const looks = POST_LOOKS.map(l => l[0]).filter(k => k !== state.igStyle);
+      const colors = surpriseAccents().filter(c => c.toLowerCase() !== String(state.accent).toLowerCase());
+      state.igStyle = looks[Math.floor(Math.random() * looks.length)];
+      setAccent(colors[Math.floor(Math.random() * colors.length)]);
+      state.designPicked = true;
+      saveSocialPrefs();
+      if (!socialView) setSocialView(true); else { syncSocialButtons(); updatePreview(); }
+    });
 
     $('#customColorPicker').addEventListener('input', e => {
       state.accent = e.target.value;
@@ -5398,7 +5573,7 @@
     // The printed flyer's HTML with John's branding choice applied (Minimal
     // drops the financing box and shrinks the lender footer to one line).
     function wholeFlyerHTML() {
-      brandOverride = state.igBrand === 'minimal' ? 'minimal' : null;
+      brandOverride = state.igBrand === 'minimal' ? 'minimal' : 'full';
       suppressFlyerLogo = logoShowing();
       try { return buildFlyerHTML(); } finally { brandOverride = null; suppressFlyerLogo = false; }
     }
@@ -6121,7 +6296,7 @@
       $$('[data-ig-format]').forEach(b => { b.classList.toggle('active', !whole && b.dataset.igFormat === state.igFormat); b.disabled = whole; });
       $$('[data-ig-brand]').forEach(b => b.classList.toggle('active', b.dataset.igBrand === state.igBrand));
       $('#slbNote').textContent = whole ? 'Whole Flyer is always portrait.' : '';
-      $('#brandNote').textContent = state.igBrand === 'minimal' ? 'The pre-approval line: text 3131 to qualify. Your financing options still show if you ticked any.' : 'John’s photo, phone and NMLS. Your financing options show above it if you ticked any.';
+      $('#brandNote').textContent = state.igBrand === 'minimal' ? 'Minimal: the pre-approval line (text 3131) and the NMLS and Equal Housing line.' : 'Full: the pre-approval line plus John’s photo, title, both NMLS numbers, phone and website. Financing options show above if ticked.';
       $$('[data-photo-accent]').forEach(b => b.classList.toggle('active', hasAccent(b.dataset.photoAccent)));
       const n = (state.accents || []).length;
       $('#accentNote').textContent = hasAccent('beachgrass') ? 'Beach grass shows on the Facebook & Instagram posts; the others also show on the printed flyer.'
@@ -6218,6 +6393,7 @@
         inner.querySelectorAll('.cutout-layer').forEach(layer => enableCutoutDrag(layer, fmt, k));
       }
       renderPreviewImages(inner);
+      scheduleMiniPreview();
     }
     // Drag the cutout photo around the post preview, and resize it by pinching
     // (two fingers) or dragging the dot in its corner. Position and size are
@@ -6298,6 +6474,7 @@
       renderSocialPreview();
       // The flyer's photos were placed while it was hidden (0px wide); place them again.
       if (!on) renderPreviewImages($('#flyer'));
+      scheduleMiniPreview();
     }
     $$('.slb-view').forEach(b => b.addEventListener('click', () => setSocialView(b.dataset.view === 'social')));
     $$('[data-ig-style]').forEach(b => b.addEventListener('click', () => { state.igStyle = b.dataset.igStyle; saveSocialPrefs(); syncSocialButtons(); renderSocialPreview(); }));
@@ -6318,6 +6495,7 @@
       state.logoPlace.w = parseFloat(e.target.value) || 0.26;
       const layer = $('#socialPreview .cutout-layer[data-item="logo"]');
       if (layer) layer.style.width = (state.logoPlace.w * 100).toFixed(2) + '%';
+      scheduleMiniPreview();
     });
     $('#logoSize').addEventListener('change', () => { lastSocialHTML = ''; updatePreview(); });
     // Your photo on the post: pick one. Choosing one with nothing uploaded yet
@@ -6334,6 +6512,7 @@
       state.cutout.w = parseFloat(e.target.value) || 0.32;
       const layer = $('#socialPreview .cutout-layer[data-item="cutout"]');
       if (layer) layer.style.width = (state.cutout.w * 100).toFixed(2) + '%';
+      scheduleMiniPreview();
     });
     $('#cutoutSize').addEventListener('change', () => { lastSocialHTML = ''; updatePreview(); });
     window.addEventListener('resize', () => { if (socialView) renderSocialPreview(); });
@@ -6734,6 +6913,22 @@
     $('#checklistHideBtn').addEventListener('click', () => setChecklistHidden(true));
 
     /* ---------- Phone helpers ---------- */
+    // Pinned live preview (phone): hidden while the real preview is on screen.
+    if ('IntersectionObserver' in window) {
+      const seen = new Set();
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.intersectionRatio >= 0.35) seen.add(e.target); else seen.delete(e.target); });
+        $('#miniPreview').classList.toggle('mini-off', seen.size > 0);
+      }, { threshold: [0, 0.35] });
+      io.observe($('#socialPreviewWrap'));
+      io.observe($('#flyer-stage'));
+    }
+    $('#miniPreview').addEventListener('click', () => {
+      const el = socialView ? $('#socialPreviewWrap') : $('#flyer-stage');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    window.addEventListener('resize', scheduleMiniPreview);
+    window.addEventListener('orientationchange', scheduleMiniPreview);
     // Floating button that jumps down to the preview. It watches the whole
     // preview panel (the printed flyer is hidden while the post preview is
     // up, so watching it alone never fired) and fades away as soon as any of
