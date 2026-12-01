@@ -65,3 +65,7 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 
 ## Surprise me (1 Dec)
 - On the Facebook & Instagram view, Surprise me now picks a random post look + color (toast names the look). It used to pick a hidden print layout, so only the banner color changed. Print view still picks a print layout.
+
+## Four structurally different post looks (1 Dec)
+- Full photo (info over a fade), Poster type (giant status type), Side by side (photos left, details right), Snapshots (tilted prints on paper). The original five all share one layout (photos on top, one info panel); John called them too similar. Old five kept; candidates to retire if he agrees.
+- Built with postBits/agentStack/standingPhotoAt; collage kind 'col'. Fit test: 96 combos (test25), photo area never under 136px.

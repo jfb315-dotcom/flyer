@@ -1111,6 +1111,10 @@
             <button type="button" class="pill-btn slb-opt" data-ig-style="frame">Framed Border</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="corner">Photo wall</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="ribbon">Diagonal Ribbon</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="bleed">Full Photo</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="type">Poster Type</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="side">Side by Side</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="polaroid">Snapshots</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="flyer">Whole Flyer</button>
           </div>
           <div class="slb-row">
@@ -4526,7 +4530,7 @@
     // One thumbnail per post look, drawn by the same code as the post itself
     // (this listing's photo, accents, logo, cutout and branding), so what the
     // gallery shows is what the post will be.
-    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['flyer', 'Whole flyer']];
+    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['bleed', 'Full photo'], ['type', 'Poster type'], ['side', 'Side by side'], ['polaroid', 'Snapshots'], ['flyer', 'Whole flyer']];
     function buildPostGallery() {
       const body = $('#galleryBody');
       const grid = document.createElement('div');
@@ -5409,8 +5413,8 @@
        block, big; Minimal = the pre-approval line and one compliance line).
        The photo area takes whatever height is left, so everything fits the
        4:5 and 1:1 shapes. */
-    function postDescription(f) {
-      const max = igCtx.H > 600 ? 190 : 130;
+    function postDescription(f, maxOverride) {
+      const max = maxOverride || (igCtx.H > 600 ? 190 : 130);
       let t = (f.desc || '').trim().replace(/\s+/g, ' ');
       if (t.length > max) t = t.slice(0, max).replace(/\s+\S*$/, '').replace(/[,.;:\-–—]+$/, '') + '…';
       return escapeHTML(t);
@@ -5429,6 +5433,11 @@
         const strip = igCtx.H > 600 ? 26 : 30, w = 100 / (n - 1);
         cells = collageCell(0, 0, 0, 100, 100 - strip);
         for (let i = 1; i < n; i++) cells += collageCell(i, (i - 1) * w, 100 - strip, w, strip);
+      } else if (kind === 'col') {
+        // photos stacked top to bottom in a narrow column, the first one biggest
+        const rest = n === 2 ? 40 : (n === 3 ? 24 : 18);
+        cells = collageCell(0, 0, 0, 100, 100 - (n - 1) * rest);
+        for (let i = 1; i < n; i++) cells += collageCell(i, 0, 100 - (n - i) * rest, 100, rest);
       } else if (kind === 'stack') {
         const x = n === 2 ? 60 : 62, h = 100 / (n - 1);
         cells = collageCell(0, 0, 0, x, 100);
@@ -5512,6 +5521,128 @@
         ${postPanel(f, { bg: '#ffffff', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
+
+    /* ---------- Four looks built differently from the five above ----------
+       Those five share one layout (photos on top, one info panel under them).
+       These change the structure: a full-bleed photo with the info over it,
+       a poster with giant type, photos beside the info, and snapshots on paper. */
+    function postBits(f, o) {
+      const tall = igCtx.H > 600, center = !!o.center;
+      const price = `<div style="font-family:var(--font-serif);font-size:${o.priceSize || (tall ? 46 : 38)}px;font-weight:800;line-height:1.02;color:${o.priceColor || o.ink}">${f.price}</div>`;
+      const addr = `<div style="font-size:${tall ? 15 : 13.5}px;color:${o.sub};word-break:break-word;line-height:1.25">${f.address}</div>`;
+      const stats = socialStatRow(f.beds, f.baths, f.sqft, o.dark, center ? 'center' : 'flex-start', o.statGap || 14, o.iconColor);
+      const desc = `<div style="font-size:${tall ? 13 : 12}px;line-height:1.45;color:${o.sub}">${postDescription(f, o.descMax)}</div>`;
+      const bottom = state.igBrand === 'none' ? providedByLine(o.sub, o.ink, center) : minimalBar(o.sub, o.ink, o.acc, tall ? 10 : 9.5, center);
+      return { tall, price, addr, stats, desc, bottom };
+    }
+    // The realtor stacked: photo on top, name, brokerage, phone, then the logo.
+    function agentStack(f, o) {
+      const tall = igCtx.H > 600, photo = o.photo || (tall ? 92 : 76);
+      return `<div style="display:flex;flex-direction:column;align-items:${o.left ? 'flex-start' : 'center'};gap:6px;text-align:${o.left ? 'left' : 'center'};width:${o.width || 170}px;max-width:100%">${headshotShowing() ? agentCutoutHTML(photo, o.dark, o.acc) : ''}<div style="line-height:1.15;max-width:100%"><div style="font-family:var(--font-serif);font-size:${o.nameSize || 19}px;font-weight:800;color:${o.ink};overflow-wrap:anywhere;max-height:2.3em;overflow:hidden">${f.agentName}</div><div style="font-size:12.5px;color:${o.sub};margin-top:2px;overflow-wrap:anywhere;max-height:2.45em;overflow:hidden">${f.agentCompany}</div><div style="font-size:15px;font-weight:800;color:${o.acc};margin-top:3px;white-space:nowrap">${f.agentPhone}</div></div>${o.noLogo ? '' : logoBoxHTML()}</div>`;
+    }
+    // The standing photo sized to fit a space (never wider than maxW).
+    function standingSize(maxW, maxH) {
+      const asp = state.agentPhotoAspect || 0.75, h = Math.round(Math.min(maxH, maxW / asp));
+      return { h, w: Math.round(h * asp), asp };
+    }
+    function standingPhotoAt(maxW, maxH, right, bottom) {
+      if (!cutoutShowing()) return '';
+      const z = standingSize(maxW, maxH), off = state.agentOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
+      return placedBoxHTML('agent', state.agentPhoto, off, `position:absolute;right:${right}px;bottom:${bottom}px;height:${z.h}px;aspect-ratio:${z.asp.toFixed(3)};z-index:6`);
+    }
+
+    // Full photo: one photo fills the whole post; the info sits over a dark fade at the bottom.
+    function buildIgBleed(f, W, H) {
+      const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill), n = postPhotoCount();
+      const b = postBits(f, { dark: true, ink: '#fff', sub: 'rgba(255,255,255,0.9)', acc: A, priceSize: tall ? 58 : 48 });
+      const ts = tall ? 92 : 76;
+      let thumbs = '';
+      for (let i = 1; i < n; i++) thumbs += `<div style="position:relative;width:${ts}px;height:${ts}px;border:3px solid #fff;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.45)">${panImageFill(i)}</div>`;
+      if (thumbs) thumbs = `<div style="position:absolute;top:${tall ? 16 : 12}px;right:${tall ? 16 : 12}px;z-index:6;display:flex;flex-direction:column;gap:8px">${thumbs}</div>`;
+      const sz = standingSize(190, Math.round(H * 0.5));
+      const standing = standingPhotoAt(190, Math.round(H * 0.5), 12, 58);
+      const textMax = cutoutShowing() ? (W - sz.w - 24 - 28) + 'px' : 'none';
+      const cut = cutoutShowing();
+      const logo = logoBoxHTML();
+      const agent = igAgent(f, 0, 'left', true, A);
+      const row = cut ? agent : `<div style="display:flex;align-items:center;gap:14px;justify-content:space-between"><div style="flex:1;min-width:0">${agent}</div>${logo}</div>`;
+      const topLogo = cut && logo ? `<div class="ig-text" style="position:absolute;left:${tall ? 16 : 12}px;top:${f.statusText ? 60 : 16}px;z-index:6">${logo}</div>` : '';
+      return igShell(W, H, '#14141a', `
+        <div style="position:absolute;inset:0">${panImageFill(0)}</div>
+        ${postAccentsHTML()}
+        <div style="position:absolute;left:0;right:0;bottom:0;height:74%;background:linear-gradient(180deg,rgba(10,18,24,0) 0%,rgba(10,18,24,0.66) 38%,rgba(10,18,24,0.95) 100%)"></div>
+        ${statusChip(f, fill, ink)}${topLogo}${thumbs}${standing}
+        <div class="ig-text" style="position:absolute;left:0;right:0;bottom:0;padding:${tall ? '0 24px 14px' : '0 22px 10px'};display:flex;flex-direction:column;gap:${tall ? 10 : 7}px;color:#fff">
+          <div style="max-width:${textMax};display:flex;flex-direction:column;gap:${tall ? 10 : 7}px">
+            <div>${b.price}<div style="margin-top:4px">${b.addr}</div></div>
+            ${b.stats}${b.desc}${igRule(true, A)}${row}
+          </div>
+          ${b.bottom}
+        </div>`, '');
+    }
+
+    // Poster type: the status as giant type, the photos in an offset frame, info in two columns.
+    function buildIgType(f, W, H) {
+      const tall = H > 600, base = state.accent, ink = inkOn(base), dark = ink === '#ffffff';
+      const sub = dark ? 'rgba(255,255,255,0.9)' : 'rgba(36,64,76,0.9)';
+      const b = postBits(f, { dark, ink, sub, acc: ink, priceSize: tall ? 44 : 36, descMax: tall ? 140 : 120 });
+      const words = exclaim((f.status || 'Just Listed').trim()).toUpperCase().split(/\s+/);
+      const l1 = words.length > 1 ? words[0] : words[0], l2 = words.length > 1 ? words.slice(1).join(' ') : '';
+      const longest = Math.max(l1.length, l2.length);
+      const oneLine = !tall && l2;
+      const size = Math.floor(Math.min(tall ? 76 : 66, (W - 48) / (0.64 * (oneLine ? l1.length + 1 + l2.length : longest))));
+      const head = `<div class="ig-text" style="padding:${tall ? '22px 24px 0' : '16px 22px 0'}"><div style="font-family:var(--font-serif);font-weight:800;font-style:italic;font-size:${size}px;line-height:0.92;color:${ink};letter-spacing:-1px;overflow-wrap:anywhere">${l1}${l2 ? (oneLine ? ' ' : '<br>') + l2 : ''}</div></div>`;
+      const stack = agentStack(f, { dark, ink, sub, acc: ink, width: 170, photo: tall ? 84 : 64, noLogo: true });
+      return igShell(W, H, base, `
+        ${head}
+        <div style="${REGION};margin:${tall ? '16px 32px 0 24px' : '12px 30px 0 22px'};box-shadow:8px 8px 0 ${ink}">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div>
+        <div class="ig-text" data-post-panel="1" style="flex-shrink:0;padding:${tall ? '20px 24px 14px' : '16px 22px 10px'};display:flex;flex-direction:column;gap:${tall ? 10 : 8}px">
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">${b.price}${b.addr}${b.stats}<div style="align-self:flex-start;margin-top:2px">${logoBoxHTML()}</div></div>
+            ${stack}
+          </div>
+          <div style="max-height:${tall ? 38 : 34}px;overflow:hidden">${b.desc}</div>${b.bottom}
+        </div>`, 'display:flex;flex-direction:column');
+    }
+
+    // Side by side: the photos run down the left, the details down the right, brand strip across the bottom.
+    function buildIgSide(f, W, H) {
+      const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e', fill = state.accent, fink = inkOn(fill);
+      const b = postBits(f, { dark: false, ink, sub, acc: A, priceSize: tall ? 42 : 36, statGap: 10, descMax: tall ? 150 : 105 });
+      const stripBg = '#24404C', stripAcc = accentOnDark();
+      const bar = state.igBrand === 'none' ? providedByLine('rgba(255,255,255,0.88)', '#fff', true) : minimalBar('rgba(255,255,255,0.88)', '#fff', stripAcc, tall ? 10 : 9.5, true);
+      const colW = Math.round(W * 0.46), regionH = H - (tall ? 58 : 54);
+      const standing = standingPhotoAt(colW - 24, Math.round(regionH * 0.62), 10, 0);
+      const label = f.statusText ? `<div style="align-self:flex-start;background:${fill};color:${fink};padding:6px 14px;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;font-weight:800;border:1px solid ${A}">${f.statusText}</div>` : '';
+      const stack = agentStack(f, { dark: false, ink, sub, acc: A, left: true, width: 240, photo: tall ? 84 : 70 });
+      return igShell(W, H, '#f6f2ea', `
+        <div style="flex:1;min-height:0;display:flex">
+          <div style="position:relative;width:${colW}px;flex-shrink:0;overflow:hidden">${collage('col')}${postAccentsHTML()}${standing}</div>
+          <div class="ig-text" data-post-panel="1" style="flex:1;min-width:0;padding:${tall ? '22px 20px 14px 20px' : '16px 18px 10px 18px'};display:flex;flex-direction:column;gap:${tall ? 10 : 8}px;overflow:hidden">
+            ${label}${b.price}${b.addr}${b.stats}${igRule(false, A)}
+            <div style="max-height:${tall ? 118 : 84}px;overflow:hidden">${b.desc}</div>
+            <div style="margin-top:auto">${stack}</div>
+          </div>
+        </div>
+        <div class="ig-text" style="flex-shrink:0;background:${stripBg};padding:${tall ? '9px 20px' : '7px 18px'}">${bar}</div>`, 'display:flex;flex-direction:column;color:#1c1a17');
+    }
+
+    // Snapshots: tilted prints with white borders on paper, info centered beneath.
+    function buildIgPolaroid(f, W, H) {
+      const tall = H > 600, A = accentOnLight(), n = postPhotoCount(), cap = escapeHTML(exclaim((f.status || 'Just Listed').trim()));
+      const card = (i, x, y, w, h, rot, withCap) => `<div style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;transform:rotate(${rot}deg);background:#fff;box-shadow:0 8px 22px rgba(40,30,15,0.32)"><div style="position:absolute;left:3.4%;right:3.4%;top:3.4%;bottom:${withCap ? '17%' : '3.4%'};overflow:hidden">${panImageFill(i)}</div>${withCap ? `<div style="position:absolute;left:0;right:0;bottom:0;height:17%;display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-style:italic;font-weight:800;font-size:${tall ? 20 : 16}px;color:${A};white-space:nowrap">${cap}</div>` : ''}<div style="position:absolute;left:34%;top:-9px;width:32%;height:20px;background:${A};opacity:0.5;transform:rotate(-2deg)"></div></div>`;
+      let cards = '';
+      if (n === 1) cards = card(0, 9, 6, 82, 88, -2.5, true);
+      else if (n === 2) cards = card(1, 33, 22, 62, 72, 3.5, false) + card(0, 4, 4, 62, 72, -4, true);
+      else {
+        const w = 46, step = (100 - 4 - w) / (n - 1), rots = [-4, 3, -2.5, 3.5];
+        for (let i = n - 1; i >= 0; i--) cards += card(i, 2 + i * step, i % 2 ? 12 : 5, w, 82, rots[i], i === 0);
+      }
+      return igShell(W, H, '#efe8db', `
+        <div style="${REGION};margin:${tall ? '14px 6px 0' : '10px 6px 0'}">${cards}${postAccentsHTML()}${standingPhotoHTML()}</div>
+        ${postPanel(f, { bg: 'transparent', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A, align: 'center' })}`, 'display:flex;flex-direction:column;color:#1c1a17');
+    }
+
     // Preview of the "whole flyer on blurred photo" image (the real file is
     // drawn by renderSocialImage; this shows what it will look like).
     // The printed flyer's HTML with John's branding choice applied (Minimal
@@ -5537,7 +5668,7 @@
       const wide = fmt.w / fmt.h > 1.5;
       const f = socialListingFields();
       igCtx = { W: fmt.w, H: fmt.h, wide };
-      const b = { split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon }[style] || buildIgBold;
+      const b = { split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid }[style] || buildIgBold;
       return b(f, fmt.w, fmt.h, wide);
     }
 
@@ -6211,7 +6342,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SOCIAL_PREFS_KEY) || 'null');
       if (saved) {
-        if (['bold', 'split', 'frame', 'corner', 'ribbon', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
+        if (['bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
         if (IG_FORMATS[saved.format]) state.igFormat = saved.format;
         else if (saved.format === 'landscape') state.igFormat = 'square';  // Landscape was retired
         if (saved.brand === 'minimal' || saved.brand === 'none') state.igBrand = saved.brand;   // the old 'full' is now minimal
