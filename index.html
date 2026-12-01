@@ -5825,26 +5825,25 @@
 
     /* ---------- Looks with the info over the photo, built for a set number of photos ----------
        Full page (1 photo), Two across (2), Three up (3) and Four square (4): the photos
-       fill the whole post and the details sit on a card over them. */
+       fill the whole post and the details sit right on them over a dark fade (no box). */
     function overlayLook(kind, f, W, H) {
       const tall = H > 600, fill = state.accent, ink = inkOn(fill), cut = cutoutShowing();
-      const dark = kind === 'duo' || kind === 'quad';
+      const dark = true;
       const A = dark ? accentOnDark() : accentOnLight();
       const c = dark ? '#ffffff' : '#1c1a17', sub = dark ? 'rgba(255,255,255,0.88)' : '#4a453e';
-      const cardBg = dark ? 'rgba(18,24,31,0.9)' : 'rgba(255,255,255,0.94)';
-      const bits = postBits(f, { dark, ink: c, sub, acc: A, priceSize: tall ? 38 : 32, statGap: 12, descMax: tall ? 100 : 70 });
+            const bits = postBits(f, { dark, ink: c, sub, acc: A, priceSize: tall ? 38 : 32, statGap: 12, descMax: tall ? 110 : 80 });
       const ap = tall ? 62 : 52;
       const agent = `<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${headshotShowing() ? agentCutoutHTML(ap, dark, A) : ''}<div style="min-width:0;line-height:1.15"><div style="font-family:var(--font-serif);font-size:${tall ? 22 : 19}px;font-weight:800;color:${c};overflow-wrap:anywhere;max-height:2.3em;overflow:hidden">${f.agentName}</div><div style="font-size:12.5px;color:${sub};margin-top:2px;overflow-wrap:anywhere;max-height:2.45em;overflow:hidden">${f.agentCompany}</div><div style="font-size:${tall ? 16 : 14}px;font-weight:800;color:${A};margin-top:2px;white-space:nowrap">${f.agentPhone}</div></div></div>`;
       const sz = standingSize(190, Math.round(H * 0.5));
-      const standing = standingPhotoAt(190, Math.round(H * 0.5), 12, 14);
-      const right = cut ? sz.w + 24 : 14;
-      const pos = kind === 'quad' ? `left:14px;right:${right}px;top:50%;transform:translateY(-50%)` : `left:14px;right:${right}px;bottom:14px`;
-      const head = `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0">${bits.price}<div style="margin-top:3px">${bits.addr}</div></div>${socialStatRow(f.beds, f.baths, f.sqft, dark, 'flex-end', 12)}</div>`;
-      const desc = (kind === 'full1' || kind === 'trio') ? '' : bits.desc;
+      const standing = standingPhotoAt(190, Math.round(H * 0.5), 12, 58);
+      const right = cut ? sz.w + 24 + 14 : 14;
+            const head = `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0">${bits.price}<div style="margin-top:3px">${bits.addr}</div></div>${socialStatRow(f.beds, f.baths, f.sqft, dark, 'flex-end', 12)}</div>`;
+      const desc = bits.desc;
       return igShell(W, H, '#14141a', `
         <div style="position:absolute;inset:0">${collage('grid')}</div>
         ${postAccentsHTML()}${statusChip(f, fill, ink)}${standing}
-        <div class="ig-text" style="position:absolute;${pos};z-index:7;background:${cardBg};border-radius:10px;padding:${tall ? '14px 16px 12px' : '11px 14px 9px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${c};box-shadow:0 6px 24px rgba(0,0,0,0.35)">
+        <div style="position:absolute;left:0;right:0;bottom:0;height:${tall ? 66 : 74}%;background:linear-gradient(180deg,rgba(10,18,24,0) 0%,rgba(10,18,24,0.62) 40%,rgba(10,18,24,0.94) 100%)"></div>
+        <div class="ig-text" style="position:absolute;left:0;right:${right - 14}px;bottom:0;z-index:7;padding:${tall ? '0 24px 14px' : '0 22px 10px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${c}">
           ${head}${desc}${igRule(dark, A)}
           <div style="display:flex;align-items:center;gap:12px;justify-content:space-between">${agent}${logoBoxHTML()}</div>
           ${state.igBrand === 'none' ? providedByLine(sub, c, false) : minimalBar(sub, c, A, tall ? 9 : 8.5, false)}
