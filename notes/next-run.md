@@ -46,3 +46,11 @@ Minimal branding line: "Get pre-approved & qualified by John Bischof at Home Mor
 Every look now carries the same content: up to 4 property photos, status, price, address, beds/baths/sqft, a trimmed description (190 characters portrait, 130 square), the realtor, financing options if ticked, and John's branding. Full = John's photo, name, title, phone and website next to the realtor, big, plus the pre-approval line and the NMLS and Equal Housing line. Minimal = the realtor, the pre-approval line and the NMLS and Equal Housing line.
 
 Looks: Headline banner (hero plus a row of photos, deep slate), Color block (hero with photos stacked beside it, accent panel), Framed border (photos in an accent frame, cream, centered), Photo wall (even photo grid with a price tag, dark), Diagonal ribbon (ribbon over the photos, white), Whole flyer. "Minimal corner" became "Photo wall" (the floating card could not hold this much content).
+
+## Simplified branding, photos and phones (1 Dec 2026)
+
+- John's branding on posts is always Minimal (pre-approval line, tiny photo of John, logo, both NMLS numbers, Equal Housing, john.hmsloan.com last) or No branding (one line: tiny photo + "FlyerGen provided by john.hmsloan.com"). The Full option is gone. The printed flyer footer is unchanged.
+- Photos fill a design's spots in order; a spot past the last photo stays empty (designs used to reuse photos, so two photos filled five spots).
+- One upload for the realtor's photo: a regular photo goes in the round frame beside the name; a photo with a see-through background (detected automatically) stands on the post at bottom right. The logo sits in a fixed spot beside the name. Tap either on the post to pan and zoom. The drag, pinch, resize, size sliders and the headshot/cutout/none switch were removed.
+- Phone numbers are shown with dashes (423-555-9999), including John's and what a realtor types (the box tidies itself when you leave it).
+- "Text 3131" is only printed text from John's wording. Nothing was set up for it, and nothing in this app or repo can set it up. Whether 3131 is a working keyword depends on John's own texting service.

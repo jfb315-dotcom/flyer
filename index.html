@@ -436,9 +436,6 @@
     .preview-export-bar { border-top: 1px solid var(--border); border-bottom: 0; position: sticky; bottom: 0; z-index: 20; background: #22404c; }
     @media (max-width: 640px) { .preview-export-bar { position: static; background: transparent; } }
     .accent-row .color-swatches { gap: 10px; }
-    .cutout-size { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
-    .cutout-size input { width: 140px; accent-color: var(--accent); }
-    .cutout-layer { position: absolute; z-index: 6; }
     /* Phone: a small live copy of the preview stays pinned at the top while the
        controls scroll under it, so you see what each tap does. It tucks away
        while the real preview is on screen. */
@@ -454,10 +451,6 @@
       .mini-stage { position: relative; margin: 0 auto; overflow: hidden; border-radius: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); background: #fff; }
       .mini-inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
     }
-    .cutout-layer img { display: block; width: 100%; height: auto; pointer-events: none; }
-    #socialPreview .cutout-layer { cursor: grab; touch-action: none; outline: 1px dashed rgba(255,255,255,0); transition: outline-color 0.15s; }
-    #socialPreview .cutout-layer:hover, #socialPreview .cutout-layer.dragging { outline-color: rgba(255,255,255,0.7); }
-    #socialPreview .cutout-layer.dragging { cursor: grabbing; }
     .photo-accent { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     .accents-box { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: rgba(255, 255, 255, 0.07); }
     .accents-box .slb-note { flex: 1 1 100%; }
@@ -494,21 +487,19 @@
       height: 52px; width: auto; max-width: 80px; object-fit: contain; border-radius: 4px; border: 1px solid var(--border);
       background: repeating-conic-gradient(#2a3038 0% 25%, #1b2027 0% 50%) 50% / 12px 12px;
     }
+    /* The realtor's photo (when it has no background) and the logo, in fixed spots: tap to pan and zoom. */
+    .placed-box { position: relative; overflow: hidden; cursor: pointer; user-select: none; }
+    .placed-box img { position: absolute; display: block; pointer-events: none; max-width: none; max-height: none; }
+    .headshot-thumb.is-cut, .cutout-preview { background: repeating-conic-gradient(#2a3a43 0% 25%, #1b3039 0% 50%) 50% / 12px 12px; }
+    .pan-stage.checker { background: repeating-conic-gradient(#2a3a43 0% 25%, #1b3039 0% 50%) 50% / 16px 16px; }
     .headshot-thumb { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); background: #1b3039; }
     .cutout-help { margin-top: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
     .cutout-help summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 4px 0; }
     .cutout-help p { margin: 6px 0 0; }
     .cutout-help strong { color: var(--text); }
     .cutout-help a { color: var(--accent); }
-    .cutout-handle {
-      position: absolute; right: -12px; bottom: -12px; width: 36px; height: 36px; border-radius: 50%;
-      background: var(--accent); border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.5);
-      cursor: nwse-resize; touch-action: none; z-index: 2;
-    }
     @media (max-width: 640px) {
       .post-options-bar { padding: 10px 14px 12px; }
-      .cutout-size { flex: 1 1 100%; font-size: 13px; }
-      .cutout-size input { flex: 1; width: auto; height: 28px; }
       .scroll-spacer { height: calc(140px + env(safe-area-inset-bottom, 0px)); }
       .social-look-bar { padding: 6px 14px 12px; }
       .slb-row .live-label { flex: 1 1 100%; min-width: 0; }
@@ -955,7 +946,7 @@
           </div>
         </div>
         <div class="form-row" style="margin-top:6px">
-          <div class="form-group"><label>Agent phone</label><input type="tel" id="agentPhone" placeholder="(555) 000-0000" /></div>
+          <div class="form-group"><label>Agent phone</label><input type="tel" id="agentPhone" placeholder="555-000-0000" /></div>
           <div class="form-group"><label>Agent email</label><input type="email" id="agentEmail" placeholder="agent@realty.com" /></div>
         </div>
         <div class="form-group">
@@ -982,7 +973,7 @@
                 </div>
                 <div class="form-group">
                   <label>Co-agent phone</label>
-                  <input type="tel" id="coAgentPhone" placeholder="(555) 000-0000" />
+                  <input type="tel" id="coAgentPhone" placeholder="555-000-0000" />
                 </div>
               </div>
             </div>
@@ -992,13 +983,13 @@
         </div>
 
         <div class="form-group" style="margin-top:6px">
-          <button type="button" id="btnGoLogo" class="btn btn-secondary" style="margin:0;border-color:var(--accent);color:var(--accent)">Click here to add and place your company logo &darr;</button>
-          <div class="section-hint" style="margin:6px 0 0">Upload it under the preview, then drag it anywhere on the post and set its size.</div>
+          <button type="button" id="btnGoLogo" class="btn btn-secondary" style="margin:0;border-color:var(--accent);color:var(--accent)">Add your company logo &darr;</button>
+          <div class="section-hint" style="margin:6px 0 0">Upload it under the preview. It goes next to your name on the post; tap it there to pan and zoom.</div>
         </div>
 
         <div class="form-group" style="margin-top:6px">
-          <button type="button" id="btnGoCutout" class="btn btn-secondary" style="margin:0;border-color:var(--accent);color:var(--accent)">Click here to use a transparent cutout insert &darr;</button>
-          <div class="section-hint" style="margin:6px 0 0">Under the preview, pick how you appear on the post: round headshot, a no-background cutout, or neither.</div>
+          <button type="button" id="btnGoCutout" class="btn btn-secondary" style="margin:0;border-color:var(--accent);color:var(--accent)">Photo with no background? Tap here to learn how &darr;</button>
+          <div class="section-hint" style="margin:6px 0 0">A regular photo sits in a round frame beside your name. A photo with no background stands on the post instead. Tap it on the post to pan and zoom.</div>
         </div>
       </div>
 
@@ -1197,30 +1188,16 @@
       <div class="post-options-bar">
         <div class="slb-row">
           <span class="live-label">John&rsquo;s branding:</span>
-          <button type="button" class="pill-btn slb-opt" data-ig-brand="full">Full</button>
           <button type="button" class="pill-btn slb-opt" data-ig-brand="minimal">Minimal</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-brand="none">No branding</button>
           <span class="slb-note" id="brandNote"></span>
         </div>
-        <div class="slb-row" id="photoModeRow">
-          <span class="live-label">Your photo on the post:</span>
-          <button type="button" class="pill-btn slb-opt" data-photo-mode="headshot">Round headshot</button>
-          <button type="button" class="pill-btn slb-opt" data-photo-mode="cutout">No-background cutout</button>
-          <button type="button" class="pill-btn slb-opt" data-photo-mode="none">None</button>
-          <span class="slb-note" id="photoModeNote"></span>
-        </div>
-        <div class="slb-row" id="headshotRow">
-          <img id="headshotThumb" class="headshot-thumb" alt="Your headshot" />
-          <button type="button" class="pill-btn slb-opt" id="btnChangeHeadshot">Change headshot</button>
-          <button type="button" class="btn-link" id="btnClearHeadshot">Remove</button>
-          <span class="slb-note">Tap the round photo on the post to reposition and zoom it.</span>
-        </div>
-        <div class="slb-row" id="cutoutRow">
-          <img id="agentCutoutPreview" class="cutout-preview" style="display:none" alt="Cutout photo" />
-          <button type="button" class="pill-btn slb-opt" id="btnCutoutUpload">Replace cutout</button>
-          <button type="button" class="btn-link" id="btnCutoutClear" style="display:none">Remove</button>
-          <input type="file" id="agentCutoutInput" accept="image/png,image/webp,image/*" hidden />
-          <label class="cutout-size" id="cutoutSizeWrap">Size <input type="range" id="cutoutSize" min="0.15" max="0.85" step="0.01" value="0.32" /></label>
-          <span class="slb-note" id="cutoutNote"></span>
+        <div class="slb-row" id="photoRow">
+          <span class="live-label">Your photo:</span>
+          <img id="photoThumb" class="headshot-thumb" alt="Your photo" />
+          <button type="button" class="pill-btn slb-opt" id="btnPhotoUpload">Add photo</button>
+          <button type="button" class="btn-link" id="btnPhotoClear" style="display:none">Remove</button>
+          <span class="slb-note" id="photoNote"></span>
         </div>
         <details class="cutout-help" id="cutoutHelp">
           <summary>How do I get a photo with no background?</summary>
@@ -1234,10 +1211,8 @@
           <span class="live-label">Your company logo:</span>
           <img id="agentLogoPreview" class="cutout-preview" style="display:none" alt="Logo" />
           <button type="button" class="pill-btn slb-opt" id="btnLogoUpload">Upload logo</button>
-          <button type="button" class="btn-link" id="clearLogoBtn" style="display:none">Clear</button>
+          <button type="button" class="btn-link" id="clearLogoBtn" style="display:none">Remove</button>
           <input type="file" id="agentLogoInput" accept="image/*" hidden />
-          <button type="button" class="pill-btn slb-opt" id="btnLogoToggle">Show on post</button>
-          <label class="cutout-size" id="logoSizeWrap">Size <input type="range" id="logoSize" min="0.06" max="0.6" step="0.01" value="0.26" /></label>
           <span class="slb-note" id="logoNote"></span>
         </div>
       </div>
@@ -1384,7 +1359,7 @@
         companyNmls: '168687',
         title: 'Senior Mortgage Lender',
         nmls: '165831',
-        phone: '(' + CELL[0] + ') ' + CELL[1] + '-' + CELL[2],
+        phone: CELL.join('-'),
         // "Text 3131 to ..." is printed on the Minimal branding line.
         textKeyword: '3131',
         textNumber: CELL.join('-'),
@@ -1422,12 +1397,8 @@
     // Nothing is ticked until the realtor chooses: the section only appears
     // when they recommend something.
     const DEFAULT_FINANCING = [];
-    // Set while drawing the Whole Flyer post with Minimal branding: the flyer
-    // swaps the lender footer for the slim pre-approval line.
+    // Set while drawing the Whole Flyer post: 'minimal' (the credit block) or 'none' (one line).
     let brandOverride = null;
-    // Set while drawing the Whole Flyer post when the logo is placed on the
-    // post itself: the flyer's own small logo is left out so it isn't there twice.
-    let suppressFlyerLogo = false;
     // '' when nothing is ticked, so callers leave the whole financing section off.
     function financingLine() {
       const picked = FINANCING_PROGRAMS.filter(p => (state.financing || []).includes(p.key)).map(p => p.label);
@@ -1435,6 +1406,12 @@
       return picked.join(', ') + '. Subject to qualification.';
     }
 
+    // 4235559999 or (423) 555-9999 become 423-555-9999; anything else is left as typed.
+    function fmtPhone(v) {
+      const d = String(v || '').replace(/\D/g, '');
+      const t = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
+      return t.length === 10 ? `${t.slice(0, 3)}-${t.slice(3, 6)}-${t.slice(6)}` : String(v || '').trim();
+    }
     function escapeHTML(t) {
       return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -1518,20 +1495,19 @@
       igStyle: 'bold',
       igFormat: 'portrait',
       // 'full' = financing options + full lender info; 'minimal' = one slim credit line
-      igBrand: 'full',
+      igBrand: 'minimal',
       // Loan programs ticked under Property metrics (per listing)
       financing: DEFAULT_FINANCING.slice(),
       // Decoration along the main photo's edges: '', grass, flowers, sun, snow, leaves (per listing)
       accents: [],
-      // Realtor's background-removed photo (profile) and where it sits on the
-      // post, as fractions of the post's width/height (per listing)
-      agentCutout: null,
-      // Which photo of the realtor shows on the post: 'headshot', 'cutout' or 'none'.
-      // null = not chosen yet: a cutout is used if one was uploaded, else the headshot.
-      photoMode: null,
-      cutout: { show: true, x: 0.66, y: 0.28, w: 0.32 },
-      // Company logo placed on the post, same fractions of the post (per listing)
-      logoPlace: { show: true, x: 0.05, y: 0.34, w: 0.26 }
+      // The realtor's photo: a regular photo sits in a round frame beside their
+      // name; a photo with no background (a see-through PNG) stands on the post.
+      // Either can be panned and zoomed (tap it on the post).
+      agentPhotoCut: false,
+      agentPhotoAspect: 0.75,
+      // The company logo sits in a set spot beside the realtor, also pan/zoomable.
+      agentLogoAspect: 2,
+      logoOffset: { relX: 0.5, relY: 0.5, zoom: 1 }
     };
 
     let photoIdCounter = 0;
@@ -1602,13 +1578,13 @@
       const off = state.agentOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
       const borderColor = dark ? 'rgba(255,255,255,0.25)' : 'rgba(28,26,23,0.18)';
       return `
-        <div class="agent-pan-box" data-target="agent" style="width:${widthPx}px; height:${heightPx}px; border-radius:4px; overflow:hidden; border:1px solid ${borderColor}; flex-shrink:0;">
+        <div class="agent-pan-box" data-target="agent" style="width:${widthPx}px; height:${heightPx}px; border-radius:4px; overflow:hidden; border:1px solid ${borderColor}; flex-shrink:0;${state.agentPhotoCut && state.agentPhoto ? 'background:#dfe4e7;' : ''}">
           <img data-natural-pending="1" data-rel-x="${off.relX}" data-rel-y="${off.relY}" data-zoom="${off.zoom}" src="${imgSrc}" />
           <div class="pan-edit-hint">${ICONS.edit} Reposition</div>
         </div>`;
     }
     function agentLogoTag(dark) {
-      if (!state.agentLogo || suppressFlyerLogo) return '';
+      if (!state.agentLogo) return '';
       // Sized to roughly match the headshot's height (94px) alongside it.
       return `<img src="${state.agentLogo}" style="max-height:60px;max-width:90px;object-fit:contain;flex-shrink:0" alt="Logo" />`;
     }
@@ -1634,7 +1610,17 @@
       return Math.round(Math.max(base * 0.72, base - shrink));
     }
 
+    // Photos fill a design's spots in order. A spot past the last photo stays empty
+    // (it used to reuse earlier photos, so two photos could fill five spots).
+    function morePhotos(max, h, bg, pad) {
+      const n = Math.min(max, state.photos.length - 1);
+      if (n < 1) return '';
+      let cells = '';
+      for (let i = 1; i <= n; i++) cells += panImageHTML(i, h);
+      return `<div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:2px;background:${bg};padding:${pad}">${cells}</div>`;
+    }
     function panImageHTML(photoIndex, heightPx) {
+      if (photoIndex > 0 && photoIndex >= state.photos.length) return '';
       const photo = getPhotoAt(photoIndex);
       const photoId = photo ? photo.id : ('placeholder_' + photoIndex);
       const imgSrc = getPhotoSrc(photoIndex);
@@ -1841,7 +1827,7 @@
     function presentedByBar(dark) {
       const name = val('agentName', 'Your Name');
       const company = val('agentCompany', 'Brokerage Name');
-      const phone = val('agentPhone', '(555) 000-0000');
+      const phone = fmtPhone(val('agentPhone', '555-000-0000'));
       const website = val('agentWebsite', 'www.website.com');
       const bg = dark ? 'rgba(255,255,255,0.05)' : '#faf8f4';
       const border = dark ? 'rgba(255,255,255,0.14)' : 'rgba(28,26,23,0.12)';
@@ -1852,7 +1838,7 @@
       if (coAgentActive()) {
         // Two agents side by side, sharing one brokerage / website line.
         const coName = val('coAgentName', 'Co-Listing Agent');
-        const coPhone = val('coAgentPhone', '');
+        const coPhone = fmtPhone(val('coAgentPhone', ''));
         const divider = dark ? 'rgba(255,255,255,0.16)' : 'rgba(28,26,23,0.12)';
         const person = (photoHTML, nm, ph) => `
           <div style="display:flex;align-items:center;gap:9px;flex:1;min-width:0">
@@ -1862,7 +1848,7 @@
               ${ph ? `<div style="font-size:12px;font-weight:700;color:${nameColor};white-space:nowrap;margin-top:2px">${ph}</div>` : ''}
             </div>
           </div>`;
-        const logo = (state.agentLogo && !suppressFlyerLogo) ? `<img src="${state.agentLogo}" style="max-height:44px;max-width:72px;object-fit:contain;flex-shrink:0" alt="Logo" />` : '';
+        const logo = state.agentLogo ? `<img src="${state.agentLogo}" style="max-height:44px;max-width:72px;object-fit:contain;flex-shrink:0" alt="Logo" />` : '';
         return `
         <div data-protect="1" style="background:${bg};border:1px solid ${border};padding:10px 12px;border-radius:4px">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px">
@@ -1904,17 +1890,17 @@
 
     function lenderFooter(dark) {
       const L = CONFIG.lender;
-      if (brandOverride === 'minimal') {
-        // Whole Flyer post, Minimal branding: one slim credit line.
-        return `<div data-lender-footer="1" style="background:${dark ? '#1c1815' : '#faf8f4'};border-top:1px solid ${accentOnLight()};padding:9px 14px">${socialCredit(dark, 'center')}</div>`;
+      if (brandOverride === 'minimal' || brandOverride === 'none') {
+        // Whole Flyer post: the minimal block, or just the one-line credit.
+        const inner = brandOverride === 'none' ? providedByLine(dark ? 'rgba(255,255,255,0.88)' : '#4a453e', dark ? '#fff' : '#1c1a17', true) : socialCredit(dark, 'center');
+        return `<div data-lender-footer="1" style="background:${dark ? '#1c1815' : '#faf8f4'};border-top:1px solid ${accentOnLight()};padding:9px 14px">${inner}</div>`;
       }
       const bg = dark ? '#1c1815' : '#faf8f4';
       const nameColor = dark ? '#ffffff' : '#1c1a17';
       const subColor = dark ? 'rgba(255,255,255,0.82)' : '#4a453e';
       const labelAccent = dark ? accentOnDark() : accentOnLight();
-      const cta = brandOverride === 'full' ? `<div style="text-align:center;margin-bottom:7px">${ctaLine(subColor, nameColor, 9.5)}</div>` : '';
       return `
-        <div data-lender-footer="1" style="background:${bg};border-top:1px solid ${accentOnLight()};padding:9px 14px">${cta}<div style="display:flex;align-items:center;gap:8px">
+        <div data-lender-footer="1" style="background:${bg};border-top:1px solid ${accentOnLight()};padding:9px 14px"><div style="display:flex;align-items:center;gap:8px">
           <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="${L.name}"
                style="width:30px;height:30px;flex-shrink:0" />
           <div style="flex:1;min-width:0;font-size:8px;color:${subColor};line-height:1.4">
@@ -1934,57 +1920,36 @@
     // phone/email block and QR code. Those designs are built to look like a
     // realtor's own marketing post first; this keeps John's presence honest
     // and clickable without it competing for space with the listing itself.
-    // The pre-approval call to action: in both Full and Minimal branding.
+    // The pre-approval call to action.
     function ctaLine(color, strong, size) {
       const L = CONFIG.lender;
       return `<div style="font-size:${size || 10.5}px;line-height:1.4;color:${color}">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. Text <strong style="color:${strong}">${L.textKeyword}</strong> to <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div>`;
     }
-    function socialCredit(dark, align) {
+    // Both NMLS numbers and Equal Housing, led by a tiny photo of John and the logo.
+    function complianceLine(color, fontPx, center) {
       const L = CONFIG.lender;
+      return `<div style="display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:${fontPx}px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:24px;height:24px;flex-shrink:0" /><img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" /><span style="white-space:nowrap">${L.company} NMLS #${L.companyNmls}</span><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span>${ehoMark(color, 9, fontPx)}</div>`;
+    }
+    // John's site, always the last line.
+    function siteLine(color, size, center) {
+      return `<div style="font-size:${size}px;font-weight:800;color:${color};${center ? 'text-align:center' : ''}">${CONFIG.lender.siteDisplay}</div>`;
+    }
+    // No branding: just a one-line credit with a tiny photo.
+    function providedByLine(color, strong, center) {
+      const L = CONFIG.lender;
+      return `<div style="display:flex;align-items:center;gap:7px;font-size:11px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:20px;height:20px;flex-shrink:0" /><span>FlyerGen provided by <strong style="color:${strong}">${L.siteDisplay}</strong></span></div>`;
+    }
+    // Minimal branding on a flyer-sized surface (the Whole flyer post's footer).
+    function socialCredit(dark, align) {
       const color = dark ? 'rgba(255,255,255,0.88)' : 'rgba(28,26,23,0.78)';
       const strong = dark ? '#ffffff' : '#1c1a17';
-      const left = align === 'left';
+      const acc = dark ? accentOnDark() : accentOnLight();
+      const center = align !== 'left';
       return `
-        <div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;flex-direction:column;gap:4px;align-items:${left ? 'flex-start' : 'center'};text-align:${left ? 'left' : 'center'};color:${color}">
+        <div data-pdf-link="${CONFIG.lender.qrUrl || CONFIG.lender.website}" style="position:relative;z-index:7;display:flex;flex-direction:column;gap:5px;align-items:${center ? 'center' : 'flex-start'};text-align:${center ? 'center' : 'left'};color:${color}">
           ${ctaLine(color, strong, 11)}
-          <div style="display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;justify-content:${left ? 'flex-start' : 'center'};font-size:9px">
-            <img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" />
-            <span style="white-space:nowrap">${L.company} NMLS #${L.companyNmls}</span>
-            <span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span>
-            ${ehoMark(color, 9, 9)}
-          </div>
-        </div>`;
-    }
-
-    // The lender branding on the Facebook & Instagram designs: Full (John's
-    // photo, phone, logo and NMLS) or Minimal (the pre-approval line: text
-    // 3131 to qualify). Both show the realtor's financing options when any are
-    // ticked, and neither has a QR code (that's for printed flyers).
-    // onAccent: sitting on the accent-color panel, where accent-colored text
-    // would disappear, so the highlights go white instead.
-    function socialBrand(dark, align, onAccent) {
-      const L = CONFIG.lender;
-      const left = align === 'left';
-      const text = dark ? 'rgba(255,255,255,0.86)' : '#4a453e';
-      const strong = dark ? '#ffffff' : '#1c1a17';
-      const acc = onAccent || (dark ? accentOnDark() : accentOnLight());
-      const fin = financingLine();
-      const finLine = fin ? `<div style="font-size:9.5px;line-height:1.45;color:${text}"><strong style="color:${acc}">Financing options to explore:</strong> ${fin}</div>` : '';
-      const wrap = `position:relative;z-index:7;display:flex;flex-direction:column;gap:7px;align-items:${left ? 'flex-start' : 'center'};text-align:${left ? 'left' : 'center'}`;
-      if (state.igBrand === 'minimal') return `<div style="${wrap}">${finLine}${socialCredit(dark, align)}</div>`;
-      return `
-        <div style="${wrap}">
-          ${finLine}
-          ${ctaLine(text, strong, 10.5)}
-          <div style="display:flex;align-items:center;gap:9px;justify-content:${left ? 'flex-start' : 'center'}">
-            <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:44px;height:44px;flex-shrink:0" />
-            <div style="font-size:9px;line-height:1.4;color:${text};text-align:left">
-              <div><strong style="color:${strong}">${L.name}</strong>, ${L.title} &middot; NMLS #${L.nmls}</div>
-              <div>${L.company} &middot; NMLS #${L.companyNmls}</div>
-              <div>Call or text <span style="white-space:nowrap">${L.phone}</span> &middot; ${L.siteDisplay} &middot; ${ehoMark(text, 9, 9)}</div>
-            </div>
-            <img src="${L.logoUrl}" alt="Home Mortgage Solutions, LLC" style="height:22px;width:auto;flex-shrink:0;border-radius:2px" />
-          </div>
+          ${complianceLine(color, 9, center)}
+          ${siteLine(acc, 12, center)}
         </div>`;
     }
 
@@ -2122,11 +2087,7 @@
         return `
           <div style="background:#1c1815;color:#ffffff;overflow:hidden">
             ${panImageHTML(0, computeHeroHeight(shortDesc, 160))}
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:#0f0d0b;padding:2px">
-              ${panImageHTML(1, 100)}
-              ${panImageHTML(2, 100)}
-              ${panImageHTML(3, 100)}
-            </div>
+            ${morePhotos(3, 100, '#0f0d0b', '2px')}
             <div style="padding:18px 20px 0">
               ${statusRibbon(statusText, true)}
               <div style="text-align:center;margin:12px 0 4px;font-family:var(--font-serif);font-size:26px;font-weight:800;color:${accentOnDark()}">${price}</div>
@@ -2179,10 +2140,7 @@
               </div>
               ${panImageHTML(0, computeHeroHeight(shortDesc, 180))}
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#e5e0d6;padding:2px">
-              ${panImageHTML(1, 110)}
-              ${panImageHTML(2, 110)}
-            </div>
+            ${morePhotos(2, 110, '#e5e0d6', '2px')}
             <div style="padding:18px 22px 0">
               <div style="margin-bottom:14px">${statBar(beds, baths, sqft, false)}</div>
               <div style="font-size:11.5px;color:#3d3830;line-height:1.65;margin-bottom:16px">${shortDesc.substring(0, 150)}${shortDesc.length > 150 ? '&hellip;' : ''}</div>
@@ -2880,10 +2838,15 @@
         if (!state.coAgentOffset) state.coAgentOffset = { relX: 0.5, relY: 0.2, zoom: 1 };
         return state.coAgentOffset;
       }
+      if (editorTarget.type === 'logo') {
+        if (!state.logoOffset) state.logoOffset = { relX: 0.5, relY: 0.5, zoom: 1 };
+        return state.logoOffset;
+      }
       return getOffsetFor(editorTarget.photoId);
     }
     function getEditorImgSrc() {
       if (!editorTarget) return '';
+      if (editorTarget.type === 'logo') return state.agentLogo || '';
       if (editorTarget.type === 'agent' || editorTarget.type === 'coagent') {
         return (editorTarget.type === 'agent' ? state.agentPhoto : state.coAgentPhoto) || `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='120'%3E%3Crect width='100' height='120' fill='%2321262d'/%3E%3C/svg%3E`;
       }
@@ -2903,15 +2866,17 @@
       const stage = $('#panStage');
       const headshot = target.type === 'agent' || target.type === 'coagent';
       stage.classList.toggle('portrait', headshot);
+      // a logo or a photo with no background is shown on a checkerboard so you can see its edges
+      stage.classList.toggle('checker', target.type === 'logo' || (target.type === 'agent' && state.agentPhotoCut));
       // The editor box takes the exact shape of the box being edited (a tall
       // post photo, a wide flyer photo, a round headshot), so what you see
       // while dragging is the crop you get. Width is capped so a tall box
       // still fits on a phone screen.
-      let aspect = target.aspect || (target.type === 'photo' ? visibleBoxAspect(target.photoId) : 0) || (headshot ? 0.8 : 1.5);
+      let aspect = target.aspect || (target.type === 'photo' ? visibleBoxAspect(target.photoId) : 0) || (target.type === 'logo' ? (state.agentLogoAspect || 2) : headshot ? 0.8 : 1.5);
       aspect = Math.min(3, Math.max(0.5, aspect));
       stage.style.aspectRatio = String(aspect);
       stage.style.maxWidth = `min(100%, calc(min(46vh, 400px) * ${aspect.toFixed(3)}))`;
-      $('#panModalTitle').textContent = target.type === 'agent' ? 'Adjust your headshot'
+      $('#panModalTitle').textContent = target.type === 'logo' ? 'Adjust your logo' : target.type === 'agent' ? 'Adjust your photo'
         : target.type === 'coagent' ? 'Adjust co-agent headshot' : 'Adjust photo position';
       $('#panModalHelp').textContent = 'Drag inside the box to reposition and use the slider to zoom. The box is the same shape as the spot you tapped, so this is exactly how it will look there.';
       $('#panEnhanceBtn').style.display = target.type === 'photo' ? '' : 'none';
@@ -3126,7 +3091,7 @@
     function renderPreviewImages(root) {
       // Position every photo / headshot inside the live flyer preview (or the
       // given root, e.g. the social export stage) using stored relative offsets.
-      (root || document).querySelectorAll('.pan-container img, .agent-pan-box img, .co-agent-box img').forEach(img => {
+      (root || document).querySelectorAll('.pan-container img, .agent-pan-box img, .co-agent-box img, .placed-box img').forEach(img => {
         const container = img.parentElement;
         const relX = parseFloat(img.dataset.relX);
         const relY = parseFloat(img.dataset.relY);
@@ -3250,7 +3215,7 @@
       clone.className = 'gallery-flyer';
       clone.style.cssText = `width:${w}px;height:${h}px`;
       clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-      clone.querySelectorAll('.cutout-handle, canvas').forEach(el => el.remove());
+      clone.querySelectorAll('canvas').forEach(el => el.remove());
       inner.replaceChildren(clone);
       inner.style.width = w + 'px';
       inner.style.height = h + 'px';
@@ -3521,7 +3486,7 @@
     /* ---------- Snapshots of the working state ---------- */
     function collectProfile() {
       const p = { accent: state.accent, accentV: 2, agentPhoto: state.agentPhoto, agentLogo: state.agentLogo, agentOffset: state.agentOffset, photoIdCounter,
-        agentCutout: state.agentCutout,
+        agentPhotoCut: state.agentPhotoCut, agentPhotoAspect: state.agentPhotoAspect, agentLogoAspect: state.agentLogoAspect, logoOffset: state.logoOffset,
         favoriteLayouts: favoriteLayouts.slice() };
       PROFILE_FIELDS.forEach(id => { p[id] = val(id, ''); });
       return p;
@@ -3542,9 +3507,6 @@
         checklist: { designPicked: !!state.designPicked, exported: !!state.exported },
         financing: (state.financing || []).slice(),
         accents: (state.accents || []).slice(),
-        cutout: Object.assign({}, state.cutout),
-        logoPlace: Object.assign({}, state.logoPlace),
-        photoMode: state.photoMode || null
       };
       LISTING_FIELDS.forEach(id => { l[id] = id === 'status' ? $('#status').value : val(id, ''); });
       return l;
@@ -3706,8 +3668,18 @@
       if (p.accentV !== 2 && String(p.accent || '#b8863f').toLowerCase() === '#b8863f') state.accent = '#ffffff';
       state.agentPhoto = p.agentPhoto || null;
       state.agentLogo = p.agentLogo || null;
-      state.agentCutout = p.agentCutout || null;
-      syncCutoutUI();
+      state.agentPhotoCut = !!p.agentPhotoCut;
+      state.agentPhotoAspect = p.agentPhotoAspect || 0.75;
+      state.agentLogoAspect = p.agentLogoAspect || 2;
+      state.logoOffset = isRelOffset(p.logoOffset) ? p.logoOffset : { relX: 0.5, relY: 0.5, zoom: 1 };
+      // An older version kept a separate cutout photo. With no other photo it becomes the photo.
+      if (p.agentCutout && !state.agentPhoto) {
+        state.agentPhoto = p.agentCutout;
+        state.agentPhotoCut = true;
+        const im = new Image();
+        im.onload = () => { state.agentPhotoAspect = im.naturalWidth / im.naturalHeight; updatePreview(); };
+        im.src = p.agentCutout;
+      }
       state.agentOffset = isRelOffset(p.agentOffset)
         ? p.agentOffset
         : { relX: 0.5, relY: 0.5, zoom: (p.agentOffset && p.agentOffset.zoom) || 1 };
@@ -3720,7 +3692,7 @@
       // the fixed --accent CSS variable set in :root and is never touched here,
       // so picking a brand accent never re-themes the tool itself.
       syncAccentUI();
-      syncHeadshotUI();
+      syncPhotoUI();
       syncLogoUI();
     }
     function loadFromLocal() {
@@ -3766,11 +3738,6 @@
         // Listings from before several accents could be mixed saved one.
         state.accents = (Array.isArray(l.accents) ? l.accents.slice() : (l.photoAccent ? [l.photoAccent] : []))
           .filter(k => VALID_ACCENTS.includes(k));
-        const c = l.cutout || {};
-        state.cutout = sanePlacement({ show: c.show !== false, x: c.x, y: c.y, w: c.w }, { x: 0.66, y: 0.28, w: 0.32 });
-        state.photoMode = ['headshot', 'cutout', 'none'].includes(l.photoMode) ? l.photoMode : null;
-        const lp = l.logoPlace || {};
-        state.logoPlace = sanePlacement({ show: lp.show !== false, x: lp.x, y: lp.y, w: lp.w }, { x: 0.05, y: 0.34, w: 0.26 });
         if (typeof syncSocialButtons === 'function') syncSocialButtons();
         $$('.layout-option-btn').forEach(o => o.classList.toggle('active', o.dataset.layout === state.layout));
         renderThumbs();
@@ -4147,6 +4114,10 @@
       if (failures.length) alert(failures.join('\n\n'));
     }
 
+    ['agentPhone', 'coAgentPhone'].forEach(id => {
+      const el = $(`#${id}`);
+      if (el) el.addEventListener('blur', () => { const t = fmtPhone(el.value); if (t !== el.value) { el.value = t; el.dispatchEvent(new Event('input', { bubbles: true })); } });
+    });
     ['address', 'price', 'beds', 'baths', 'sqft', 'yearBuilt', 'lotSize', 'hoa', 'shortDesc',
       'openHouse', 'status', 'statusCustom', 'coAgentName', 'coAgentPhone',
       'agentName', 'agentPhone', 'agentEmail', 'agentCompany', 'agentWebsite'].forEach(id => {
@@ -4241,66 +4212,27 @@
               out.width = maxX - minX + 1; out.height = maxY - minY + 1;
               out.getContext('2d').drawImage(c, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
             }
-            resolve({ src: out.toDataURL('image/png'), transparent: total > 0 && clear / total > 0.3 });
+            resolve({ src: out.toDataURL('image/png'), transparent: total > 0 && clear / total > 0.3, aspect: out.width / out.height });
           };
           img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       });
     }
-    function syncCutoutUI() {
-      const prev = $('#agentCutoutPreview');
-      prev.style.display = state.agentCutout ? 'block' : 'none';
-      if (state.agentCutout) prev.src = state.agentCutout;
-      $('#btnCutoutClear').style.display = state.agentCutout ? 'inline' : 'none';
-      $('#btnCutoutUpload').textContent = state.agentCutout ? 'Replace cutout' : 'Upload cutout';
-    }
-    $('#btnGoCutout').addEventListener('click', () => goToCutout(false));
+    $('#btnGoCutout').addEventListener('click', () => goToPhoto(true));
     $('#btnGoLogo').addEventListener('click', goToLogo);
-    $('#btnCutoutUpload').addEventListener('click', () => $('#agentCutoutInput').click());
-    $('#agentCutoutInput').addEventListener('change', async e => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      let res;
-      try { res = await readCutout(await convertHeicIfNeeded(file)); }
-      catch (err) { alert(err.message || 'That photo could not be added.'); return; }
-      if (!res.transparent && !confirm('This photo still has its background, so it will show as a rectangle on the post. Tap "How do I get a photo with no background?" for help.\n\nUse it anyway?')) return;
-      const before = state.agentCutout;
-      state.agentCutout = res.src;
-      if (!saveProfile()) {
-        state.agentCutout = before;
-        alert('That cutout is too large to save on this device. Try a smaller photo.');
-        return;
-      }
-      state.photoMode = 'cutout';
-      pendingPhotoMode = null;
-      state.cutout = { show: true, x: 0.66, y: 0.28, w: 0.32 };   // a new cutout always lands in a clear spot
-      syncCutoutUI();
-      if (typeof syncSocialButtons === 'function') syncSocialButtons();
-      if (!socialView && typeof setSocialView === 'function') setSocialView(true);
-      updatePreview();
-      revealPlaced('cutout', res.transparent ? 'Cutout added. Drag it to move it.' : 'Added, but it still has a background.');
-    });
     // After an upload: bring the post into view and confirm the photo really is on it.
     // If it somehow isn't, say so instead of leaving the realtor guessing.
-    function revealPlaced(item, message) {
+    function revealPlaced(target, message) {
       setTimeout(() => {
         const wrap = $('#socialPreviewWrap');
         if (wrap) scrollIntoPanel(wrap);
-        const layer = $(`#socialPreview .cutout-layer[data-item="${item}"]`);
-        const img = layer && layer.querySelector('img');
-        const ok = img && img.complete && img.naturalWidth > 0 && layer.getBoundingClientRect().width > 4;
-        showToast(ok ? message : 'That photo was saved but could not be drawn on the post. Try a smaller PNG.', ok ? 3200 : 5200);
+        const box = $(`#socialPreview [data-target="${target}"]`);
+        const img = box && box.querySelector('img');
+        const ok = img && img.complete && img.naturalWidth > 0 && box.getBoundingClientRect().width > 4;
+        showToast(ok ? message : 'That was saved but could not be drawn on the post. Try a smaller picture.', ok ? 3400 : 5200);
       }, 350);
     }
-    $('#btnCutoutClear').addEventListener('click', () => {
-      state.agentCutout = null;
-      if (state.photoMode === 'cutout') state.photoMode = 'headshot';
-      syncCutoutUI();
-      if (typeof syncSocialButtons === 'function') syncSocialButtons();
-      updatePreview();
-    });
 
     const zone = $('#photoZone');
     zone.addEventListener('click', () => $('#photoInput').click());
@@ -4318,52 +4250,72 @@
       openPanEditor({ type: 'agent' });
     });
     const AGENT_PLACEHOLDER = $('#agentPhotoPreview').getAttribute('src');
-    let pendingPhotoMode = null;   // set when a mode button opened a file picker
-    // Shows/hides the Remove buttons and keeps the thumbnails in step.
-    function syncHeadshotUI() {
+    // Keeps the Remove buttons, the thumbnails and the notes in step with the photo.
+    function syncPhotoUI() {
+      const has = !!state.agentPhoto;
       $('#agentPhotoPreview').src = state.agentPhoto || AGENT_PLACEHOLDER;
-      $('#btnRemoveHeadshot').style.display = state.agentPhoto ? '' : 'none';
-      $('#headshotThumb').src = state.agentPhoto || AGENT_PLACEHOLDER;
-      $('#btnClearHeadshot').style.display = state.agentPhoto ? '' : 'none';
-      $('#btnChangeHeadshot').textContent = state.agentPhoto ? 'Change headshot' : 'Add headshot';
+      $('#btnRemoveHeadshot').style.display = has ? '' : 'none';
+      const t = $('#photoThumb');
+      t.src = state.agentPhoto || AGENT_PLACEHOLDER;
+      t.classList.toggle('is-cut', has && state.agentPhotoCut);
+      $('#btnPhotoClear').style.display = has ? 'inline' : 'none';
+      $('#btnPhotoUpload').textContent = has ? 'Change photo' : 'Add photo';
+      $('#photoNote').textContent = !has ? 'Add a photo of yourself. A photo with no background stands on the post.'
+        : state.agentPhotoCut ? 'No background, so it stands on the post. Tap it on the post to pan and zoom.'
+        : 'It sits in a round frame next to your name. Tap it on the post to pan and zoom.';
     }
-    function clearHeadshot() {
+    function clearPhoto() {
       state.agentPhoto = null;
+      state.agentPhotoCut = false;
       state.agentOffset = { relX: 0.5, relY: 0.5, zoom: 1 };
       $('#agentPhotoInput').value = '';
-      syncHeadshotUI();
+      syncPhotoUI();
       updatePreview();
     }
-    $('#btnRemoveHeadshot').addEventListener('click', clearHeadshot);
-    $('#btnClearHeadshot').addEventListener('click', clearHeadshot);
-    $('#btnChangeHeadshot').addEventListener('click', () => $('#agentPhotoInput').click());
+    $('#btnRemoveHeadshot').addEventListener('click', clearPhoto);
+    $('#btnPhotoClear').addEventListener('click', clearPhoto);
+    $('#btnPhotoUpload').addEventListener('click', () => $('#agentPhotoInput').click());
 
+    // One upload for the realtor's photo. A photo with a see-through background is kept as a
+    // PNG and stands on the post; any other photo is shrunk and sits in the round frame.
     $('#agentPhotoInput').addEventListener('change', async e => {
       const file = e.target.files[0];
-      if (!file) { pendingPhotoMode = null; return; }
-      let compressed;
-      try { compressed = await compressImage(await convertHeicIfNeeded(file), 500, 0.85); }
-      catch (err) { pendingPhotoMode = null; alert(err.message || 'That photo could not be added.'); return; }
-      state.agentPhoto = compressed;
-      if (pendingPhotoMode === 'headshot') state.photoMode = 'headshot';
-      pendingPhotoMode = null;
-      // Bias the default crop toward the top of the photo — headshots usually
-      // have more headroom below the face than above, so a plain center crop
-      // tends to clip the top of the head. Still fully adjustable afterward.
-      state.agentOffset = { relX: 0.5, relY: 0.2, zoom: 1 };
-      syncHeadshotUI();
+      e.target.value = '';
+      if (!file) return;
+      let src, cutPhoto = false, aspect = 0.75;
+      try {
+        const converted = await convertHeicIfNeeded(file);
+        const probe = await readCutout(converted, 700);
+        if (probe.transparent) { src = probe.src; cutPhoto = true; aspect = probe.aspect; }
+        else src = await compressImage(converted, 500, 0.85);
+      } catch (err) { alert(err.message || 'That photo could not be added.'); return; }
+      const before = { p: state.agentPhoto, c: state.agentPhotoCut, a: state.agentPhotoAspect, o: state.agentOffset };
+      state.agentPhoto = src;
+      state.agentPhotoCut = cutPhoto;
+      state.agentPhotoAspect = aspect;
+      // A regular photo is cropped toward the top (more headroom below a face than above); a cutout is centered.
+      state.agentOffset = cutPhoto ? { relX: 0.5, relY: 0.5, zoom: 1 } : { relX: 0.5, relY: 0.2, zoom: 1 };
+      if (!saveProfile()) {
+        state.agentPhoto = before.p; state.agentPhotoCut = before.c; state.agentPhotoAspect = before.a; state.agentOffset = before.o;
+        alert('That photo is too large to save on this device. Try a smaller one.');
+        return;
+      }
+      syncPhotoUI();
       if (typeof syncSocialButtons === 'function') syncSocialButtons();
+      if (!socialView && typeof setSocialView === 'function') setSocialView(true);
       updatePreview();
+      revealPlaced('agent', cutPhoto ? 'Photo added. It has no background, so it stands on the post. Tap it to pan and zoom.' : 'Photo added. Tap it to pan and zoom.');
     });
 
-    // Company logo: uploaded under the preview and placed on the post. Kept as
-    // PNG so a see-through logo stays see-through.
+    // Company logo: uploaded under the preview and set in a fixed spot beside the
+    // realtor. Kept as PNG so a see-through logo stays see-through.
     function syncLogoUI() {
       const prev = $('#agentLogoPreview');
       prev.style.display = state.agentLogo ? 'block' : 'none';
       if (state.agentLogo) prev.src = state.agentLogo;
       $('#clearLogoBtn').style.display = state.agentLogo ? 'inline' : 'none';
       $('#btnLogoUpload').textContent = state.agentLogo ? 'Replace logo' : 'Upload logo';
+      $('#logoNote').textContent = state.agentLogo ? 'It sits next to your name. Tap it on the post to pan and zoom.' : 'Add your company logo. It goes next to your name on the post.';
     }
     $('#btnLogoUpload').addEventListener('click', () => $('#agentLogoInput').click());
     $('#agentLogoInput').addEventListener('change', async e => {
@@ -4373,19 +4325,20 @@
       let res;
       try { res = await readCutout(await convertHeicIfNeeded(file), 500); }
       catch (err) { alert(err.message || 'That image could not be added.'); return; }
-      const before = state.agentLogo;
+      const before = { l: state.agentLogo, a: state.agentLogoAspect, o: state.logoOffset };
       state.agentLogo = res.src;
+      state.agentLogoAspect = res.aspect;
+      state.logoOffset = { relX: 0.5, relY: 0.5, zoom: 1 };
       if (!saveProfile()) {
-        state.agentLogo = before;
+        state.agentLogo = before.l; state.agentLogoAspect = before.a; state.logoOffset = before.o;
         alert('That logo is too large to save on this device. Try a smaller file.');
         return;
       }
-      state.logoPlace = { show: true, x: 0.05, y: 0.34, w: 0.26 };   // a new logo lands in a clear spot
       syncLogoUI();
       if (typeof syncSocialButtons === 'function') syncSocialButtons();
       if (!socialView && typeof setSocialView === 'function') setSocialView(true);
       updatePreview();
-      revealPlaced('logo', 'Logo added. Drag it to move it.');
+      revealPlaced('logo', 'Logo added. Tap it to pan and zoom.');
     });
     $('#clearLogoBtn').addEventListener('click', () => clearAgentLogo());
 
@@ -4430,6 +4383,7 @@
 
     function clearAgentLogo() {
       state.agentLogo = null;
+      state.logoOffset = { relX: 0.5, relY: 0.5, zoom: 1 };
       $('#agentLogoInput').value = '';
       syncLogoUI();
       if (typeof syncSocialButtons === 'function') syncSocialButtons();
@@ -4530,7 +4484,6 @@
       state.photos.forEach(p => { if (p && p.src) map.push(p.src); });
       if (state.agentPhoto) map.push(state.agentPhoto);
       if (state.agentLogo) map.push(state.agentLogo);
-      if (state.agentCutout) map.push(state.agentCutout);
       return Array.from(new Set(map)).filter(s => s.length > 400);
     }
     function buildLayoutThumbHTML(key, srcs) {
@@ -4931,7 +4884,7 @@
       const sqft = val('sqft', '');
       const shortDesc = val('shortDesc', '');
       const agentName = val('agentName', '');
-      const agentPhone = val('agentPhone', '');
+      const agentPhone = fmtPhone(val('agentPhone', ''));
       const agentEmail = val('agentEmail', '');
       const L = CONFIG.lender;
 
@@ -4946,7 +4899,7 @@
       if (isSold) text += `Congratulations to the new homeowners! Thinking about making a move? Let's talk about what your home could sell for in today's market.\n\n`;
       else if (shortDesc) text += `${shortDesc}\n\n`;
       const coName = val('coAgentName', '').trim();
-      const coPhone = val('coAgentPhone', '').trim();
+      const coPhone = fmtPhone(val('coAgentPhone', '').trim());
       if (agentName || coName) text += `${isSold ? 'Sold by' : 'Listed by'} ${[agentName, coName].filter(Boolean).join(' & ')}\n`;
       if (agentPhone) text += `${agentPhone}\n`;
       if (agentEmail) text += `${agentEmail}\n`;
@@ -5300,7 +5253,7 @@
       const baths = val('baths', '2.5');
       const sqft = val('sqft', '2,100');
       const agentName = val('agentName', 'Your Name');
-      const agentPhone = val('agentPhone', '(555) 000-0000');
+      const agentPhone = fmtPhone(val('agentPhone', '555-000-0000'));
       const agentCompany = val('agentCompany', 'Brokerage Name');
       const statusText = status ? (status + (status === 'Open House' && openHouse ? ' &middot; ' + openHouse : '')) : '';
       const desc = val('shortDesc', 'Stunning open-concept home with modern updates, fully renovated kitchen, and fenced backyard.');
@@ -5328,7 +5281,7 @@
 
     function igShell(W, H, bg, inner, extra) {
       const grass = hasAccent('beachgrass') ? `<div class="beach-grass">${beachGrassSVG()}</div>` : '';
-      return `<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${bg};font-family:var(--font-flyer);${extra || ''}">${inner}${grass}${cutoutLayerHTML()}</div>`;
+      return `<div style="position:relative;width:${W}px;height:${H}px;overflow:hidden;background:${bg};font-family:var(--font-flyer);${extra || ''}">${inner}${grass}</div>`;
     }
     /* Beach grass: soft, sunlit pampas plumes rising from the post's
        bottom-right corner (the look John picked from a realtor's post). It
@@ -5370,30 +5323,30 @@
       beachGrassCache = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet">${blades}${stems}${plumes}</svg>`;
       return beachGrassCache;
     }
-    // The realtor's background-removed photo, placed where they dragged it.
-    // A saved position that would leave a placed photo mostly off the post (or
-    // vanishingly small) goes back to its default spot.
-    function sanePlacement(p, d) {
-      const ok = v => typeof v === 'number' && isFinite(v);
-      const x = ok(p.x) ? p.x : d.x, y = ok(p.y) ? p.y : d.y, w = ok(p.w) ? p.w : d.w;
-      const bad = x < -0.3 || x > 0.92 || y < -0.3 || y > 0.92 || w < 0.05 || w > 0.95;
-      return { show: p.show !== false, x: bad ? d.x : x, y: bad ? d.y : y, w: bad ? d.w : w };
+    // The realtor's photo: a regular photo sits in the round frame beside their name;
+    // a photo with no background stands on the post instead.
+    function cutoutShowing() { return !!(state.agentPhoto && state.agentPhotoCut); }
+    function headshotShowing() { return !!(state.agentPhoto && !state.agentPhotoCut); }
+    // A photo or logo in a fixed spot that can be panned and zoomed (tap it).
+    function placedBoxHTML(target, src, off, style) {
+      return `<div class="placed-box" data-target="${target}" style="${style}"><img data-natural-pending="1" data-rel-x="${off.relX}" data-rel-y="${off.relY}" data-zoom="${off.zoom}" src="${src}" /></div>`;
     }
-    function photoMode() {
-      const m = state.photoMode;
-      if (m === 'none' || m === 'headshot') return m;
-      if (m === 'cutout' && state.agentCutout) return 'cutout';
-      return (state.agentCutout && state.cutout && state.cutout.show !== false) ? 'cutout' : 'headshot';
+    // The standing photo: bottom-right of the photo area, resting on the info panel.
+    function standingPhotoHTML() {
+      if (!cutoutShowing()) return '';
+      const off = state.agentOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
+      return placedBoxHTML('agent', state.agentPhoto, off, `position:absolute;right:12px;bottom:0;height:66%;aspect-ratio:${(state.agentPhotoAspect || 0.75).toFixed(3)};z-index:6`);
     }
-    function cutoutShowing() { return photoMode() === 'cutout' && !!state.agentCutout; }
-    function headshotShowing() { return photoMode() === 'headshot'; }
-    function logoShowing() { return !!(state.agentLogo && state.logoPlace && state.logoPlace.show); }
-    function placedLayer(item, c, src) {
-      return `<div class="cutout-layer" data-item="${item}" style="left:${(c.x * 100).toFixed(2)}%;top:${(c.y * 100).toFixed(2)}%;width:${(c.w * 100).toFixed(2)}%"><img src="${src}" alt="" /></div>`;
-    }
-    function cutoutLayerHTML() {
-      return (logoShowing() ? placedLayer('logo', state.logoPlace, state.agentLogo) : '')
-        + (cutoutShowing() ? placedLayer('cutout', state.cutout, state.agentCutout) : '');
+    // The logo: in the info panel, to the right of the realtor. Its frame takes the
+    // logo's own shape, so at 100% the whole logo shows; zoom in to crop it.
+    function logoBoxHTML() {
+      if (!state.agentLogo) return '';
+      const tall = igCtx.H > 600, asp = Math.min(4, Math.max(0.6, state.agentLogoAspect || 2));
+      let h = tall ? 72 : 60, w = h * asp;
+      const maxW = tall ? 170 : 150;
+      if (w > maxW) { w = maxW; h = w / asp; }
+      const off = state.logoOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
+      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;height:${Math.round(h)}px;flex-shrink:0`);
     }
     function exclaim(t) { return t + (t.slice(-1) !== '!' ? '!' : ''); }
     // A photo that fills whatever space its box ends up with (the info area
@@ -5417,10 +5370,10 @@
       const subColor = light ? '#4a453e' : 'rgba(255,255,255,0.86)';
       const accC = accentC || (light ? accentOnLight() : accentOnDark());
       const tall = igCtx.H > 600;
-      const photo = tall ? 76 : 62;
-      const nameSize = tall ? 21 : 18.5;
-      const subSize = tall ? 12.5 : 12;
-      const phoneSize = tall ? 16 : 14.5;
+      const photo = tall ? 96 : 78;
+      const nameSize = tall ? 25 : 21;
+      const subSize = tall ? 14 : 13;
+      const phoneSize = tall ? 18 : 16;
       return `
         <div style="display:flex;align-items:center;gap:${tall ? 16 : 13}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};align-self:${align === 'center' ? 'center' : 'stretch'}">
           ${headshotShowing() ? agentCutoutHTML(photo, !light, accC) : ''}
@@ -5474,26 +5427,12 @@
     function statusChip(f, fill, ink) {
       return f.statusText ? `<div style="position:absolute;top:14px;left:14px;z-index:6;background:${fill};color:${ink};padding:9px 20px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.35)">${f.statusText}</div>` : '';
     }
-    // John's block, big: his photo, name, title, phone and website.
-    function johnBlock(text, strong, acc) {
-      const L = CONFIG.lender, tall = igCtx.H > 600, ph = tall ? 76 : 62;
-      return `
-        <div style="display:flex;align-items:center;gap:11px;min-width:0">
-          <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${ph}px;height:${ph}px;flex-shrink:0" />
-          <div style="min-width:0;line-height:1.25;color:${text}">
-            <div style="font-family:var(--font-serif);font-size:${tall ? 19 : 16.5}px;font-weight:800;color:${strong};white-space:nowrap">${L.name}</div>
-            <div style="font-size:${tall ? 12 : 11}px;white-space:nowrap">${L.title}</div>
-            <div style="font-size:${tall ? 16 : 14.5}px;font-weight:800;color:${acc};white-space:nowrap;margin-top:2px">${L.phone}</div>
-            <div style="font-size:${tall ? 11.5 : 10.5}px;white-space:nowrap">${L.siteDisplay}</div>
-          </div>
-        </div>`;
-    }
     // The information panel under the photos, the same on every look.
     // o: bg, ink (main text), sub (softer text), acc (accent text), dark (light-on-dark text),
     //    rule (accent rule color), showPrice, priceColor, align, pad
     function postPanel(f, o) {
-      const tall = igCtx.H > 600, L = CONFIG.lender;
-      const full = state.igBrand !== 'minimal', center = o.align === 'center';
+      const tall = igCtx.H > 600;
+      const none = state.igBrand === 'none', center = o.align === 'center';
       const ink = o.ink, sub = o.sub, acc = o.acc, dark = o.dark;
       const fin = financingLine();
       const finLine = fin ? `<div style="font-size:${tall ? 11.5 : 10.5}px;line-height:1.4;color:${sub}"><strong style="color:${acc}">Financing options to explore:</strong> ${fin}</div>` : '';
@@ -5504,12 +5443,13 @@
         ? `<div>${price}${addr}</div>${stats}`
         : `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0">${price}${addr}</div>${stats}</div>`;
       const desc = `<div style="font-size:${tall ? 13 : 12}px;line-height:1.45;color:${sub}">${postDescription(f)}</div>`;
-      const agent = igAgent(f, 0, center && !full ? 'center' : 'left', dark, acc);
-      const row = full
-        ? `<div style="display:flex;align-items:center;gap:14px"><div style="flex:1;min-width:0">${agent}</div><div style="width:1px;align-self:stretch;background:rgba(128,128,128,0.4)"></div><div style="flex:1;min-width:0">${johnBlock(sub, ink, acc)}</div></div>`
-        : agent;
-      const comp = `<div style="display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:${tall ? 10 : 9.5}px;color:${sub};${center ? 'justify-content:center' : ''}"><img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" /><span style="white-space:nowrap">${L.company} NMLS #${L.companyNmls}</span><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span>${ehoMark(sub, 9, tall ? 10 : 9.5)}</div>`;
-      return `<div class="ig-text" data-post-panel="1" style="flex-shrink:0;background:${o.bg};padding:${o.pad || (tall ? '16px 22px 14px' : '12px 20px 10px')};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${ink};text-align:${center ? 'center' : 'left'}">${head}${desc}${finLine}${igRule(dark, o.rule)}${row}${ctaLine(sub, ink, tall ? 12 : 11)}${comp}</div>`;
+      const logo = logoBoxHTML();
+      const agent = igAgent(f, 0, center && !logo ? 'center' : 'left', dark, acc);
+      const row = `<div style="display:flex;align-items:center;gap:14px;justify-content:${center ? 'center' : 'space-between'}"><div style="${logo ? 'flex:1;min-width:0' : ''}">${agent}</div>${logo}</div>`;
+      const bottom = none
+        ? providedByLine(sub, ink, center)
+        : `${ctaLine(sub, ink, tall ? 12 : 11)}${complianceLine(sub, tall ? 10 : 9.5, center)}${siteLine(acc, tall ? 14 : 13, center)}`;
+      return `<div class="ig-text" data-post-panel="1" style="flex-shrink:0;background:${o.bg};padding:${o.pad || (tall ? '16px 22px 14px' : '12px 20px 10px')};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${ink};text-align:${center ? 'center' : 'left'}">${head}${desc}${finLine}${igRule(dark, o.rule)}${row}${bottom}</div>`;
     }
     const REGION = 'position:relative;flex:1;min-height:0;overflow:hidden';
 
@@ -5519,7 +5459,7 @@
       const pill = `<span style="display:inline-block;background:${fill};color:${ink};padding:${tall ? '9px 24px' : '7px 20px'};font-size:${tall ? 17 : 15}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.4)">Listed at ${f.price}</span>`;
       const top = `<div style="position:absolute;top:0;left:0;right:0;z-index:6;padding:${tall ? '20px 22px 36px' : '14px 20px 28px'};background:linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.4) 62%, transparent 100%);text-align:center"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 42 : 34}px;font-weight:800;color:${A};text-shadow:0 2px 14px rgba(0,0,0,0.55);line-height:1.1">${exclaim(f.status || 'Just Listed')}</div><div style="margin-top:8px">${pill}</div></div>`;
       return igShell(W, H, '#24404C', `
-        <div style="${REGION}">${collage('strip')}${top}</div>
+        <div style="${REGION}">${collage('strip')}${top}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: '#24404C', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
@@ -5527,7 +5467,7 @@
     function buildIgSplit(f, W, H) {
       const fill = state.accent, ink = inkOn(fill), onDark = ink === '#ffffff';
       return igShell(W, H, fill, `
-        <div style="${REGION}">${collage('stack')}${statusChip(f, fill, ink)}</div>
+        <div style="${REGION}">${collage('stack')}${statusChip(f, fill, ink)}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: fill, ink, sub: onDark ? 'rgba(255,255,255,0.9)' : 'rgba(36,64,76,0.88)', acc: ink, dark: onDark, rule: ink })}`, 'display:flex;flex-direction:column');
     }
 
@@ -5536,7 +5476,7 @@
       const tall = H > 600, A = accentOnLight(), ink = inkOn(A);
       const badge = f.statusText ? `<div style="position:absolute;top:14px;right:14px;z-index:6;background:${A};color:${ink};padding:9px 20px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.3)">${f.statusText}</div>` : '';
       return igShell(W, H, '#faf8f4', `
-        <div style="${REGION};margin:${tall ? '22px 22px 0' : '16px 20px 0'};border:4px solid ${A}">${collage('grid')}${badge}</div>
+        <div style="${REGION};margin:${tall ? '22px 22px 0' : '16px 20px 0'};border:4px solid ${A}">${collage('grid')}${badge}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: 'transparent', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A, align: 'center' })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
@@ -5545,7 +5485,7 @@
       const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
       const tag = `<div style="position:absolute;z-index:6;left:0;bottom:${tall ? 18 : 12}px;background:${fill};color:${ink};padding:8px 22px 8px 20px;font-family:var(--font-serif);font-size:${tall ? 34 : 28}px;font-weight:800;line-height:1.05;box-shadow:0 4px 14px rgba(0,0,0,0.4)">${f.price}</div>`;
       return igShell(W, H, '#14141a', `
-        <div style="${REGION}">${collage('grid')}${statusChip(f, fill, ink)}${tag}</div>
+        <div style="${REGION}">${collage('grid')}${statusChip(f, fill, ink)}${tag}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: '#14141a', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
@@ -5554,7 +5494,7 @@
       const fill = state.accent, ink = inkOn(fill), A = accentOnLight();
       const ribbon = `<div style="position:absolute;z-index:6;top:52px;left:-86px;width:340px;transform:rotate(-45deg);background:${fill};color:${ink};text-align:center;padding:11px 0;font-size:16px;letter-spacing:3px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.45)">${f.status || 'Just Listed'}</div>`;
       return igShell(W, H, '#ffffff', `
-        <div style="${REGION}">${collage('stack')}${ribbon}</div>
+        <div style="${REGION}">${collage('stack')}${ribbon}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: '#ffffff', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
@@ -5563,9 +5503,8 @@
     // The printed flyer's HTML with John's branding choice applied (Minimal
     // drops the financing box and shrinks the lender footer to one line).
     function wholeFlyerHTML() {
-      brandOverride = state.igBrand === 'minimal' ? 'minimal' : 'full';
-      suppressFlyerLogo = logoShowing();
-      try { return buildFlyerHTML(); } finally { brandOverride = null; suppressFlyerLogo = false; }
+      brandOverride = state.igBrand === 'none' ? 'none' : 'minimal';
+      try { return buildFlyerHTML(); } finally { brandOverride = null; }
     }
     function buildWholeFlyerPreviewHTML() {
       const W = 540, H = 675;
@@ -5665,17 +5604,6 @@
             const img = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
             drawClear(img, 0, SOCIAL_H - gh, gw, gh, protectRects);
           } catch (e) { console.warn('Beach grass could not be drawn', e); }
-        }
-        for (const [on, src, c, what] of [
-          [logoShowing(), state.agentLogo, state.logoPlace, 'Logo'],
-          [cutoutShowing(), state.agentCutout, state.cutout, 'Cutout photo']
-        ]) {
-          if (!on) continue;
-          try {
-            const img = await loadImage(src);
-            const w = c.w * SOCIAL_W, h = w * img.naturalHeight / img.naturalWidth;
-            drawClear(img, c.x * SOCIAL_W, c.y * SOCIAL_H, w, h);
-          } catch (e) { console.warn(what + ' could not be drawn', e); }
         }
         return out;
       } finally {
@@ -6274,7 +6202,7 @@
         if (['bold', 'split', 'frame', 'corner', 'ribbon', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
         if (IG_FORMATS[saved.format]) state.igFormat = saved.format;
         else if (saved.format === 'landscape') state.igFormat = 'square';  // Landscape was retired
-        if (saved.brand === 'full' || saved.brand === 'minimal') state.igBrand = saved.brand;
+        if (saved.brand === 'minimal' || saved.brand === 'none') state.igBrand = saved.brand;   // the old 'full' is now minimal
       }
     } catch (e) { /* storage blocked: defaults are fine */ }
     function saveSocialPrefs() {
@@ -6286,37 +6214,19 @@
       $$('[data-ig-format]').forEach(b => { b.classList.toggle('active', !whole && b.dataset.igFormat === state.igFormat); b.disabled = whole; });
       $$('[data-ig-brand]').forEach(b => b.classList.toggle('active', b.dataset.igBrand === state.igBrand));
       $('#slbNote').textContent = whole ? 'Whole Flyer is always portrait.' : '';
-      $('#brandNote').textContent = state.igBrand === 'minimal' ? 'Minimal: the pre-approval line (text 3131) and the NMLS and Equal Housing line.' : 'Full: John’s photo, name, title, phone and website, big, plus the pre-approval line and the NMLS and Equal Housing line.';
+      $('#brandNote').textContent = state.igBrand === 'none' ? 'One line: a tiny photo of John and “FlyerGen provided by john.hmsloan.com”.'
+        : 'The pre-approval line, a tiny photo of John, both NMLS numbers, Equal Housing, and john.hmsloan.com at the bottom.';
       $$('[data-photo-accent]').forEach(b => b.classList.toggle('active', hasAccent(b.dataset.photoAccent)));
       const n = (state.accents || []).length;
       $('#accentNote').textContent = hasAccent('beachgrass') ? 'Beach grass shows on the Facebook & Instagram posts; the others also show on the printed flyer.'
         : n ? 'Shown on the main photo, on the printed flyer and every post.' : '';
       $('#btnClearAccents').style.visibility = n ? '' : 'hidden';
-      // your photo on the post: one choice, and only its controls show
-      const mode = photoMode();
-      $$('[data-photo-mode]').forEach(b => b.classList.toggle('active', b.dataset.photoMode === mode));
-      $('#headshotRow').style.display = mode === 'headshot' ? '' : 'none';
-      $('#cutoutRow').style.display = mode === 'cutout' ? '' : 'none';
-      $('#photoModeNote').textContent = mode === 'none' ? 'Only your name, brokerage and phone show.'
-        : mode === 'headshot' ? '' : '';
-      syncHeadshotUI();
-      const hasCutout = !!state.agentCutout;
-      $('#cutoutSizeWrap').style.display = cutoutShowing() ? '' : 'none';
-      $('#cutoutSize').value = state.cutout.w;
-      // company logo row
-      const hasLogo = !!state.agentLogo;
-      $('#btnLogoToggle').style.display = hasLogo ? '' : 'none';
-      $('#btnLogoToggle').classList.toggle('active', logoShowing());
-      $('#btnLogoToggle').textContent = logoShowing() ? 'Showing on post' : 'Show on post';
-      $('#logoSizeWrap').style.display = logoShowing() ? '' : 'none';
-      $('#logoSize').value = state.logoPlace.w;
-      $('#logoNote').textContent = !hasLogo ? 'Upload your company logo to place it on the post.'
-        : logoShowing() ? 'Drag to move. Pinch, or drag the dot in the corner, to resize.' : '';
-      $('#cutoutNote').textContent = cutoutShowing() ? 'Drag it on the preview to move it. Pinch, or drag the dot in its corner, to resize.' : '';
+      syncPhotoUI();
+      syncLogoUI();
       $$('.slb-view').forEach(b => b.classList.toggle('active', (b.dataset.view === 'social') === socialView));
       document.documentElement.classList.toggle('social-view', socialView);
     }
-    // Jumps to the cutout controls under the preview (switching to the post
+    // Jumps to the photo or logo controls under the preview (switching to the post
     // preview first, since that's where they live).
     function goToLogo() {
       if (!socialView) setSocialView(true);
@@ -6324,14 +6234,13 @@
       scrollIntoPanel(row);
       flashHighlight(row);
     }
-    function goToCutout(openHelp) {
+    function goToPhoto(openHelp) {
       if (!socialView) setSocialView(true);
-      const row = $('#photoModeRow');
+      const row = $('#photoRow');
       if (openHelp) $('#cutoutHelp').open = true;
       scrollIntoPanel(openHelp ? $('#cutoutHelp') : row);
       flashHighlight(row);
     }
-    function showCutoutHelp() { goToCutout(true); }
     function renderSocialPreview() {
       if (!socialView) return;
       const wrap = $('#socialPreviewWrap'), inner = $('#socialPreview');
@@ -6358,8 +6267,8 @@
           // John's NMLS / Equal Housing footer always stays visible: the
           // cutout photo is cut away wherever it would cover it.
           // The grass also stays behind the realtor box and the financing box.
-          inner.querySelectorAll('.cutout-layer, .beach-grass').forEach(layer => {
-            const boxes = Array.from(card.querySelectorAll(layer.classList.contains('beach-grass') ? '[data-lender-footer], [data-protect]' : '[data-lender-footer]'));
+          inner.querySelectorAll('.beach-grass').forEach(layer => {
+            const boxes = Array.from(card.querySelectorAll('[data-lender-footer], [data-protect]'));
             if (!boxes.length) return;
             const lr = layer.getBoundingClientRect();
             const px = v => (v / k).toFixed(1) + 'px';
@@ -6380,79 +6289,11 @@
           if (!state.agentPhoto) { $('#agentPhotoInput').click(); return; }
           openPanEditor({ type: 'agent', aspect: boxAspect(el) });
         }));
-        inner.querySelectorAll('.cutout-layer').forEach(layer => enableCutoutDrag(layer, fmt, k));
+        // The standing photo and the logo open the same pan and zoom editor.
+        inner.querySelectorAll('.placed-box').forEach(el => el.addEventListener('click', () => openPanEditor({ type: el.dataset.target, aspect: boxAspect(el) })));
       }
       renderPreviewImages(inner);
       scheduleMiniPreview();
-    }
-    // Drag the cutout photo around the post preview, and resize it by pinching
-    // (two fingers) or dragging the dot in its corner. Position and size are
-    // kept as fractions of the post, so they land the same way in the export.
-    function enableCutoutDrag(layer, fmt, k) {
-      const isLogo = layer.dataset.item === 'logo';
-      const P = () => (isLogo ? state.logoPlace : state.cutout);   // where this layer is stored
-      const ptrs = new Map();
-      let drag = null, pinch = null, grow = null;
-      const sizeTo = w => {
-        w = Math.min(isLogo ? 0.6 : 0.9, Math.max(isLogo ? 0.06 : 0.12, w));
-        P().w = w;
-        layer.style.width = (w * 100).toFixed(2) + '%';
-        $(isLogo ? '#logoSize' : '#cutoutSize').value = w;
-      };
-      const finish = () => { lastSocialHTML = ''; saveToLocal(); renderSocialPreview(); };
-      const startDrag = p => { drag = { px: p.x, py: p.y, x: P().x, y: P().y }; };
-
-      layer.addEventListener('pointerdown', e => {
-        if (e.target.classList.contains('cutout-handle')) return;
-        e.preventDefault();
-        try { layer.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or already-ended pointer */ }
-        layer.classList.add('dragging');
-        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (ptrs.size === 1) startDrag({ x: e.clientX, y: e.clientY });
-        else if (ptrs.size === 2) {
-          drag = null;
-          const [a, b] = Array.from(ptrs.values());
-          pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, w: P().w };
-        }
-      });
-      layer.addEventListener('pointermove', e => {
-        if (!ptrs.has(e.pointerId)) return;
-        ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pinch && ptrs.size >= 2) {
-          const [a, b] = Array.from(ptrs.values());
-          sizeTo(pinch.w * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d);
-          return;
-        }
-        if (!drag) return;
-        const w = layer.offsetWidth / fmt.w, h = layer.offsetHeight / fmt.h;
-        // Keep at least a third of it on the post so it can't be lost off the edge.
-        P().x = Math.min(1 - w / 3, Math.max(-w * 2 / 3, drag.x + (e.clientX - drag.px) / k / fmt.w));
-        P().y = Math.min(1 - h / 3, Math.max(-h * 2 / 3, drag.y + (e.clientY - drag.py) / k / fmt.h));
-        layer.style.left = (P().x * 100).toFixed(2) + '%';
-        layer.style.top = (P().y * 100).toFixed(2) + '%';
-      });
-      const end = e => {
-        if (!ptrs.delete(e.pointerId)) return;
-        if (ptrs.size === 1) { pinch = null; startDrag(Array.from(ptrs.values())[0]); return; }
-        if (ptrs.size === 0) { drag = null; pinch = null; layer.classList.remove('dragging'); finish(); }
-      };
-      layer.addEventListener('pointerup', end);
-      layer.addEventListener('pointercancel', end);
-
-      // Corner dot: drag right to grow, left to shrink (the top-left stays put).
-      const handle = document.createElement('div');
-      handle.className = 'cutout-handle';
-      handle.title = 'Drag to resize';
-      layer.appendChild(handle);
-      handle.addEventListener('pointerdown', e => {
-        e.preventDefault(); e.stopPropagation();
-        try { handle.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        grow = { px: e.clientX, w: P().w };
-      });
-      handle.addEventListener('pointermove', e => { if (grow) sizeTo(grow.w + (e.clientX - grow.px) / k / fmt.w); });
-      const growEnd = () => { if (!grow) return; grow = null; finish(); };
-      handle.addEventListener('pointerup', growEnd);
-      handle.addEventListener('pointercancel', growEnd);
     }
     function boxAspect(el) {
       return el && el.clientWidth && el.clientHeight ? el.clientWidth / el.clientHeight : 0;
@@ -6476,35 +6317,6 @@
       syncSocialButtons(); updatePreview();
     }));
     $('#btnClearAccents').addEventListener('click', () => { state.accents = []; syncSocialButtons(); updatePreview(); });
-    $('#btnLogoToggle').addEventListener('click', () => {
-      state.logoPlace.show = !state.logoPlace.show;
-      syncSocialButtons();
-      updatePreview();
-    });
-    $('#logoSize').addEventListener('input', e => {
-      state.logoPlace.w = parseFloat(e.target.value) || 0.26;
-      const layer = $('#socialPreview .cutout-layer[data-item="logo"]');
-      if (layer) layer.style.width = (state.logoPlace.w * 100).toFixed(2) + '%';
-      scheduleMiniPreview();
-    });
-    $('#logoSize').addEventListener('change', () => { lastSocialHTML = ''; updatePreview(); });
-    // Your photo on the post: pick one. Choosing one with nothing uploaded yet
-    // opens the file picker for it, and leaves things as they were if cancelled.
-    $$('[data-photo-mode]').forEach(b => b.addEventListener('click', () => {
-      const m = b.dataset.photoMode;
-      if (m === 'cutout' && !state.agentCutout) { pendingPhotoMode = 'cutout'; $('#agentCutoutInput').click(); return; }
-      if (m === 'headshot' && !state.agentPhoto) { pendingPhotoMode = 'headshot'; $('#agentPhotoInput').click(); return; }
-      state.photoMode = m;
-      syncSocialButtons();
-      updatePreview();
-    }));
-    $('#cutoutSize').addEventListener('input', e => {
-      state.cutout.w = parseFloat(e.target.value) || 0.32;
-      const layer = $('#socialPreview .cutout-layer[data-item="cutout"]');
-      if (layer) layer.style.width = (state.cutout.w * 100).toFixed(2) + '%';
-      scheduleMiniPreview();
-    });
-    $('#cutoutSize').addEventListener('change', () => { lastSocialHTML = ''; updatePreview(); });
     window.addEventListener('resize', () => { if (socialView) renderSocialPreview(); });
     syncSocialButtons();
     $('#btnShare').addEventListener('click', shareFlyer);
