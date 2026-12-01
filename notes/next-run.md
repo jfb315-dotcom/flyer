@@ -98,3 +98,7 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 
 ## Desktop: preview always in view (1 Dec)
 - At 1024px and wider the right panel is a grid: controls scroll in the left column, the preview is pinned (sticky) in the right column at --pane-h. fitDesktopPreview() sets --pane-h and scales #flyer-stage to fit; .exporting/.export-size turn the scale off, so exports are unchanged (checked: same pixel size at 1100-1920 wide). Post preview fits pane height too.
+
+## One set of design controls at the top (1 Dec)
+- John: printed designs only changed the preview in Printed view; looks only in Post view; "jacked up".
+- Top of the right panel now: Preview toggle, then (post view) the post Looks, then the printed designs. Tapping a printed design while previewing the post switches the post to Whole flyer with that design, so every design does something in either view. Printed-design pills only show as active in post view when the look is Whole flyer. Label: "Printed design:" / "Or a printed design:".

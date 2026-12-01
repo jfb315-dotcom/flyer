@@ -401,6 +401,11 @@
     .slb-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .slb-row .live-label { min-width: 92px; }
     .slb-social { display: none; flex-direction: column; gap: 8px; }
+    /* The post looks only show while previewing the post; the printed designs show in both views. */
+    .post-only, .post-only-inline { display: none !important; }
+    .social-view .post-only { display: flex !important; }
+    .social-view .post-only-inline { display: inline !important; }
+    .preview-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
     .social-view .slb-social { display: flex; }
     .slb-opt:disabled { opacity: 0.35; cursor: default; }
     .slb-note { font-size: 11px; color: var(--text-muted); }
@@ -1023,8 +1028,38 @@
         <div class="mini-stage" id="miniStage"><div class="mini-inner" id="miniInner"></div></div>
       </div>
       <div class="preview-toolbar">
+        <div class="slb-row" style="width:100%">
+          <span class="live-label">Preview:</span>
+          <button type="button" class="pill-btn slb-view" data-view="flyer">Printed flyer</button>
+          <button type="button" class="pill-btn slb-view active" data-view="social">Facebook &amp; Instagram post</button>
+        </div>
+          <div class="slb-row post-only" id="lookRow">
+          <span class="live-label" id="lookLabel">Look:</span>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="bold">Headline Banner</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="split">Color Block</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="frame">Framed Border</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="corner">Photo wall</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="ribbon">Diagonal Ribbon</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="bleed">Full Photo</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="type">Poster Type</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="side">Side by Side</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="polaroid">Snapshots</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="full1">Full Page</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="duo">Two Across</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="trio">Three Up</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="quad">Four Square</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="boarding">Boarding Pass</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="card">Trading Card</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="museum">Museum Placard</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="news">Front Page</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="blueprint">Blueprint</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="stamp">Vintage Poster</button>
+          <button type="button" class="pill-btn slb-opt" data-ig-style="flyer">Whole Flyer</button>
+          <span class="slb-note" id="lookNote"></span>
+        </div>
         <div style="display:flex; align-items:center; gap:12px; flex-wrap: wrap;">
-          <div class="live-label">Design:</div>
+          <div class="live-label" id="designLabel">Design:</div>
+          <span class="slb-note post-only-inline" id="designNote">Shows the whole printed flyer as your post.</span>
           <div class="design-tools">
             <button type="button" id="btnBrowseDesigns" class="pill-btn" title="See every design as a preview with this listing's details">Browse all designs</button>
             <button type="button" id="btnSurprise" class="pill-btn" title="Try a random look and accent color">Surprise me</button>
@@ -1063,36 +1098,7 @@
       </div>
 
       <div class="social-look-bar">
-        <div class="slb-row">
-          <span class="live-label">Preview:</span>
-          <button type="button" class="pill-btn slb-view" data-view="flyer">Printed flyer</button>
-          <button type="button" class="pill-btn slb-view active" data-view="social">Facebook &amp; Instagram post</button>
-        </div>
         <div class="slb-social">
-          <div class="slb-row">
-            <span class="live-label" id="lookLabel">Look:</span>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="bold">Headline Banner</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="split">Color Block</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="frame">Framed Border</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="corner">Photo wall</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="ribbon">Diagonal Ribbon</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="bleed">Full Photo</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="type">Poster Type</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="side">Side by Side</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="polaroid">Snapshots</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="full1">Full Page</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="duo">Two Across</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="trio">Three Up</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="quad">Four Square</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="boarding">Boarding Pass</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="card">Trading Card</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="museum">Museum Placard</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="news">Front Page</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="blueprint">Blueprint</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="stamp">Vintage Poster</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-style="flyer">Whole Flyer</button>
-            <span class="slb-note" id="lookNote"></span>
-          </div>
           <div class="slb-row" id="toneRow">
             <span class="live-label">Background:</span>
             <button type="button" class="pill-btn slb-opt" data-tone="">Standard</button>
@@ -4437,7 +4443,11 @@
       });
     }
     function syncLayoutPills() {
-      $$('.layout-option-btn').forEach(o => o.classList.toggle('active', o.dataset.layout === state.layout));
+      // While previewing the post, a printed design is only "in use" with the Whole flyer look.
+      const inUse = typeof socialView === 'undefined' || !socialView || state.igStyle === 'flyer';
+      $$('.layout-option-btn').forEach(o => o.classList.toggle('active', inUse && o.dataset.layout === state.layout));
+      const dl = $('#designLabel');
+      if (dl) dl.textContent = (typeof socialView !== 'undefined' && socialView) ? 'Or a printed design:' : 'Printed design:';
       // Phones: keep the chosen design in view in the swipeable row.
       const row = $('#layoutPills'), on = row && row.querySelector('.layout-option-btn.active');
       if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2;
@@ -4446,6 +4456,11 @@
       if (!LAYOUT_LABELS[key]) return;
       state.layout = key;
       state.designPicked = true;
+      if (socialView && state.igStyle !== 'flyer') {
+        state.igStyle = 'flyer';
+        if (typeof saveSocialPrefs === 'function') saveSocialPrefs();
+        if (typeof syncSocialButtons === 'function') syncSocialButtons();
+      }
       syncLayoutPills();
       updatePreview();
     }
@@ -6171,6 +6186,7 @@
     }
     function syncSocialButtons() {
       ensureLookFits();
+      syncLayoutPills();
       const whole = state.igStyle === 'flyer';
       $$('[data-ig-style]').forEach(b => b.classList.toggle('active', b.dataset.igStyle === state.igStyle));
       $$('[data-ig-format]').forEach(b => { b.classList.toggle('active', !whole && b.dataset.igFormat === state.igFormat); b.disabled = whole; });
