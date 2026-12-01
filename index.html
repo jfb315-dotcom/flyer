@@ -889,20 +889,6 @@
         </div>
       </div>
 
-      <!-- Financing options the realtor recommends. Nothing ticked = no financing section on the flyer or posts. -->
-      <div class="section" id="financingSection">
-        <div class="section-title">Financing options to explore</div>
-        <div class="fin-disclaimer"><strong>Your recommendation only.</strong> These are programs you suggest based on your own research. They are not a loan offer, approval or guarantee, and every buyer is subject to qualification.</div>
-        <div class="fin-options" id="financingOptions">
-          <label class="fin-chip"><input type="checkbox" value="conventional" /><span>Conventional</span></label>
-          <label class="fin-chip"><input type="checkbox" value="fha" /><span>FHA</span></label>
-          <label class="fin-chip"><input type="checkbox" value="va" /><span>VA</span></label>
-          <label class="fin-chip"><input type="checkbox" value="usda" /><span>USDA</span></label>
-          <label class="fin-chip"><input type="checkbox" value="dpa" /><span>Down Payment Assistance</span></label>
-        </div>
-        <div class="section-hint" style="margin:8px 0 0">Tick the programs you want to suggest for this home. Tick none and no financing section appears on the flyer or the posts.</div>
-      </div>
-
       <!-- Photos -->
       <div class="section" id="photosSection">
         <div class="section-title">Property photos</div>
@@ -1401,11 +1387,8 @@
     // Set while drawing the Whole Flyer post: 'minimal' (the credit block) or 'none' (one line).
     let brandOverride = null;
     // '' when nothing is ticked, so callers leave the whole financing section off.
-    function financingLine() {
-      const picked = FINANCING_PROGRAMS.filter(p => (state.financing || []).includes(p.key)).map(p => p.label);
-      if (!picked.length) return '';
-      return picked.join(', ') + '. Subject to qualification.';
-    }
+    // Financing options were removed; every caller treats '' as 'leave the section off'.
+    function financingLine() { return ''; }
 
     // 4235559999 or (423) 555-9999 become 423-555-9999; anything else is left as typed.
     function fmtPhone(v) {
@@ -1940,18 +1923,18 @@
       const L = CONFIG.lender;
       return `<div style="display:flex;align-items:center;gap:7px;font-size:11px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:20px;height:20px;flex-shrink:0" /><span>FlyerGen provided by <strong style="color:${strong}">${L.siteDisplay}</strong></span></div>`;
     }
+    // The minimal brand bar: a small photo of John beside two small lines
+    // (pre-approval + site, then both NMLS numbers + Equal Housing). One block, no logo.
+    function minimalBar(color, strong, acc, size, center) {
+      const L = CONFIG.lender;
+      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. Text <strong style="color:${strong}">${L.textKeyword}</strong> to <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div><div style="font-size:${size - 2.5}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS #${L.companyNmls}</span>${ehoMark(color, 7, size - 2.5)}</div></div></div>`;
+    }
     // Minimal branding on a flyer-sized surface (the Whole flyer post's footer).
     function socialCredit(dark, align) {
       const color = dark ? 'rgba(255,255,255,0.88)' : 'rgba(28,26,23,0.78)';
       const strong = dark ? '#ffffff' : '#1c1a17';
       const acc = dark ? accentOnDark() : accentOnLight();
-      const center = align !== 'left';
-      return `
-        <div data-pdf-link="${CONFIG.lender.qrUrl || CONFIG.lender.website}" style="position:relative;z-index:7;display:flex;flex-direction:column;gap:5px;align-items:${center ? 'center' : 'flex-start'};text-align:${center ? 'center' : 'left'};color:${color}">
-          ${ctaLine(color, strong, 11)}
-          ${complianceLine(color, 9, center)}
-          ${siteLine(acc, 12, center)}
-        </div>`;
+      return minimalBar(color, strong, acc, 8.5, align !== 'left');
     }
 
     // A circular, ring-bordered headshot used by the full-bleed Instagram
@@ -5471,7 +5454,7 @@
       const row = `<div style="display:flex;align-items:center;gap:14px;justify-content:${center ? 'center' : 'space-between'}"><div style="${logo ? 'flex:1;min-width:0' : ''}">${agent}</div>${logo}</div>`;
       const bottom = none
         ? providedByLine(sub, ink, center)
-        : `${ctaLine(sub, ink, tall ? 12 : 11)}${complianceLine(sub, tall ? 10 : 9.5, center)}${siteLine(acc, tall ? 14 : 13, center)}`;
+        : minimalBar(sub, ink, acc, tall ? 10 : 9.5, center);
       return `<div class="ig-text" data-post-panel="1" style="flex-shrink:0;background:${o.bg};padding:${o.pad || (tall ? '16px 22px 14px' : '12px 20px 10px')};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${ink};text-align:${center ? 'center' : 'left'}">${head}${desc}${finLine}${igRule(dark, o.rule)}${row}${bottom}</div>`;
     }
     const REGION = 'position:relative;flex:1;min-height:0;overflow:hidden';

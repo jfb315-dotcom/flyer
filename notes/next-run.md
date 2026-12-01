@@ -59,3 +59,7 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 - Posts: accents are one overlay over the whole photo area (all photos), not per photo. Flyer keeps accents on the main photo.
 - Exports: text-size-adjust off (iPhone Safari enlarged text in the saved image), settleImages() re-measures photos until layout stops moving, preview re-placed after every export.
 - Not verified on a real iPhone (Chromium only).
+
+## Financing removed, brand bar compacted (1 Dec)
+- Financing section and every financing box/line are gone (financingLine() returns '').
+- Minimal branding on posts and the Whole Flyer footer is one small bar: tiny photo + 2 small lines (pre-approval, then site + both NMLS + EHO). No logo.
