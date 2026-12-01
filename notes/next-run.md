@@ -73,3 +73,8 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 ## Six printed designs rebuilt as posts (1 Dec)
 - Boarding pass, Trading card, Museum placard, Front page, Blueprint, Vintage poster, laid out natively at 4:5 and 1:1 (not the printed page shrunk). The printed pages are 1.4-1.75x as tall as wide; posts are 1.25 and 1.0, so Whole Flyer shrinks them to 80-97% (60% on a square).
 - Fit test 144 combos (test28); main photo never under 140px. Post looks total: 5 original + 4 structural + 6 printed-style + Whole flyer.
+
+## Info-over-photo looks and look filtering by photo count (1 Dec)
+- New looks: Full page (1 photo), Two across (2), Three up (3), Four square (4): photos fill the whole post, details on a card over them. Full page has no description to keep the photo; the others show a short one.
+- POST_FIT: looks built for set photo counts only show when that many photos are uploaded (also Color block and Photo wall need 2-4). The Look row, Browse all designs and Surprise me all follow it; a look that stops fitting falls back to Headline banner.
+- Fit test (test30): 32 combos fine; card is about 32% of the post typically, up to 52-59% with long text, a logo and a standing photo.

@@ -452,6 +452,7 @@
       .mini-stage { position: relative; margin: 0 auto; overflow: hidden; border-radius: 3px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5); background: #fff; }
       .mini-inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
     }
+    [data-ig-style][hidden] { display: none !important; }
     .photo-accent { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
     .accents-box { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: rgba(255, 255, 255, 0.07); }
     .accents-box .slb-note { flex: 1 1 100%; }
@@ -1115,6 +1116,10 @@
             <button type="button" class="pill-btn slb-opt" data-ig-style="type">Poster Type</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="side">Side by Side</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="polaroid">Snapshots</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="full1">Full Page</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="duo">Two Across</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="trio">Three Up</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="quad">Four Square</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="boarding">Boarding Pass</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="card">Trading Card</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="museum">Museum Placard</button>
@@ -4536,7 +4541,7 @@
     // One thumbnail per post look, drawn by the same code as the post itself
     // (this listing's photo, accents, logo, cutout and branding), so what the
     // gallery shows is what the post will be.
-    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['bleed', 'Full photo'], ['type', 'Poster type'], ['side', 'Side by side'], ['polaroid', 'Snapshots'], ['boarding', 'Boarding pass'], ['card', 'Trading card'], ['museum', 'Museum placard'], ['news', 'Front page'], ['blueprint', 'Blueprint'], ['stamp', 'Vintage poster'], ['flyer', 'Whole flyer']];
+    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['bleed', 'Full photo'], ['type', 'Poster type'], ['side', 'Side by side'], ['polaroid', 'Snapshots'], ['full1', 'Full page'], ['duo', 'Two across'], ['trio', 'Three up'], ['quad', 'Four square'], ['boarding', 'Boarding pass'], ['card', 'Trading card'], ['museum', 'Museum placard'], ['news', 'Front page'], ['blueprint', 'Blueprint'], ['stamp', 'Vintage poster'], ['flyer', 'Whole flyer']];
     function buildPostGallery() {
       const body = $('#galleryBody');
       const grid = document.createElement('div');
@@ -4544,7 +4549,7 @@
       const srcs = galleryImageSources();
       galleryCards = {};
       galleryLabels = null;
-      POST_LOOKS.forEach(([key, label]) => {
+      POST_LOOKS.filter(l => lookFits(l[0])).forEach(([key, label]) => {
         const whole = key === 'flyer';
         const fmt = whole ? { w: 540, h: 675 } : (IG_FORMATS[state.igFormat] || IG_FORMATS.portrait);
         let html = whole ? buildWholeFlyerPreviewHTML() : buildSocialPostHTML(key, state.igFormat);
@@ -4811,7 +4816,7 @@
     // On the Facebook & Instagram view, Surprise me changes the post look and color
     // (the print layout names mean nothing there and don't change the post).
     function surprisePost() {
-      const looks = POST_LOOKS.filter(l => l[0] !== state.igStyle);
+      const looks = POST_LOOKS.filter(l => l[0] !== state.igStyle && lookFits(l[0]));
       const colors = surpriseAccents().filter(c => c.toLowerCase() !== String(state.accent).toLowerCase());
       const look = looks[Math.floor(Math.random() * looks.length)];
       state.igStyle = look[0];
@@ -5817,6 +5822,48 @@
         </div>`, 'display:flex;flex-direction:column');
     }
 
+
+    /* ---------- Looks with the info over the photo, built for a set number of photos ----------
+       Full page (1 photo), Two across (2), Three up (3) and Four square (4): the photos
+       fill the whole post and the details sit on a card over them. */
+    function overlayLook(kind, f, W, H) {
+      const tall = H > 600, fill = state.accent, ink = inkOn(fill), cut = cutoutShowing();
+      const dark = kind === 'duo' || kind === 'quad';
+      const A = dark ? accentOnDark() : accentOnLight();
+      const c = dark ? '#ffffff' : '#1c1a17', sub = dark ? 'rgba(255,255,255,0.88)' : '#4a453e';
+      const cardBg = dark ? 'rgba(18,24,31,0.9)' : 'rgba(255,255,255,0.94)';
+      const bits = postBits(f, { dark, ink: c, sub, acc: A, priceSize: tall ? 38 : 32, statGap: 12, descMax: tall ? 100 : 70 });
+      const ap = tall ? 62 : 52;
+      const agent = `<div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">${headshotShowing() ? agentCutoutHTML(ap, dark, A) : ''}<div style="min-width:0;line-height:1.15"><div style="font-family:var(--font-serif);font-size:${tall ? 22 : 19}px;font-weight:800;color:${c};overflow-wrap:anywhere;max-height:2.3em;overflow:hidden">${f.agentName}</div><div style="font-size:12.5px;color:${sub};margin-top:2px;overflow-wrap:anywhere;max-height:2.45em;overflow:hidden">${f.agentCompany}</div><div style="font-size:${tall ? 16 : 14}px;font-weight:800;color:${A};margin-top:2px;white-space:nowrap">${f.agentPhone}</div></div></div>`;
+      const sz = standingSize(190, Math.round(H * 0.5));
+      const standing = standingPhotoAt(190, Math.round(H * 0.5), 12, 14);
+      const right = cut ? sz.w + 24 : 14;
+      const pos = kind === 'quad' ? `left:14px;right:${right}px;top:50%;transform:translateY(-50%)` : `left:14px;right:${right}px;bottom:14px`;
+      const head = `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0">${bits.price}<div style="margin-top:3px">${bits.addr}</div></div>${socialStatRow(f.beds, f.baths, f.sqft, dark, 'flex-end', 12)}</div>`;
+      const desc = kind === 'full1' ? '' : bits.desc;
+      return igShell(W, H, '#14141a', `
+        <div style="position:absolute;inset:0">${collage('grid')}</div>
+        ${postAccentsHTML()}${statusChip(f, fill, ink)}${standing}
+        <div class="ig-text" style="position:absolute;${pos};z-index:7;background:${cardBg};border-radius:10px;padding:${tall ? '14px 16px 12px' : '11px 14px 9px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${c};box-shadow:0 6px 24px rgba(0,0,0,0.35)">
+          ${head}${desc}${igRule(dark, A)}
+          <div style="display:flex;align-items:center;gap:12px;justify-content:space-between">${agent}${logoBoxHTML()}</div>
+          ${state.igBrand === 'none' ? providedByLine(sub, c, false) : minimalBar(sub, c, A, tall ? 9 : 8.5, false)}
+        </div>`, '');
+    }
+    function buildIgFull1(f, W, H) { return overlayLook('full1', f, W, H); }
+    function buildIgDuo(f, W, H) { return overlayLook('duo', f, W, H); }
+    function buildIgTrio(f, W, H) { return overlayLook('trio', f, W, H); }
+    function buildIgQuad(f, W, H) { return overlayLook('quad', f, W, H); }
+
+    // Looks built for a set number of photos only show when that many are uploaded.
+    // Anything not listed works with any number.
+    const POST_FIT = { full1: [1, 1], duo: [2, 2], trio: [3, 3], quad: [4, 4], split: [2, 4], corner: [2, 4] };
+    function lookFits(key) {
+      const f = POST_FIT[key]; if (!f) return true;
+      const n = postPhotoCount();
+      return n >= f[0] && n <= f[1];
+    }
+
     // Preview of the "whole flyer on blurred photo" image (the real file is
     // drawn by renderSocialImage; this shows what it will look like).
     // The printed flyer's HTML with John's branding choice applied (Minimal
@@ -5842,7 +5889,7 @@
       const wide = fmt.w / fmt.h > 1.5;
       const f = socialListingFields();
       igCtx = { W: fmt.w, H: fmt.h, wide };
-      const b = { split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid, boarding: buildIgBoarding, card: buildIgCard, museum: buildIgMuseum, news: buildIgNews, blueprint: buildIgBlueprint, stamp: buildIgStamp }[style] || buildIgBold;
+      const b = { split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid, full1: buildIgFull1, duo: buildIgDuo, trio: buildIgTrio, quad: buildIgQuad, boarding: buildIgBoarding, card: buildIgCard, museum: buildIgMuseum, news: buildIgNews, blueprint: buildIgBlueprint, stamp: buildIgStamp }[style] || buildIgBold;
       return b(f, fmt.w, fmt.h, wide);
     }
 
@@ -5871,6 +5918,7 @@
       return state.igStyle === 'flyer' ? { w: SOCIAL_W, h: SOCIAL_H } : igOutSize(state.igFormat);
     }
     async function renderSocialChoice() {
+      ensureLookFits();
       if (state.igStyle === 'flyer') return renderWholeFlyerCanvas();
       return renderSocialPostCanvas(state.igStyle, state.igFormat);
     }
@@ -6516,7 +6564,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SOCIAL_PREFS_KEY) || 'null');
       if (saved) {
-        if (['bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'boarding', 'card', 'museum', 'news', 'blueprint', 'stamp', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
+        if (['bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'full1', 'duo', 'trio', 'quad', 'boarding', 'card', 'museum', 'news', 'blueprint', 'stamp', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
         if (IG_FORMATS[saved.format]) state.igFormat = saved.format;
         else if (saved.format === 'landscape') state.igFormat = 'square';  // Landscape was retired
         if (saved.brand === 'minimal' || saved.brand === 'none') state.igBrand = saved.brand;   // the old 'full' is now minimal
@@ -6525,7 +6573,13 @@
     function saveSocialPrefs() {
       try { localStorage.setItem(SOCIAL_PREFS_KEY, JSON.stringify({ style: state.igStyle, format: state.igFormat, brand: state.igBrand })); } catch (e) {}
     }
+    // If the photo count changed, move off a look that no longer fits and hide those buttons.
+    function ensureLookFits() {
+      if (!lookFits(state.igStyle)) { state.igStyle = 'bold'; saveSocialPrefs(); }
+      $$('[data-ig-style]').forEach(b => { b.hidden = !lookFits(b.dataset.igStyle); });
+    }
     function syncSocialButtons() {
+      ensureLookFits();
       const whole = state.igStyle === 'flyer';
       $$('[data-ig-style]').forEach(b => b.classList.toggle('active', b.dataset.igStyle === state.igStyle));
       $$('[data-ig-format]').forEach(b => { b.classList.toggle('active', !whole && b.dataset.igFormat === state.igFormat); b.disabled = whole; });
@@ -6560,6 +6614,9 @@
     }
     function renderSocialPreview() {
       if (!socialView) return;
+      const prevStyle = state.igStyle;
+      ensureLookFits();
+      if (prevStyle !== state.igStyle) syncSocialButtons();
       const wrap = $('#socialPreviewWrap'), inner = $('#socialPreview');
       const whole = state.igStyle === 'flyer';
       const fmt = whole ? { w: 540, h: 675 } : (IG_FORMATS[state.igFormat] || IG_FORMATS.portrait);
