@@ -1121,7 +1121,6 @@
           <div class="accents-group">
             <span class="accents-sub">Light</span>
             <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="sun">Sunshine</button>
-            <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="sunset">Sunset glow</button>
             <button type="button" class="pill-btn slb-opt accent-chip" data-photo-accent="sparkles">Sparkles</button>
           </div>
           <div class="accents-group">
@@ -1600,7 +1599,7 @@
        clicks aren't lost) when nothing changed. */
     const photoAccentCache = {};
     // Tall Grass and Spring Flowers were retired (too generic); old listings that used them just drop them.
-    const VALID_ACCENTS = ['beachgrass', 'windleaves', 'sun', 'sunset', 'sparkles', 'snow', 'leaves'];
+    const VALID_ACCENTS = ['beachgrass', 'windleaves', 'sun', 'sparkles', 'snow', 'leaves'];  // Sunset glow retired 1 Dec (too close to Sunshine)
     function hasAccent(k) { return (state.accents || []).includes(k); }
     function seededRand(seed) {
       let t = seed >>> 0;
@@ -1693,9 +1692,6 @@
           + `<div style="inset:0">${svg('0 0 600 600', 'xMidYMid slice', flakes)}</div>`
           + `<div style="left:0;right:0;bottom:-1px;height:15%">${svg('0 0 1200 100', 'xMidYMax slice', drift)}</div>`
           + `<div style="right:6%;bottom:3%;height:25%;aspect-ratio:100/160">${svg('0 0 100 160', 'xMidYMax meet', snowmanShapes())}</div>`;
-      } else if (kind === 'sunset') {
-        html = `<div style="inset:0;background:linear-gradient(180deg, rgba(255,140,70,0.38) 0%, rgba(255,120,90,0.16) 35%, rgba(255,120,90,0) 60%), radial-gradient(ellipse 80% 55% at 15% 0%, rgba(255,190,120,0.5) 0%, rgba(255,160,100,0) 70%)"></div>`
-          + `<div style="left:0;right:0;bottom:0;height:35%;background:linear-gradient(0deg, rgba(120,50,90,0.28), rgba(120,50,90,0))"></div>`;
       } else if (kind === 'sparkles') {
         let stars = '';
         for (let i = 0; i < 26; i++) {
