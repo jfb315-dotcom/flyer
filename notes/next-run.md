@@ -78,3 +78,11 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 - New looks: Full page (1 photo), Two across (2), Three up (3), Four square (4): photos fill the whole post, details on a card over them. Full page has no description to keep the photo; the others show a short one.
 - POST_FIT: looks built for set photo counts only show when that many photos are uploaded (also Color block and Photo wall need 2-4). The Look row, Browse all designs and Surprise me all follow it; a look that stops fitting falls back to Headline banner.
 - Fit test (test30): 32 combos fine; card is about 32% of the post typically, up to 52-59% with long text, a logo and a standing photo.
+
+## Taps, Remove, photo-count groups, photo-matched background (1 Dec)
+- Post preview taps: one handler finds the photo under the finger (accents, fades and labels no longer block it). Fades have pointer-events:none.
+- Adjust photo pop-up has Remove (photo, realtor photo or logo).
+- POST_FIT now covers every look (room for N photos). Look row label reads "Looks for N photos"; a look that stops fitting falls to the made-for-N look.
+- Background row: 5 colors sampled from the main photo. Dark looks use a deep shade, light looks a pale tint; fades use the shade. state.bgTone, not saved.
+- Windy leaves: whirl centered, 12 loose leaves spread over the whole area.
+- Watch out: a new helper named hexToRgb shadowed the existing one and broke every text-contrast check; renamed toneRgb. Duplicate-function check: grep function names | sort | uniq -d.

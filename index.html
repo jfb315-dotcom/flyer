@@ -1106,7 +1106,7 @@
         </div>
         <div class="slb-social">
           <div class="slb-row">
-            <span class="live-label">Look:</span>
+            <span class="live-label" id="lookLabel">Look:</span>
             <button type="button" class="pill-btn slb-opt" data-ig-style="bold">Headline Banner</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="split">Color Block</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="frame">Framed Border</button>
@@ -1127,6 +1127,13 @@
             <button type="button" class="pill-btn slb-opt" data-ig-style="blueprint">Blueprint</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="stamp">Vintage Poster</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="flyer">Whole Flyer</button>
+            <span class="slb-note" id="lookNote"></span>
+          </div>
+          <div class="slb-row" id="toneRow">
+            <span class="live-label">Background:</span>
+            <button type="button" class="pill-btn slb-opt" data-tone="">Standard</button>
+            <span class="color-swatches" id="toneSwatches"></span>
+            <span class="slb-note" id="toneNote">Colors picked from your main photo, for the area behind the words.</span>
           </div>
           <div class="slb-row">
             <span class="live-label">Shape:</span>
@@ -1248,6 +1255,7 @@
         <input type="range" id="panZoomSlider" min="1.0" max="3.0" step="0.01" value="1.0" />
       </div>
       <div class="modal-btn-row">
+        <button id="panRemoveBtn" type="button" class="btn btn-secondary" style="margin:0;width:auto;padding:12px 14px;color:#ff8a80;border-color:rgba(255,138,128,0.6)">Remove</button>
         <button id="panResetBtn" type="button" class="btn btn-secondary" style="margin:0;width:auto;padding:12px 18px;">Reset</button>
         <button id="panEnhanceBtn" type="button" class="btn btn-secondary" style="margin:0;width:auto;padding:12px 14px;" title="Automatically balances brightness and contrast. Your original photo is kept, so you can undo it any time.">Auto-Enhance</button>
         <button id="panDoneBtn" type="button" class="btn btn-primary" style="margin:0;flex:1;">Done</button>
@@ -1689,10 +1697,10 @@
                   u * u * u * q[0][1] + 3 * u * u * t * q[1][1] + 3 * u * t * t * q[2][1] + t * t * t * q[3][1]];
         };
         const segs = [
-          [[-40, 450], [120, 310], [260, 530], [400, 390]],     // long swoosh in from the lower left
-          [[400, 390], [540, 250], [600, 210], [670, 270]],     // ...rising out to the upper right
-          [[400, 390], [480, 310], [575, 330], [555, 405]],     // the curl of the whirl
-          [[555, 405], [535, 470], [440, 450], [462, 392]]
+          [[-40, 470], [90, 330], [200, 520], [300, 400]],      // long swoosh in from the lower left
+          [[300, 400], [420, 260], [520, 200], [640, 240]],     // ...rising out to the upper right
+          [[300, 400], [380, 320], [470, 340], [450, 415]],     // the curl of the whirl, mid-photo
+          [[450, 415], [430, 480], [340, 460], [362, 402]]
         ];
         let lines = '', leaves = '';
         segs.forEach((q, si) => {
@@ -1706,7 +1714,8 @@
             leaves += leafShape(x + (rnd() - 0.5) * 28, y + (rnd() - 0.5) * 28, 20 + rnd() * 16, rnd() * 360, colors[Math.floor(rnd() * colors.length)]);
           }
         });
-        for (let i = 0; i < 6; i++) leaves += leafShape(60 + rnd() * 500, 100 + rnd() * 440, 13 + rnd() * 12, rnd() * 360, colors[Math.floor(rnd() * colors.length)]);
+        // loose leaves spread evenly over the whole area (4 across, 3 down), so every photo gets some
+        for (let gx = 0; gx < 4; gx++) for (let gy = 0; gy < 3; gy++) leaves += leafShape(40 + gx * 140 + rnd() * 90, 150 + gy * 140 + rnd() * 90, 13 + rnd() * 12, rnd() * 360, colors[Math.floor(rnd() * colors.length)]);
         html = `<div style="inset:0">${svg('0 0 600 600', 'xMidYMid slice', lines + leaves)}</div>`;
       } else if (kind === 'sun') {
         let rays = '';
@@ -2878,6 +2887,8 @@
         : target.type === 'coagent' ? 'Adjust co-agent headshot' : 'Adjust photo position';
       $('#panModalHelp').textContent = 'Drag inside the box to reposition and use the slider to zoom. The box is the same shape as the spot you tapped, so this is exactly how it will look there.';
       $('#panEnhanceBtn').style.display = target.type === 'photo' ? '' : 'none';
+      $('#panRemoveBtn').style.display = target.type === 'coagent' ? 'none' : '';
+      $('#panRemoveBtn').textContent = target.type === 'photo' ? 'Remove photo' : target.type === 'logo' ? 'Remove logo' : 'Remove';
       updateEnhanceBtn();
 
       const offset = getEditorOffsetObj();
@@ -2972,6 +2983,21 @@
       });
 
       $('#panDoneBtn').addEventListener('click', () => closePanEditor(true));
+      // Remove whatever is being adjusted: a listing photo, the realtor photo or the logo.
+      $('#panRemoveBtn').addEventListener('click', () => {
+        const t = editorTarget;
+        if (!t) return;
+        closePanEditor(false);
+        if (t.type === 'photo') {
+          const i = state.photos.findIndex(ph => ph.id === t.photoId);
+          if (i < 0) return;
+          delete state.imageOffsets[t.photoId];
+          state.photos.splice(i, 1);
+          if (state.heroIndex >= state.photos.length) state.heroIndex = Math.max(0, state.photos.length - 1);
+          renderThumbs(); updatePreview();
+        } else if (t.type === 'agent') clearPhoto();
+        else if (t.type === 'logo') clearAgentLogo();
+      });
       $('#panEnhanceBtn').addEventListener('click', toggleEnhanceForEditorPhoto);
     }
 
@@ -4778,13 +4804,13 @@
     function syncAccentUI() {
       const c = String(state.accent).toLowerCase();
       let match = false;
-      $$('.swatch').forEach(x => { const on = x.dataset.color.toLowerCase() === c; x.classList.toggle('active', on); if (on) match = true; });
+      $$('.swatch[data-color]').forEach(x => { const on = x.dataset.color.toLowerCase() === c; x.classList.toggle('active', on); if (on) match = true; });
       const wrap = $('#customColorWrap');
       wrap.classList.toggle('active', !match);
       wrap.style.setProperty('--picked', match ? 'transparent' : state.accent);
       if (/^#[0-9a-f]{6}$/i.test(state.accent)) $('#customColorPicker').value = state.accent;
     }
-    $$('.swatch').forEach(s => {
+    $$('.swatch[data-color]').forEach(s => {
       s.addEventListener('click', () => {
         setAccent(s.dataset.color);
         // Only re-renders the flyer preview — the builder's own chrome color is untouched.
@@ -4798,7 +4824,7 @@
     // accentOnDark() already lightens them for text on dark designs.
     const SURPRISE_EXTRA_ACCENTS = ['#2f5d8a', '#8c4a2f', '#4a6b3a', '#6d4c8d', '#1f6f78', '#9a3b3b', '#7a6a2e', '#34495e'];
     function surpriseAccents() {
-      return Array.from($$('.swatch')).map(s => s.dataset.color).concat(SURPRISE_EXTRA_ACCENTS);
+      return Array.from($$('.swatch[data-color]')).map(s => s.dataset.color).concat(SURPRISE_EXTRA_ACCENTS);
     }
     let toastTimer = null;
     function showToast(msg, ms) {
@@ -5383,6 +5409,81 @@
       // posts draw the accents once over the whole photo area (postAccentsHTML), not per photo
       return panImageHTML(i, 0, false).replace('height:0px;', 'height:100%;');
     }
+
+    /* ---------- Background colors from the photo ----------
+       The main photo is sampled for its strongest colors. Picking one tints the area
+       behind the words: a deep shade of it on dark looks (white text stays readable)
+       and a pale tint of it on light looks (dark text stays readable). */
+    function toneRgb(h) { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return null; const v = parseInt(m[1], 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; }
+    function rgbToHex(r, g, b) { return '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''); }
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+      if (mx === mn) return [0, 0, l];
+      const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      const h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+      return [h / 6, s, l];
+    }
+    function hslToHex(h, s, l) {
+      const f = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+      if (!s) return rgbToHex(l * 255, l * 255, l * 255);
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      return rgbToHex(f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255);
+    }
+    function toneDark(hex, lift) { const c = toneRgb(hex); if (!c) return hex; const [h, s] = rgbToHsl(...c); return hslToHex(h, Math.min(s, 0.5), 0.17 + (lift || 0)); }
+    function toneLight(hex) { const c = toneRgb(hex); if (!c) return hex; const [h, s] = rgbToHsl(...c); return hslToHex(h, Math.min(s, 0.35), 0.93); }
+    function bgDark(def, lift) { return state.bgTone ? toneDark(state.bgTone, lift) : def; }
+    function bgLight(def) { return state.bgTone ? toneLight(state.bgTone) : def; }
+    function fadeRGB() { const c = toneRgb(state.bgTone ? toneDark(state.bgTone) : '#0a1218'); return c.join(','); }
+
+    let photoTones = [], photoTonesFor = null;
+    function renderToneSwatches() {
+      const box = $('#toneSwatches');
+      if (!box) return;
+      box.innerHTML = photoTones.map(t => `<div class="swatch" data-tone="${t}" title="From your photo" style="background:linear-gradient(135deg, ${toneDark(t)} 50%, ${toneLight(t)} 50%)"></div>`).join('');
+      $('#toneRow').style.display = photoTones.length ? '' : 'none';
+      $$('[data-tone]').forEach(b => b.classList.toggle('active', (b.dataset.tone || '') === (state.bgTone || '')));
+    }
+    function computePhotoTones() {
+      const p = getPhotoAt(0), src = p ? p.src : '';
+      if (src === photoTonesFor) return;
+      photoTonesFor = src;
+      if (!src) { photoTones = []; renderToneSwatches(); return; }
+      const img = new Image();
+      img.onload = () => {
+        if (photoTonesFor !== src) return;
+        try {
+          const N = 48, cv = document.createElement('canvas');
+          cv.width = N; cv.height = N;
+          const cx = cv.getContext('2d');
+          cx.drawImage(img, 0, 0, N, N);
+          const px = cx.getImageData(0, 0, N, N).data;
+          const buckets = [];
+          for (let i = 0; i < px.length; i += 4) {
+            const [h, s, l] = rgbToHsl(px[i], px[i + 1], px[i + 2]);
+            if (l < 0.1 || l > 0.9) continue;
+            const k = s < 0.12 ? 12 : Math.floor(h * 12) % 12;   // 12 hue families + one for greys
+            const w = k === 12 ? 0.35 : (0.4 + s);
+            const b = buckets[k] || (buckets[k] = { w: 0, r: 0, g: 0, bl: 0, n: 0 });
+            b.w += w; b.r += px[i]; b.g += px[i + 1]; b.bl += px[i + 2]; b.n++;
+          }
+          photoTones = buckets.map((b, k) => b && { k, w: b.w, hex: rgbToHex(b.r / b.n, b.g / b.n, b.bl / b.n) })
+            .filter(Boolean).sort((a, b) => b.w - a.w).slice(0, 5).map(b => b.hex);
+        } catch (e) { photoTones = []; }
+        renderToneSwatches();
+      };
+      img.onerror = () => { photoTones = []; renderToneSwatches(); };
+      img.src = src;
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-tone]');
+      if (!b) return;
+      state.bgTone = b.dataset.tone || '';
+      renderToneSwatches();
+      lastSocialHTML = '';
+      renderSocialPreview();
+    });
+
     function postAccentsHTML() { return (state.accents || []).map(photoAccentHTML).join(''); }
     // The realtor's block on every post look: headshot (left off when their
     // cutout photo is on the post, so their face isn't there twice), name,
@@ -5492,9 +5593,9 @@
       const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
       const pill = `<span style="display:inline-block;background:${fill};color:${ink};padding:${tall ? '9px 24px' : '7px 20px'};font-size:${tall ? 17 : 15}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.4)">Listed at ${f.price}</span>`;
       const top = `<div style="position:absolute;top:0;left:0;right:0;z-index:6;padding:${tall ? '20px 22px 36px' : '14px 20px 28px'};background:linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.4) 62%, transparent 100%);text-align:center"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 42 : 34}px;font-weight:800;color:${A};text-shadow:0 2px 14px rgba(0,0,0,0.55);line-height:1.1">${exclaim(f.status || 'Just Listed')}</div><div style="margin-top:8px">${pill}</div></div>`;
-      return igShell(W, H, '#24404C', `
+      return igShell(W, H, bgDark('#24404C'), `
         <div style="${REGION}">${collage('strip')}${postAccentsHTML()}${top}${standingPhotoHTML()}</div>
-        ${postPanel(f, { bg: '#24404C', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
+        ${postPanel(f, { bg: bgDark('#24404C'), ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
     // Color block: one big photo with the rest stacked beside it, solid accent panel.
@@ -5509,7 +5610,7 @@
     function buildIgFrame(f, W, H) {
       const tall = H > 600, A = accentOnLight(), ink = inkOn(A);
       const badge = f.statusText ? `<div style="position:absolute;top:14px;right:14px;z-index:6;background:${A};color:${ink};padding:9px 20px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.3)">${f.statusText}</div>` : '';
-      return igShell(W, H, '#faf8f4', `
+      return igShell(W, H, bgLight('#faf8f4'), `
         <div style="${REGION};margin:${tall ? '22px 22px 0' : '16px 20px 0'};border:4px solid ${A}">${collage('grid')}${postAccentsHTML()}${badge}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: 'transparent', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A, align: 'center' })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
@@ -5518,18 +5619,18 @@
     function buildIgCorner(f, W, H) {
       const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
       const tag = `<div style="position:absolute;z-index:6;left:0;bottom:${tall ? 18 : 12}px;background:${fill};color:${ink};padding:8px 22px 8px 20px;font-family:var(--font-serif);font-size:${tall ? 34 : 28}px;font-weight:800;line-height:1.05;box-shadow:0 4px 14px rgba(0,0,0,0.4)">${f.price}</div>`;
-      return igShell(W, H, '#14141a', `
+      return igShell(W, H, bgDark('#14141a'), `
         <div style="${REGION}">${collage('grid')}${postAccentsHTML()}${statusChip(f, fill, ink)}${tag}${standingPhotoHTML()}</div>
-        ${postPanel(f, { bg: '#14141a', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
+        ${postPanel(f, { bg: bgDark('#14141a'), ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
     // Diagonal ribbon: a wide corner ribbon over the photos, white panel.
     function buildIgRibbon(f, W, H) {
       const fill = state.accent, ink = inkOn(fill), A = accentOnLight();
       const ribbon = `<div style="position:absolute;z-index:6;top:52px;left:-86px;width:340px;transform:rotate(-45deg);background:${fill};color:${ink};text-align:center;padding:11px 0;font-size:16px;letter-spacing:3px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.45)">${f.status || 'Just Listed'}</div>`;
-      return igShell(W, H, '#ffffff', `
+      return igShell(W, H, bgLight('#ffffff'), `
         <div style="${REGION}">${collage('stack')}${postAccentsHTML()}${ribbon}${standingPhotoHTML()}</div>
-        ${postPanel(f, { bg: '#ffffff', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A })}`, 'display:flex;flex-direction:column;color:#1c1a17');
+        ${postPanel(f, { bg: bgLight('#ffffff'), ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
 
@@ -5581,7 +5682,7 @@
       return igShell(W, H, '#14141a', `
         <div style="position:absolute;inset:0">${panImageFill(0)}</div>
         ${postAccentsHTML()}
-        <div style="position:absolute;left:0;right:0;bottom:0;height:74%;background:linear-gradient(180deg,rgba(10,18,24,0) 0%,rgba(10,18,24,0.66) 38%,rgba(10,18,24,0.95) 100%)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:74%;pointer-events:none;background:linear-gradient(180deg,rgba(${fadeRGB()},0) 0%,rgba(${fadeRGB()},0.66) 38%,rgba(${fadeRGB()},0.95) 100%)"></div>
         ${statusChip(f, fill, ink)}${topLogo}${thumbs}${standing}
         <div class="ig-text" style="position:absolute;left:0;right:0;bottom:0;padding:${tall ? '0 24px 14px' : '0 22px 10px'};display:flex;flex-direction:column;gap:${tall ? 10 : 7}px;color:#fff">
           <div style="max-width:${textMax};display:flex;flex-direction:column;gap:${tall ? 10 : 7}px">
@@ -5620,13 +5721,13 @@
     function buildIgSide(f, W, H) {
       const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e', fill = state.accent, fink = inkOn(fill);
       const b = postBits(f, { dark: false, ink, sub, acc: A, priceSize: tall ? 42 : 36, statGap: 10, descMax: tall ? 150 : 105 });
-      const stripBg = '#24404C', stripAcc = accentOnDark();
+      const stripBg = bgDark('#24404C'), stripAcc = accentOnDark();
       const bar = state.igBrand === 'none' ? providedByLine('rgba(255,255,255,0.88)', '#fff', true) : minimalBar('rgba(255,255,255,0.88)', '#fff', stripAcc, tall ? 10 : 9.5, true);
       const colW = Math.round(W * 0.46), regionH = H - (tall ? 58 : 54);
       const standing = standingPhotoAt(colW - 24, Math.round(regionH * 0.62), 10, 0);
       const label = f.statusText ? `<div style="align-self:flex-start;background:${fill};color:${fink};padding:6px 14px;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;font-weight:800;border:1px solid ${A}">${f.statusText}</div>` : '';
       const stack = agentStack(f, { dark: false, ink, sub, acc: A, left: true, width: 240, photo: tall ? 84 : 70 });
-      return igShell(W, H, '#f6f2ea', `
+      return igShell(W, H, bgLight('#f6f2ea'), `
         <div style="flex:1;min-height:0;display:flex">
           <div style="position:relative;width:${colW}px;flex-shrink:0;overflow:hidden">${collage('col')}${postAccentsHTML()}${standing}</div>
           <div class="ig-text" data-post-panel="1" style="flex:1;min-width:0;padding:${tall ? '22px 20px 14px 20px' : '16px 18px 10px 18px'};display:flex;flex-direction:column;gap:${tall ? 10 : 8}px;overflow:hidden">
@@ -5649,7 +5750,7 @@
         const w = 46, step = (100 - 4 - w) / (n - 1), rots = [-4, 3, -2.5, 3.5];
         for (let i = n - 1; i >= 0; i--) cards += card(i, 2 + i * step, i % 2 ? 12 : 5, w, 82, rots[i], i === 0);
       }
-      return igShell(W, H, '#efe8db', `
+      return igShell(W, H, bgLight('#efe8db'), `
         <div style="${REGION};margin:${tall ? '14px 6px 0' : '10px 6px 0'}">${cards}${postAccentsHTML()}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: 'transparent', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A, align: 'center' })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
@@ -5687,7 +5788,7 @@
       const fld = (t, v, sz) => `<div style="min-width:0">${lab(t)}<div style="font-size:${sz || 14}px;font-weight:700;color:${ink};line-height:1.2;overflow-wrap:anywhere">${v}</div></div>`;
       const chip = f.statusText ? `<div><span style="display:inline-block;background:${A};color:${inkOn(A)};padding:5px 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800">${f.statusText}</span></div>` : '';
       const stubW = tall ? 152 : 140;
-      return igShell(W, H, '#24404C', `
+      return igShell(W, H, bgDark('#24404C'), `
         <div class="ig-text" style="flex-shrink:0;display:flex;justify-content:space-between;padding:${tall ? '10px 22px' : '8px 20px'};font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,0.88)"><span>Now boarding</span><span>Boarding pass</span></div>
         ${photoRegionHTML('', 'strip')}
         <div class="ig-text" style="flex-shrink:0;background:#fff;display:flex;margin:0 14px;color:${ink}">
@@ -5716,8 +5817,8 @@
       const glow = /^#[0-9a-f]{6}$/i.test(A) ? `0 0 26px ${A}77` : 'none';
       const tile = (v, l) => `<div style="flex:1;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.07);border-radius:8px;padding:${tall ? '7px 4px' : '5px 4px'};text-align:center"><div style="font-size:${tall ? 21 : 18}px;font-weight:800;color:#fff;line-height:1.1">${v}</div><div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.7)">${l}</div></div>`;
       const pill = f.statusText ? `<div style="align-self:center;background:${fill};color:${inkOn(fill)};padding:6px 20px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:800;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
-      return igShell(W, H, '#14141a', `
-        <div class="ig-text" style="flex:1;min-height:0;margin:${tall ? '16px 16px 0' : '12px 14px 0'};border:3px solid ${A};border-radius:18px;background:#1d1d29;box-shadow:${glow};padding:${tall ? '12px' : '9px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px">
+      return igShell(W, H, bgDark('#14141a'), `
+        <div class="ig-text" style="flex:1;min-height:0;margin:${tall ? '16px 16px 0' : '12px 14px 0'};border:3px solid ${A};border-radius:18px;background:${bgDark('#1d1d29', 0.06)};box-shadow:${glow};padding:${tall ? '12px' : '9px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-family:var(--font-serif);font-size:${tall ? 20 : 17}px;font-weight:800;color:#fff;line-height:1.15;min-width:0;overflow-wrap:anywhere">${f.address}</div><div style="font-family:var(--font-serif);font-size:${tall ? 26 : 22}px;font-weight:800;color:${A};white-space:nowrap">${f.price}</div></div>
           <div style="${REGION};border-radius:10px;border:2px solid rgba(255,255,255,0.3);z-index:0">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div>
           ${pill}
@@ -5734,7 +5835,7 @@
     function buildIgMuseum(f, W, H) {
       const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e';
       const status = f.statusText ? `<div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:${A}">${f.statusText}</div>` : '';
-      return igShell(W, H, '#f4f0e8', `
+      return igShell(W, H, bgLight('#f4f0e8'), `
         <div style="flex:1;min-height:0;margin:${tall ? '18px 22px 0' : '14px 22px 0'};background:#fff;border:1px solid #d6cfc2;padding:${tall ? 12 : 9}px;display:flex;box-shadow:0 2px 10px rgba(40,30,15,0.12)"><div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '12px 24px 10px' : '9px 22px 8px'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 5 : 4}px;text-align:center;color:${ink}">
           <div style="font-size:8.5px;letter-spacing:4px;text-transform:uppercase;color:${sub}">Residential property</div>
@@ -5756,7 +5857,7 @@
       const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
       const stack = agentStack(f, { dark: false, ink, sub, acc: A, width: 170, photo: tall ? 84 : 64, noLogo: true });
       const caption = tall ? `<div style="font-size:9.5px;font-style:italic;color:${sub};margin:4px 22px 0">Pictured: ${f.address} &mdash; ${f.beds} bed, ${f.baths} bath, ${f.sqft} sq ft</div>` : '';
-      return igShell(W, H, '#f4f0e8', `
+      return igShell(W, H, bgLight('#f4f0e8'), `
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '14px 22px 0' : '10px 22px 0'};text-align:center;color:${ink}">
           <div style="display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:${sub};margin-bottom:2px"><span>${date}</span><span>Real estate edition</span><span>No. 001</span></div>
           <div style="font-family:var(--font-serif);font-size:${tall ? 46 : 36}px;font-weight:800;letter-spacing:2px;line-height:1;border-top:1px solid ${ink};border-bottom:3px double ${ink};padding:${tall ? '6px 0 4px' : '4px 0 3px'}">HOME TIMES</div>
@@ -5783,7 +5884,7 @@
       const mark = (pos) => `<div style="position:absolute;${pos};width:14px;height:14px;border-color:${ink};border-style:solid;border-width:0;z-index:2"></div>`;
       const marks = mark('left:0;top:0;border-left-width:2px;border-top-width:2px') + mark('right:0;top:0;border-right-width:2px;border-top-width:2px') + mark('left:0;bottom:0;border-left-width:2px;border-bottom-width:2px') + mark('right:0;bottom:0;border-right-width:2px;border-bottom-width:2px');
       const stack = agentStack(f, { dark: true, ink: '#fff', sub, acc: A, width: 170, photo: tall ? 84 : 64, noLogo: true });
-      return igShell(W, H, '#0f1e2e', `
+      return igShell(W, H, bgDark('#0f1e2e'), `
         ${gridSVG(W, H, 'rgba(120,170,220,0.13)')}
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '12px 22px 0' : '9px 22px 0'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 8 : 5}px">
           <div style="width:100%;display:flex;justify-content:space-between;${mono};font-size:9px;letter-spacing:2px;text-transform:uppercase;color:${sub}"><span>Property drawing</span><span>Scale 1:100</span></div>
@@ -5809,7 +5910,7 @@
     function buildIgStamp(f, W, H) {
       const tall = H > 600, A = accentOnDark();
       const badge = f.statusText ? `<div style="position:absolute;right:-12px;top:-14px;z-index:7;width:${tall ? 72 : 62}px;height:${tall ? 72 : 62}px;border-radius:50%;background:#fff;color:#24404C;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${tall ? 11 : 10}px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.2;padding:8px;box-shadow:0 3px 12px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
-      return igShell(W, H, '#24404C', `
+      return igShell(W, H, bgDark('#24404C'), `
         <div class="ig-text" style="flex-shrink:0;text-align:center;font-size:11px;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,0.85);padding:${tall ? '14px 0 4px' : '10px 0 2px'}">Welcome home</div>
         <div style="flex:1;min-height:0;margin:${tall ? '8px 30px 0' : '6px 30px 0'};position:relative;border:5px dashed #fff;padding:6px;display:flex">${badge}<div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 22px 8px' : '8px 20px 6px'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 7 : 5}px;text-align:center">
@@ -5842,7 +5943,7 @@
       return igShell(W, H, '#14141a', `
         <div style="position:absolute;inset:0">${collage('grid')}</div>
         ${postAccentsHTML()}${statusChip(f, fill, ink)}${standing}
-        <div style="position:absolute;left:0;right:0;bottom:0;height:${tall ? 66 : 74}%;background:linear-gradient(180deg,rgba(10,18,24,0) 0%,rgba(10,18,24,0.62) 40%,rgba(10,18,24,0.94) 100%)"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:${tall ? 66 : 74}%;pointer-events:none;background:linear-gradient(180deg,rgba(${fadeRGB()},0) 0%,rgba(${fadeRGB()},0.62) 40%,rgba(${fadeRGB()},0.94) 100%)"></div>
         <div class="ig-text" style="position:absolute;left:0;right:${right - 14}px;bottom:0;z-index:7;padding:${tall ? '0 24px 14px' : '0 22px 10px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:${c}">
           ${head}${desc}${igRule(dark, A)}
           <div style="display:flex;align-items:center;gap:12px;justify-content:space-between">${agent}${logoBoxHTML()}</div>
@@ -5856,7 +5957,12 @@
 
     // Looks built for a set number of photos only show when that many are uploaded.
     // Anything not listed works with any number.
-    const POST_FIT = { full1: [1, 1], duo: [2, 2], trio: [3, 3], quad: [4, 4], split: [2, 4], corner: [2, 4] };
+    const POST_FIT = {
+      bold: [1, 3], split: [2, 4], frame: [1, 4], corner: [2, 4], ribbon: [1, 3],
+      bleed: [1, 3], type: [1, 2], side: [1, 4], polaroid: [1, 4],
+      full1: [1, 1], duo: [2, 2], trio: [3, 3], quad: [4, 4],
+      boarding: [1, 3], card: [1, 3], museum: [1, 2], news: [1, 3], blueprint: [1, 3], stamp: [1, 2]
+    };
     function lookFits(key) {
       const f = POST_FIT[key]; if (!f) return true;
       const n = postPhotoCount();
@@ -6574,8 +6680,17 @@
     }
     // If the photo count changed, move off a look that no longer fits and hide those buttons.
     function ensureLookFits() {
-      if (!lookFits(state.igStyle)) { state.igStyle = 'bold'; saveSocialPrefs(); }
+      if (!lookFits(state.igStyle)) {
+        // made-for-this-count looks first, then the first look that has room
+        const n = postPhotoCount(), exact = { 1: 'full1', 2: 'duo', 3: 'trio', 4: 'quad' }[n];
+        state.igStyle = exact || (POST_LOOKS.find(l => lookFits(l[0])) || ['flyer'])[0];
+        saveSocialPrefs();
+      }
       $$('[data-ig-style]').forEach(b => { b.hidden = !lookFits(b.dataset.igStyle); });
+      const n = postPhotoCount(), lbl = $('#lookLabel');
+      if (lbl) lbl.textContent = state.photos.length ? `Looks for ${n} photo${n === 1 ? '' : 's'}:` : 'Look:';
+      const note = $('#lookNote');
+      if (note) note.textContent = state.photos.length ? 'Only looks with room for this many photos show. Add or remove photos to see others.' : '';
     }
     function syncSocialButtons() {
       ensureLookFits();
@@ -6614,6 +6729,7 @@
     function renderSocialPreview() {
       if (!socialView) return;
       const prevStyle = state.igStyle;
+      computePhotoTones();
       ensureLookFits();
       if (prevStyle !== state.igStyle) syncSocialButtons();
       const wrap = $('#socialPreviewWrap'), inner = $('#socialPreview');
@@ -6657,7 +6773,6 @@
         }
         // Tap a photo or headshot in the post preview to reposition it, same as on the flyer.
         // The editor is shaped like the box that was tapped, so it shows this crop.
-        inner.querySelectorAll('.pan-container').forEach(el => el.addEventListener('click', () => openPanEditor({ type: 'photo', photoId: el.dataset.photoid, aspect: boxAspect(el) })));
         inner.querySelectorAll('.agent-pan-box').forEach(el => el.addEventListener('click', () => {
           if (!state.agentPhoto) { $('#agentPhotoInput').click(); return; }
           openPanEditor({ type: 'agent', aspect: boxAspect(el) });
@@ -6668,6 +6783,21 @@
       renderPreviewImages(inner);
       scheduleMiniPreview();
     }
+    // One tap handler for the whole post preview: it opens the photo under the finger even
+    // when an accent, a fade or a label is drawn over it (the topmost photo wins on overlaps).
+    (function () {
+      const inner = $('#socialPreview');
+      if (!inner) return;
+      inner.addEventListener('click', e => {
+        if (e.target.closest('.agent-pan-box, .placed-box')) return;
+        const hits = Array.from(inner.querySelectorAll('.pan-container')).filter(c => {
+          const r = c.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        });
+        const el = hits[hits.length - 1];
+        if (el) openPanEditor({ type: 'photo', photoId: el.dataset.photoid, aspect: boxAspect(el) });
+      });
+    })();
     function boxAspect(el) {
       return el && el.clientWidth && el.clientHeight ? el.clientWidth / el.clientHeight : 0;
     }
