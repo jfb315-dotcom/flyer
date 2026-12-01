@@ -16,7 +16,7 @@ Tall Grass and Spring Flowers were removed (John: too generic). Old listings tha
 
 "Financing Options to Explore": chosen by the realtor, nothing ticked by default, disclaimer on the input (their recommendation only, not an offer). No "Apply" line. Shows under both Full and Minimal branding; if nothing is ticked there is no financing section at all.
 
-Minimal branding line: "Get pre-approved & qualified by John Bischof at Home Mortgage Solutions LLC. Text 3131 to John's cell (joined from pieces in the code, never written out)", with NMLS and the Equal Housing mark kept underneath.
+Minimal branding line: "Get pre-approved by John Bischof, Home Mortgage Solutions, LLC. Call or text (John's cell, joined from pieces in the code)". The "text 3131" wording was removed on 1 Dec because John has no such keyword.
 
 ## Accent color and placed items (20 Nov 2026)
 
@@ -53,7 +53,6 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 - Photos fill a design's spots in order; a spot past the last photo stays empty (designs used to reuse photos, so two photos filled five spots).
 - One upload for the realtor's photo: a regular photo goes in the round frame beside the name; a photo with a see-through background (detected automatically) stands on the post at bottom right. The logo sits in a fixed spot beside the name. Tap either on the post to pan and zoom. The drag, pinch, resize, size sliders and the headshot/cutout/none switch were removed.
 - Phone numbers are shown with dashes (423-555-9999), including John's and what a realtor types (the box tidies itself when you leave it).
-- "Text 3131" is only printed text from John's wording. Nothing was set up for it, and nothing in this app or repo can set it up. Whether 3131 is a working keyword depends on John's own texting service.
 
 ## Export matches preview (1 Dec)
 - Posts: accents are one overlay over the whole photo area (all photos), not per photo. Flyer keeps accents on the main photo.

@@ -1347,8 +1347,7 @@
         title: 'Senior Mortgage Lender',
         nmls: '165831',
         phone: CELL.join('-'),
-        // "Text 3131 to ..." is printed on the Minimal branding line.
-        textKeyword: '3131',
+        // The Minimal branding line says "Call or text" this number.
         textNumber: CELL.join('-'),
         email: 'john@hmsloan.com',
         website: 'https://john.hmsloan.com/',
@@ -1907,7 +1906,7 @@
     // The pre-approval call to action.
     function ctaLine(color, strong, size) {
       const L = CONFIG.lender;
-      return `<div style="font-size:${size || 10.5}px;line-height:1.4;color:${color}">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. Text <strong style="color:${strong}">${L.textKeyword}</strong> to <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div>`;
+      return `<div style="font-size:${size || 10.5}px;line-height:1.4;color:${color}">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. Call or text <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div>`;
     }
     // Both NMLS numbers and Equal Housing, led by a tiny photo of John and the logo.
     function complianceLine(color, fontPx, center) {
@@ -1927,7 +1926,7 @@
     // (pre-approval + site, then both NMLS numbers + Equal Housing). One block, no logo.
     function minimalBar(color, strong, acc, size, center) {
       const L = CONFIG.lender;
-      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. Text <strong style="color:${strong}">${L.textKeyword}</strong> to <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div><div style="font-size:${size - 2.5}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS #${L.companyNmls}</span>${ehoMark(color, 7, size - 2.5)}</div></div></div>`;
+      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. Call or text <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div><div style="font-size:${size - 3}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS #${L.companyNmls}</span>${ehoMark(color, 7, size - 3)}</div></div></div>`;
     }
     // Minimal branding on a flyer-sized surface (the Whole flyer post's footer).
     function socialCredit(dark, align) {
