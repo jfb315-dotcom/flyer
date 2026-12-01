@@ -54,3 +54,8 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 - One upload for the realtor's photo: a regular photo goes in the round frame beside the name; a photo with a see-through background (detected automatically) stands on the post at bottom right. The logo sits in a fixed spot beside the name. Tap either on the post to pan and zoom. The drag, pinch, resize, size sliders and the headshot/cutout/none switch were removed.
 - Phone numbers are shown with dashes (423-555-9999), including John's and what a realtor types (the box tidies itself when you leave it).
 - "Text 3131" is only printed text from John's wording. Nothing was set up for it, and nothing in this app or repo can set it up. Whether 3131 is a working keyword depends on John's own texting service.
+
+## Export matches preview (1 Dec)
+- Posts: accents are one overlay over the whole photo area (all photos), not per photo. Flyer keeps accents on the main photo.
+- Exports: text-size-adjust off (iPhone Safari enlarged text in the saved image), settleImages() re-measures photos until layout stops moving, preview re-placed after every export.
+- Not verified on a real iPhone (Chromium only).

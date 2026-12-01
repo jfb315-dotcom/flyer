@@ -54,6 +54,7 @@
       --font-flyer: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--font-ui);
@@ -1619,14 +1620,14 @@
       for (let i = 1; i <= n; i++) cells += panImageHTML(i, h);
       return `<div style="display:grid;grid-template-columns:repeat(${n},1fr);gap:2px;background:${bg};padding:${pad}">${cells}</div>`;
     }
-    function panImageHTML(photoIndex, heightPx) {
+    function panImageHTML(photoIndex, heightPx, withAccent) {
       if (photoIndex > 0 && photoIndex >= state.photos.length) return '';
       const photo = getPhotoAt(photoIndex);
       const photoId = photo ? photo.id : ('placeholder_' + photoIndex);
       const imgSrc = getPhotoSrc(photoIndex);
       const off = getOffsetFor(photoId);
       // The main photo (slot 0) carries the chosen edge accent on every design.
-      const accent = photoIndex === 0 ? (state.accents || []).map(photoAccentHTML).join('') : '';
+      const accent = (photoIndex === 0 && withAccent !== false) ? (state.accents || []).map(photoAccentHTML).join('') : '';
       return `
         <div class="pan-container" data-photoid="${photoId}" data-slotindex="${photoIndex}" style="height:${heightPx}px;width:100%;">
           <img data-natural-pending="1" data-rel-x="${off.relX}" data-rel-y="${off.relY}" data-zoom="${off.zoom}" src="${imgSrc}" />
@@ -4957,6 +4958,7 @@
         // Wait for every image in the flyer — photos, logo and a QR code that
         // may have just been redrawn — so none is missing from the file.
         await waitForImages($('#flyer'));
+        await settleImages($('#flyer'));
         await fn();
       }
       catch (err) {
@@ -4967,6 +4969,8 @@
         document.documentElement.classList.remove('exporting');
         hideBusy();
         exportBusy = false;
+        // Re-place the photos in the on-screen preview now that the export sizing is gone.
+        try { lastSocialHTML = ''; renderSocialPreview(); renderPreviewImages($('#flyer')); } catch (e) { /* ignore */ }
       }
     }
     async function useExportSize(on) {
@@ -4995,6 +4999,23 @@
         }))),
         sleep(timeoutMs)
       ]);
+    }
+
+    // Photos are sized to the box they sit in, but that box can still change after the
+    // first pass (late fonts, text sizes, images arriving). Measure again until nothing
+    // moves, so the saved image is laid out exactly like the preview.
+    async function settleImages(root) {
+      if (document.fonts && document.fonts.ready) { try { await Promise.race([document.fonts.ready, sleep(1500)]); } catch (e) { /* ignore */ } }
+      const sig = () => Array.from(root.querySelectorAll('.pan-container, .agent-pan-box, .co-agent-box, .placed-box')).map(c => c.clientWidth + 'x' + c.clientHeight).join('|');
+      let prev = '';
+      for (let i = 0; i < 5; i++) {
+        renderPreviewImages(root);
+        await nextFrame();
+        const now = sig();
+        if (now === prev) break;
+        prev = now;
+      }
+      renderPreviewImages(root);
     }
 
     function fileBase() {
@@ -5353,8 +5374,10 @@
     // takes what it needs and the photo gets the rest), so there's never a
     // gap or an overflow whatever the shape, branding or text length.
     function panImageFill(i) {
-      return panImageHTML(i, 0).replace('height:0px;', 'height:100%;');
+      // posts draw the accents once over the whole photo area (postAccentsHTML), not per photo
+      return panImageHTML(i, 0, false).replace('height:0px;', 'height:100%;');
     }
+    function postAccentsHTML() { return (state.accents || []).map(photoAccentHTML).join(''); }
     // The realtor's block on every post look: headshot (left off when their
     // cutout photo is on the post, so their face isn't there twice), name,
     // brokerage, phone and their logo if they uploaded one.
@@ -5459,7 +5482,7 @@
       const pill = `<span style="display:inline-block;background:${fill};color:${ink};padding:${tall ? '9px 24px' : '7px 20px'};font-size:${tall ? 17 : 15}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.4)">Listed at ${f.price}</span>`;
       const top = `<div style="position:absolute;top:0;left:0;right:0;z-index:6;padding:${tall ? '20px 22px 36px' : '14px 20px 28px'};background:linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.4) 62%, transparent 100%);text-align:center"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 42 : 34}px;font-weight:800;color:${A};text-shadow:0 2px 14px rgba(0,0,0,0.55);line-height:1.1">${exclaim(f.status || 'Just Listed')}</div><div style="margin-top:8px">${pill}</div></div>`;
       return igShell(W, H, '#24404C', `
-        <div style="${REGION}">${collage('strip')}${top}${standingPhotoHTML()}</div>
+        <div style="${REGION}">${collage('strip')}${postAccentsHTML()}${top}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: '#24404C', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
@@ -5467,7 +5490,7 @@
     function buildIgSplit(f, W, H) {
       const fill = state.accent, ink = inkOn(fill), onDark = ink === '#ffffff';
       return igShell(W, H, fill, `
-        <div style="${REGION}">${collage('stack')}${statusChip(f, fill, ink)}${standingPhotoHTML()}</div>
+        <div style="${REGION}">${collage('stack')}${postAccentsHTML()}${statusChip(f, fill, ink)}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: fill, ink, sub: onDark ? 'rgba(255,255,255,0.9)' : 'rgba(36,64,76,0.88)', acc: ink, dark: onDark, rule: ink })}`, 'display:flex;flex-direction:column');
     }
 
@@ -5476,7 +5499,7 @@
       const tall = H > 600, A = accentOnLight(), ink = inkOn(A);
       const badge = f.statusText ? `<div style="position:absolute;top:14px;right:14px;z-index:6;background:${A};color:${ink};padding:9px 20px;font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.3)">${f.statusText}</div>` : '';
       return igShell(W, H, '#faf8f4', `
-        <div style="${REGION};margin:${tall ? '22px 22px 0' : '16px 20px 0'};border:4px solid ${A}">${collage('grid')}${badge}${standingPhotoHTML()}</div>
+        <div style="${REGION};margin:${tall ? '22px 22px 0' : '16px 20px 0'};border:4px solid ${A}">${collage('grid')}${postAccentsHTML()}${badge}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: 'transparent', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A, align: 'center' })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
@@ -5485,7 +5508,7 @@
       const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
       const tag = `<div style="position:absolute;z-index:6;left:0;bottom:${tall ? 18 : 12}px;background:${fill};color:${ink};padding:8px 22px 8px 20px;font-family:var(--font-serif);font-size:${tall ? 34 : 28}px;font-weight:800;line-height:1.05;box-shadow:0 4px 14px rgba(0,0,0,0.4)">${f.price}</div>`;
       return igShell(W, H, '#14141a', `
-        <div style="${REGION}">${collage('grid')}${statusChip(f, fill, ink)}${tag}${standingPhotoHTML()}</div>
+        <div style="${REGION}">${collage('grid')}${postAccentsHTML()}${statusChip(f, fill, ink)}${tag}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: '#14141a', ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
@@ -5494,7 +5517,7 @@
       const fill = state.accent, ink = inkOn(fill), A = accentOnLight();
       const ribbon = `<div style="position:absolute;z-index:6;top:52px;left:-86px;width:340px;transform:rotate(-45deg);background:${fill};color:${ink};text-align:center;padding:11px 0;font-size:16px;letter-spacing:3px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.45)">${f.status || 'Just Listed'}</div>`;
       return igShell(W, H, '#ffffff', `
-        <div style="${REGION}">${collage('stack')}${ribbon}${standingPhotoHTML()}</div>
+        <div style="${REGION}">${collage('stack')}${postAccentsHTML()}${ribbon}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: '#ffffff', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
@@ -5538,8 +5561,7 @@
       stage.innerHTML = buildSocialPostHTML(style, formatKey);
       try {
         await waitForImages(stage, 4000);
-        renderPreviewImages(stage);
-        await nextFrame();
+        await settleImages(stage);
         return await html2canvas(stage, { scale: igOutSize(formatKey).scale, useCORS: true, backgroundColor: '#000000', logging: false, width: fmt.w, height: fmt.h });
       } finally {
         stage.style.display = 'none';
@@ -5572,8 +5594,7 @@
       const qr = stage.querySelector('#qrcode'); if (qr) qr.remove();
       try {
         await waitForImages(stage, 4000);
-        renderPreviewImages(stage);
-        await nextFrame();
+        await settleImages(stage);
         // Where the lender footer lands in the finished image (same fit and
         // centering as renderSocialImage), so the cutout never covers it.
         const sr = stage.getBoundingClientRect();
@@ -6219,7 +6240,7 @@
       $$('[data-photo-accent]').forEach(b => b.classList.toggle('active', hasAccent(b.dataset.photoAccent)));
       const n = (state.accents || []).length;
       $('#accentNote').textContent = hasAccent('beachgrass') ? 'Beach grass shows on the Facebook & Instagram posts; the others also show on the printed flyer.'
-        : n ? 'Shown on the main photo, on the printed flyer and every post.' : '';
+        : n ? 'On the posts they span all your photos as one; on the printed flyer they sit on the main photo.' : '';
       $('#btnClearAccents').style.visibility = n ? '' : 'hidden';
       syncPhotoUI();
       syncLogoUI();
