@@ -5840,7 +5840,7 @@
       const right = cut ? sz.w + 24 : 14;
       const pos = kind === 'quad' ? `left:14px;right:${right}px;top:50%;transform:translateY(-50%)` : `left:14px;right:${right}px;bottom:14px`;
       const head = `<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0">${bits.price}<div style="margin-top:3px">${bits.addr}</div></div>${socialStatRow(f.beds, f.baths, f.sqft, dark, 'flex-end', 12)}</div>`;
-      const desc = kind === 'full1' ? '' : bits.desc;
+      const desc = (kind === 'full1' || kind === 'trio') ? '' : bits.desc;
       return igShell(W, H, '#14141a', `
         <div style="position:absolute;inset:0">${collage('grid')}</div>
         ${postAccentsHTML()}${statusChip(f, fill, ink)}${standing}
