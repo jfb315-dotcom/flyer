@@ -90,3 +90,7 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 ## Zoom out + pop-up buttons (1 Dec)
 - Listing photos zoom down to 50%; computeGeometry now returns maxX/maxY so a smaller-than-box photo slides inside it. The uncovered edge is the accent color (pan-container background). Realtor photo and logo still start at 100%.
 - Adjust photo buttons wrap on a phone; Done is its own full-width row (the inline flex:1 needs !important).
+
+## Animation removed (1 Dec)
+- John: too hard to explain to realtors (a GIF looks like a still photo in Paint/Photos, plays only on Facebook, Instagram won't take it). Removed the Animate section, the GIF and still-frame downloads, the "Want to animate" button, the live preview canvas, the badge (SOLD! etc.) sync with the status banner, the inline GIF worker and assets/js/gif.js. isPhoneDevice() kept (sharing uses it). File went from 469 KB to 411 KB.
+- The still photo accents (snow, leaves, sunshine, sparkles, wind, beach grass) stay.

@@ -16,23 +16,13 @@
       assets/js/html2canvas.min.js  <- https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js
       assets/js/jspdf.umd.min.js    <- https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js
       assets/js/qrcode.min.js       <- https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js
-      assets/js/gif.js              <- https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js
     (assets/js/heic2any.min.js, for iPhone HEIC photos, is already included
     and only loads when someone adds a HEIC photo.)
     Until you do that, the app works exactly as before (loads from the CDN).
-    Note: the animated-post GIF export always needs a live internet
-    connection at the moment you click it (it fetches its background
-    worker script fresh from the CDN every time, by design — that file
-    can't be hosted locally the same way), even if you've saved the files
-    above for everything else.
   -->
   <script src="assets/js/html2canvas.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';document.head.appendChild(s);"></script>
   <script src="assets/js/jspdf.umd.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';document.head.appendChild(s);"></script>
   <script src="assets/js/qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';document.head.appendChild(s);"></script>
-  <script src="assets/js/gif.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js';document.head.appendChild(s);"></script>
-  <!-- gif.js encoder worker (MIT), kept in the page so GIF export needs no extra download and works offline -->
-  <script type="text/plain" id="gifWorkerSource">// gif.worker.js 0.2.0 - https://github.com/jnordberg/gif.js
-(function e(t,n,r){function s(o,u){if(!n[o]){if(!t[o]){var a=typeof require=="function"&&require;if(!u&&a)return a(o,!0);if(i)return i(o,!0);var f=new Error("Cannot find module '"+o+"'");throw f.code="MODULE_NOT_FOUND",f}var l=n[o]={exports:{}};t[o][0].call(l.exports,function(e){var n=t[o][1][e];return s(n?n:e)},l,l.exports,e,t,n,r)}return n[o].exports}var i=typeof require=="function"&&require;for(var o=0;o<r.length;o++)s(r[o]);return s})({1:[function(require,module,exports){var NeuQuant=require("./TypedNeuQuant.js");var LZWEncoder=require("./LZWEncoder.js");function ByteArray(){this.page=-1;this.pages=[];this.newPage()}ByteArray.pageSize=4096;ByteArray.charMap={};for(var i=0;i<256;i++)ByteArray.charMap[i]=String.fromCharCode(i);ByteArray.prototype.newPage=function(){this.pages[++this.page]=new Uint8Array(ByteArray.pageSize);this.cursor=0};ByteArray.prototype.getData=function(){var rv="";for(var p=0;p<this.pages.length;p++){for(var i=0;i<ByteArray.pageSize;i++){rv+=ByteArray.charMap[this.pages[p][i]]}}return rv};ByteArray.prototype.writeByte=function(val){if(this.cursor>=ByteArray.pageSize)this.newPage();this.pages[this.page][this.cursor++]=val};ByteArray.prototype.writeUTFBytes=function(string){for(var l=string.length,i=0;i<l;i++)this.writeByte(string.charCodeAt(i))};ByteArray.prototype.writeBytes=function(array,offset,length){for(var l=length||array.length,i=offset||0;i<l;i++)this.writeByte(array[i])};function GIFEncoder(width,height){this.width=~~width;this.height=~~height;this.transparent=null;this.transIndex=0;this.repeat=-1;this.delay=0;this.image=null;this.pixels=null;this.indexedPixels=null;this.colorDepth=null;this.colorTab=null;this.neuQuant=null;this.usedEntry=new Array;this.palSize=7;this.dispose=-1;this.firstFrame=true;this.sample=10;this.dither=false;this.globalPalette=false;this.out=new ByteArray}GIFEncoder.prototype.setDelay=function(milliseconds){this.delay=Math.round(milliseconds/10)};GIFEncoder.prototype.setFrameRate=function(fps){this.delay=Math.round(100/fps)};GIFEncoder.prototype.setDispose=function(disposalCode){if(disposalCode>=0)this.dispose=disposalCode};GIFEncoder.prototype.setRepeat=function(repeat){this.repeat=repeat};GIFEncoder.prototype.setTransparent=function(color){this.transparent=color};GIFEncoder.prototype.addFrame=function(imageData){this.image=imageData;this.colorTab=this.globalPalette&&this.globalPalette.slice?this.globalPalette:null;this.getImagePixels();this.analyzePixels();if(this.globalPalette===true)this.globalPalette=this.colorTab;if(this.firstFrame){this.writeLSD();this.writePalette();if(this.repeat>=0){this.writeNetscapeExt()}}this.writeGraphicCtrlExt();this.writeImageDesc();if(!this.firstFrame&&!this.globalPalette)this.writePalette();this.writePixels();this.firstFrame=false};GIFEncoder.prototype.finish=function(){this.out.writeByte(59)};GIFEncoder.prototype.setQuality=function(quality){if(quality<1)quality=1;this.sample=quality};GIFEncoder.prototype.setDither=function(dither){if(dither===true)dither="FloydSteinberg";this.dither=dither};GIFEncoder.prototype.setGlobalPalette=function(palette){this.globalPalette=palette};GIFEncoder.prototype.getGlobalPalette=function(){return this.globalPalette&&this.globalPalette.slice&&this.globalPalette.slice(0)||this.globalPalette};GIFEncoder.prototype.writeHeader=function(){this.out.writeUTFBytes("GIF89a")};GIFEncoder.prototype.analyzePixels=function(){if(!this.colorTab){this.neuQuant=new NeuQuant(this.pixels,this.sample);this.neuQuant.buildColormap();this.colorTab=this.neuQuant.getColormap()}if(this.dither){this.ditherPixels(this.dither.replace("-serpentine",""),this.dither.match(/-serpentine/)!==null)}else{this.indexPixels()}this.pixels=null;this.colorDepth=8;this.palSize=7;if(this.transparent!==null){this.transIndex=this.findClosest(this.transparent,true)}};GIFEncoder.prototype.indexPixels=function(imgq){var nPix=this.pixels.length/3;this.indexedPixels=new Uint8Array(nPix);var k=0;for(var j=0;j<nPix;j++){var index=this.findClosestRGB(this.pixels[k++]&255,this.pixels[k++]&255,this.pixels[k++]&255);this.usedEntry[index]=true;this.indexedPixels[j]=index}};GIFEncoder.prototype.ditherPixels=function(kernel,serpentine){var kernels={FalseFloydSteinberg:[[3/8,1,0],[3/8,0,1],[2/8,1,1]],FloydSteinberg:[[7/16,1,0],[3/16,-1,1],[5/16,0,1],[1/16,1,1]],Stucki:[[8/42,1,0],[4/42,2,0],[2/42,-2,1],[4/42,-1,1],[8/42,0,1],[4/42,1,1],[2/42,2,1],[1/42,-2,2],[2/42,-1,2],[4/42,0,2],[2/42,1,2],[1/42,2,2]],Atkinson:[[1/8,1,0],[1/8,2,0],[1/8,-1,1],[1/8,0,1],[1/8,1,1],[1/8,0,2]]};if(!kernel||!kernels[kernel]){throw"Unknown dithering kernel: "+kernel}var ds=kernels[kernel];var index=0,height=this.height,width=this.width,data=this.pixels;var direction=serpentine?-1:1;this.indexedPixels=new Uint8Array(this.pixels.length/3);for(var y=0;y<height;y++){if(serpentine)direction=direction*-1;for(var x=direction==1?0:width-1,xend=direction==1?width:0;x!==xend;x+=direction){index=y*width+x;var idx=index*3;var r1=data[idx];var g1=data[idx+1];var b1=data[idx+2];idx=this.findClosestRGB(r1,g1,b1);this.usedEntry[idx]=true;this.indexedPixels[index]=idx;idx*=3;var r2=this.colorTab[idx];var g2=this.colorTab[idx+1];var b2=this.colorTab[idx+2];var er=r1-r2;var eg=g1-g2;var eb=b1-b2;for(var i=direction==1?0:ds.length-1,end=direction==1?ds.length:0;i!==end;i+=direction){var x1=ds[i][1];var y1=ds[i][2];if(x1+x>=0&&x1+x<width&&y1+y>=0&&y1+y<height){var d=ds[i][0];idx=index+x1+y1*width;idx*=3;data[idx]=Math.max(0,Math.min(255,data[idx]+er*d));data[idx+1]=Math.max(0,Math.min(255,data[idx+1]+eg*d));data[idx+2]=Math.max(0,Math.min(255,data[idx+2]+eb*d))}}}}};GIFEncoder.prototype.findClosest=function(c,used){return this.findClosestRGB((c&16711680)>>16,(c&65280)>>8,c&255,used)};GIFEncoder.prototype.findClosestRGB=function(r,g,b,used){if(this.colorTab===null)return-1;if(this.neuQuant&&!used){return this.neuQuant.lookupRGB(r,g,b)}var c=b|g<<8|r<<16;var minpos=0;var dmin=256*256*256;var len=this.colorTab.length;for(var i=0,index=0;i<len;index++){var dr=r-(this.colorTab[i++]&255);var dg=g-(this.colorTab[i++]&255);var db=b-(this.colorTab[i++]&255);var d=dr*dr+dg*dg+db*db;if((!used||this.usedEntry[index])&&d<dmin){dmin=d;minpos=index}}return minpos};GIFEncoder.prototype.getImagePixels=function(){var w=this.width;var h=this.height;this.pixels=new Uint8Array(w*h*3);var data=this.image;var srcPos=0;var count=0;for(var i=0;i<h;i++){for(var j=0;j<w;j++){this.pixels[count++]=data[srcPos++];this.pixels[count++]=data[srcPos++];this.pixels[count++]=data[srcPos++];srcPos++}}};GIFEncoder.prototype.writeGraphicCtrlExt=function(){this.out.writeByte(33);this.out.writeByte(249);this.out.writeByte(4);var transp,disp;if(this.transparent===null){transp=0;disp=0}else{transp=1;disp=2}if(this.dispose>=0){disp=dispose&7}disp<<=2;this.out.writeByte(0|disp|0|transp);this.writeShort(this.delay);this.out.writeByte(this.transIndex);this.out.writeByte(0)};GIFEncoder.prototype.writeImageDesc=function(){this.out.writeByte(44);this.writeShort(0);this.writeShort(0);this.writeShort(this.width);this.writeShort(this.height);if(this.firstFrame||this.globalPalette){this.out.writeByte(0)}else{this.out.writeByte(128|0|0|0|this.palSize)}};GIFEncoder.prototype.writeLSD=function(){this.writeShort(this.width);this.writeShort(this.height);this.out.writeByte(128|112|0|this.palSize);this.out.writeByte(0);this.out.writeByte(0)};GIFEncoder.prototype.writeNetscapeExt=function(){this.out.writeByte(33);this.out.writeByte(255);this.out.writeByte(11);this.out.writeUTFBytes("NETSCAPE2.0");this.out.writeByte(3);this.out.writeByte(1);this.writeShort(this.repeat);this.out.writeByte(0)};GIFEncoder.prototype.writePalette=function(){this.out.writeBytes(this.colorTab);var n=3*256-this.colorTab.length;for(var i=0;i<n;i++)this.out.writeByte(0)};GIFEncoder.prototype.writeShort=function(pValue){this.out.writeByte(pValue&255);this.out.writeByte(pValue>>8&255)};GIFEncoder.prototype.writePixels=function(){var enc=new LZWEncoder(this.width,this.height,this.indexedPixels,this.colorDepth);enc.encode(this.out)};GIFEncoder.prototype.stream=function(){return this.out};module.exports=GIFEncoder},{"./LZWEncoder.js":2,"./TypedNeuQuant.js":3}],2:[function(require,module,exports){var EOF=-1;var BITS=12;var HSIZE=5003;var masks=[0,1,3,7,15,31,63,127,255,511,1023,2047,4095,8191,16383,32767,65535];function LZWEncoder(width,height,pixels,colorDepth){var initCodeSize=Math.max(2,colorDepth);var accum=new Uint8Array(256);var htab=new Int32Array(HSIZE);var codetab=new Int32Array(HSIZE);var cur_accum,cur_bits=0;var a_count;var free_ent=0;var maxcode;var clear_flg=false;var g_init_bits,ClearCode,EOFCode;function char_out(c,outs){accum[a_count++]=c;if(a_count>=254)flush_char(outs)}function cl_block(outs){cl_hash(HSIZE);free_ent=ClearCode+2;clear_flg=true;output(ClearCode,outs)}function cl_hash(hsize){for(var i=0;i<hsize;++i)htab[i]=-1}function compress(init_bits,outs){var fcode,c,i,ent,disp,hsize_reg,hshift;g_init_bits=init_bits;clear_flg=false;n_bits=g_init_bits;maxcode=MAXCODE(n_bits);ClearCode=1<<init_bits-1;EOFCode=ClearCode+1;free_ent=ClearCode+2;a_count=0;ent=nextPixel();hshift=0;for(fcode=HSIZE;fcode<65536;fcode*=2)++hshift;hshift=8-hshift;hsize_reg=HSIZE;cl_hash(hsize_reg);output(ClearCode,outs);outer_loop:while((c=nextPixel())!=EOF){fcode=(c<<BITS)+ent;i=c<<hshift^ent;if(htab[i]===fcode){ent=codetab[i];continue}else if(htab[i]>=0){disp=hsize_reg-i;if(i===0)disp=1;do{if((i-=disp)<0)i+=hsize_reg;if(htab[i]===fcode){ent=codetab[i];continue outer_loop}}while(htab[i]>=0)}output(ent,outs);ent=c;if(free_ent<1<<BITS){codetab[i]=free_ent++;htab[i]=fcode}else{cl_block(outs)}}output(ent,outs);output(EOFCode,outs)}function encode(outs){outs.writeByte(initCodeSize);remaining=width*height;curPixel=0;compress(initCodeSize+1,outs);outs.writeByte(0)}function flush_char(outs){if(a_count>0){outs.writeByte(a_count);outs.writeBytes(accum,0,a_count);a_count=0}}function MAXCODE(n_bits){return(1<<n_bits)-1}function nextPixel(){if(remaining===0)return EOF;--remaining;var pix=pixels[curPixel++];return pix&255}function output(code,outs){cur_accum&=masks[cur_bits];if(cur_bits>0)cur_accum|=code<<cur_bits;else cur_accum=code;cur_bits+=n_bits;while(cur_bits>=8){char_out(cur_accum&255,outs);cur_accum>>=8;cur_bits-=8}if(free_ent>maxcode||clear_flg){if(clear_flg){maxcode=MAXCODE(n_bits=g_init_bits);clear_flg=false}else{++n_bits;if(n_bits==BITS)maxcode=1<<BITS;else maxcode=MAXCODE(n_bits)}}if(code==EOFCode){while(cur_bits>0){char_out(cur_accum&255,outs);cur_accum>>=8;cur_bits-=8}flush_char(outs)}}this.encode=encode}module.exports=LZWEncoder},{}],3:[function(require,module,exports){var ncycles=100;var netsize=256;var maxnetpos=netsize-1;var netbiasshift=4;var intbiasshift=16;var intbias=1<<intbiasshift;var gammashift=10;var gamma=1<<gammashift;var betashift=10;var beta=intbias>>betashift;var betagamma=intbias<<gammashift-betashift;var initrad=netsize>>3;var radiusbiasshift=6;var radiusbias=1<<radiusbiasshift;var initradius=initrad*radiusbias;var radiusdec=30;var alphabiasshift=10;var initalpha=1<<alphabiasshift;var alphadec;var radbiasshift=8;var radbias=1<<radbiasshift;var alpharadbshift=alphabiasshift+radbiasshift;var alpharadbias=1<<alpharadbshift;var prime1=499;var prime2=491;var prime3=487;var prime4=503;var minpicturebytes=3*prime4;function NeuQuant(pixels,samplefac){var network;var netindex;var bias;var freq;var radpower;function init(){network=[];netindex=new Int32Array(256);bias=new Int32Array(netsize);freq=new Int32Array(netsize);radpower=new Int32Array(netsize>>3);var i,v;for(i=0;i<netsize;i++){v=(i<<netbiasshift+8)/netsize;network[i]=new Float64Array([v,v,v,0]);freq[i]=intbias/netsize;bias[i]=0}}function unbiasnet(){for(var i=0;i<netsize;i++){network[i][0]>>=netbiasshift;network[i][1]>>=netbiasshift;network[i][2]>>=netbiasshift;network[i][3]=i}}function altersingle(alpha,i,b,g,r){network[i][0]-=alpha*(network[i][0]-b)/initalpha;network[i][1]-=alpha*(network[i][1]-g)/initalpha;network[i][2]-=alpha*(network[i][2]-r)/initalpha}function alterneigh(radius,i,b,g,r){var lo=Math.abs(i-radius);var hi=Math.min(i+radius,netsize);var j=i+1;var k=i-1;var m=1;var p,a;while(j<hi||k>lo){a=radpower[m++];if(j<hi){p=network[j++];p[0]-=a*(p[0]-b)/alpharadbias;p[1]-=a*(p[1]-g)/alpharadbias;p[2]-=a*(p[2]-r)/alpharadbias}if(k>lo){p=network[k--];p[0]-=a*(p[0]-b)/alpharadbias;p[1]-=a*(p[1]-g)/alpharadbias;p[2]-=a*(p[2]-r)/alpharadbias}}}function contest(b,g,r){var bestd=~(1<<31);var bestbiasd=bestd;var bestpos=-1;var bestbiaspos=bestpos;var i,n,dist,biasdist,betafreq;for(i=0;i<netsize;i++){n=network[i];dist=Math.abs(n[0]-b)+Math.abs(n[1]-g)+Math.abs(n[2]-r);if(dist<bestd){bestd=dist;bestpos=i}biasdist=dist-(bias[i]>>intbiasshift-netbiasshift);if(biasdist<bestbiasd){bestbiasd=biasdist;bestbiaspos=i}betafreq=freq[i]>>betashift;freq[i]-=betafreq;bias[i]+=betafreq<<gammashift}freq[bestpos]+=beta;bias[bestpos]-=betagamma;return bestbiaspos}function inxbuild(){var i,j,p,q,smallpos,smallval,previouscol=0,startpos=0;for(i=0;i<netsize;i++){p=network[i];smallpos=i;smallval=p[1];for(j=i+1;j<netsize;j++){q=network[j];if(q[1]<smallval){smallpos=j;smallval=q[1]}}q=network[smallpos];if(i!=smallpos){j=q[0];q[0]=p[0];p[0]=j;j=q[1];q[1]=p[1];p[1]=j;j=q[2];q[2]=p[2];p[2]=j;j=q[3];q[3]=p[3];p[3]=j}if(smallval!=previouscol){netindex[previouscol]=startpos+i>>1;for(j=previouscol+1;j<smallval;j++)netindex[j]=i;previouscol=smallval;startpos=i}}netindex[previouscol]=startpos+maxnetpos>>1;for(j=previouscol+1;j<256;j++)netindex[j]=maxnetpos}function inxsearch(b,g,r){var a,p,dist;var bestd=1e3;var best=-1;var i=netindex[g];var j=i-1;while(i<netsize||j>=0){if(i<netsize){p=network[i];dist=p[1]-g;if(dist>=bestd)i=netsize;else{i++;if(dist<0)dist=-dist;a=p[0]-b;if(a<0)a=-a;dist+=a;if(dist<bestd){a=p[2]-r;if(a<0)a=-a;dist+=a;if(dist<bestd){bestd=dist;best=p[3]}}}}if(j>=0){p=network[j];dist=g-p[1];if(dist>=bestd)j=-1;else{j--;if(dist<0)dist=-dist;a=p[0]-b;if(a<0)a=-a;dist+=a;if(dist<bestd){a=p[2]-r;if(a<0)a=-a;dist+=a;if(dist<bestd){bestd=dist;best=p[3]}}}}}return best}function learn(){var i;var lengthcount=pixels.length;var alphadec=30+(samplefac-1)/3;var samplepixels=lengthcount/(3*samplefac);var delta=~~(samplepixels/ncycles);var alpha=initalpha;var radius=initradius;var rad=radius>>radiusbiasshift;if(rad<=1)rad=0;for(i=0;i<rad;i++)radpower[i]=alpha*((rad*rad-i*i)*radbias/(rad*rad));var step;if(lengthcount<minpicturebytes){samplefac=1;step=3}else if(lengthcount%prime1!==0){step=3*prime1}else if(lengthcount%prime2!==0){step=3*prime2}else if(lengthcount%prime3!==0){step=3*prime3}else{step=3*prime4}var b,g,r,j;var pix=0;i=0;while(i<samplepixels){b=(pixels[pix]&255)<<netbiasshift;g=(pixels[pix+1]&255)<<netbiasshift;r=(pixels[pix+2]&255)<<netbiasshift;j=contest(b,g,r);altersingle(alpha,j,b,g,r);if(rad!==0)alterneigh(rad,j,b,g,r);pix+=step;if(pix>=lengthcount)pix-=lengthcount;i++;if(delta===0)delta=1;if(i%delta===0){alpha-=alpha/alphadec;radius-=radius/radiusdec;rad=radius>>radiusbiasshift;if(rad<=1)rad=0;for(j=0;j<rad;j++)radpower[j]=alpha*((rad*rad-j*j)*radbias/(rad*rad))}}}function buildColormap(){init();learn();unbiasnet();inxbuild()}this.buildColormap=buildColormap;function getColormap(){var map=[];var index=[];for(var i=0;i<netsize;i++)index[network[i][3]]=i;var k=0;for(var l=0;l<netsize;l++){var j=index[l];map[k++]=network[j][0];map[k++]=network[j][1];map[k++]=network[j][2]}return map}this.getColormap=getColormap;this.lookupRGB=inxsearch}module.exports=NeuQuant},{}],4:[function(require,module,exports){var GIFEncoder,renderFrame;GIFEncoder=require("./GIFEncoder.js");renderFrame=function(frame){var encoder,page,stream,transfer;encoder=new GIFEncoder(frame.width,frame.height);if(frame.index===0){encoder.writeHeader()}else{encoder.firstFrame=false}encoder.setTransparent(frame.transparent);encoder.setRepeat(frame.repeat);encoder.setDelay(frame.delay);encoder.setQuality(frame.quality);encoder.setDither(frame.dither);encoder.setGlobalPalette(frame.globalPalette);encoder.addFrame(frame.data);if(frame.last){encoder.finish()}if(frame.globalPalette===true){frame.globalPalette=encoder.getGlobalPalette()}stream=encoder.stream();frame.data=stream.pages;frame.cursor=stream.cursor;frame.pageSize=stream.constructor.pageSize;if(frame.canTransfer){transfer=function(){var i,len,ref,results;ref=frame.data;results=[];for(i=0,len=ref.length;i<len;i++){page=ref[i];results.push(page.buffer)}return results}();return self.postMessage(frame,transfer)}else{return self.postMessage(frame)}};self.onmessage=function(event){return renderFrame(event.data)}},{"./GIFEncoder.js":1}]},{},[4]);</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -303,16 +293,7 @@
     }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
-    /* Flashing call-to-action pill pointing realtors at the animation
-       section, and a brief highlight glow on that section once scrolled to. */
-    .flash-cta {
-      animation: flashCta 1.3s ease-in-out infinite;
-      font-weight: 700;
-    }
-    @keyframes flashCta {
-      0%, 100% { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-      50% { background: transparent; color: var(--accent); border-color: var(--accent); }
-    }
+    /* A brief highlight glow on a section once scrolled to. */
     .section-highlight { animation: sectionHighlight 1.6s ease-out; }
     @keyframes sectionHighlight {
       0% { box-shadow: 0 0 0 3px var(--accent-glow); background: rgba(224, 218, 130, 0.08); }
@@ -725,7 +706,6 @@
       }
       .preview-export-bar .live-label { flex: 1 1 100%; }
       .preview-export-bar .export-divider { display: none; }
-      .preview-export-bar #btnGoToAnimate { flex: 1 1 100%; }
 
       .preview-toolbar { flex-wrap: wrap; gap: 10px; }
       .layout-option-btn.pill-btn, .aspect-btn { padding: 9px 12px; font-size: 12px; }
@@ -755,7 +735,6 @@
       #statusSection { order: 3; }
       #financingSection { order: 3; }
       #realtorSection { order: 4; }
-      #animateSection { order: 5; }
       .right-panel { border-top: 1px solid var(--border); }
 
       /* Header: stack the title and put the brand colors on their own row. */
@@ -1020,68 +999,6 @@
         <button class="btn btn-secondary" id="btnSocial" title="One high-quality image that fits Facebook posts and Instagram posts and stories">Download for Facebook &amp; Instagram</button>
       </div>
 
-      <!-- Animate for Facebook post -->
-      <div class="section" id="animateSection">
-        <div class="section-title">Animate for Facebook post</div>
-        <div style="font-size:10px;color:var(--text-muted);line-height:1.5;margin:-2px 0 10px">
-          Adds real motion over your flyer and exports as a looping GIF &mdash; it plays automatically the moment it&rsquo;s posted, no tap needed. Instagram doesn&rsquo;t accept a raw upload like this, so it&rsquo;s Facebook-only.
-        </div>
-        <div class="form-group">
-          <label>Effect</label>
-          <select id="animationType">
-            <option value="">No animation</option>
-            <option value="snow">Snow</option>
-            <option value="sunrise">Sunrise</option>
-            <option value="sunset">Sunset</option>
-            <option value="wind">Wind</option>
-            <option value="dollarbills">Dollar bills</option>
-            <option value="leaves">Falling leaves</option>
-            <option value="confetti">Confetti</option>
-            <option value="fireflies">Fireflies</option>
-            <option value="rain">Rain</option>
-            <option value="embers">Rising embers</option>
-            <option value="bokeh">Bokeh glow</option>
-            <option value="stars">Twinkling stars</option>
-            <option value="balloons">Rising balloons</option>
-            <option value="fog">Drifting fog</option>
-            <option value="streamers">Streamers</option>
-            <option value="fireworks">Fireworks</option>
-            <option value="butterflies">Butterflies</option>
-            <option value="bubbles">Bubbles</option>
-            <option value="meteors">Meteor shower</option>
-            <option value="petals">Falling petals</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Badge (optional)</label>
-          <select id="animationBadge">
-            <option value="">No badge</option>
-            <option value="sold">SOLD!</option>
-            <option value="newlisting">NEW LISTING!</option>
-            <option value="reduced">PRICE REDUCED!</option>
-            <option value="openhouse">OPEN HOUSE!</option>
-            <option value="comingsoon">COMING SOON!</option>
-            <option value="undercontract">UNDER CONTRACT!</option>
-            <option value="multipleoffers">MULTIPLE OFFERS!</option>
-            <option value="backonmarket">BACK ON MARKET!</option>
-          </select>
-          <div class="section-hint" style="margin:6px 0 0">A badge takes the place of the Listing status banner, so only one shows at a time.</div>
-        </div>
-        <div class="form-group">
-          <label style="display:flex;justify-content:space-between">Effect size <span id="animScaleVal">1.0&times;</span></label>
-          <input type="range" id="animationScale" min="0.5" max="2.5" step="0.1" value="1" />
-        </div>
-        <div class="form-group">
-          <label style="display:flex;justify-content:space-between">Effect amount <span id="animAmountVal">1.0&times;</span></label>
-          <input type="range" id="animationAmount" min="0.5" max="3" step="0.1" value="1" />
-        </div>
-        <div class="form-group">
-          <label style="display:flex;justify-content:space-between">Badge size <span id="animBadgeScaleVal">1.0&times;</span></label>
-          <input type="range" id="animationBadgeScale" min="0.5" max="2.5" step="0.1" value="1" />
-        </div>
-        <button class="btn btn-secondary" id="btnDownloadAnimatedFb" disabled>Download animated Facebook post (GIF)</button>
-        <button class="btn btn-secondary" id="btnDownloadAnimStill" disabled title="One frozen frame of the effect and badge, as a Facebook &amp; Instagram image">Download still image (Facebook &amp; Instagram)</button>
-      </div>
     </aside>
 
     <section class="right-panel">
@@ -1220,7 +1137,6 @@
         <div class="hint-toast" id="hintToast">Tip: click (or tap) any photo or headshot in the preview to reposition and zoom it.</div>
         <div id="flyer-stage" style="position:relative;display:inline-block;isolation:isolate">
           <div id="flyer"></div>
-          <canvas id="animPreviewCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;z-index:50"></canvas>
         </div>
         <div id="socialPreviewWrap" style="display:none"><div id="socialPreview"></div></div>
       </div>
@@ -1263,7 +1179,6 @@
         <button type="button" id="btnShare2" class="pill-btn share-btn" style="display:none" title="Share the flyer image with another app"><span class="mobile-hide">Share&hellip;</span><span class="mobile-only">Save or Share Image</span></button>
         <button type="button" id="btnSocial2" class="pill-btn" title="One high-quality image that fits Facebook posts and Instagram posts and stories">Facebook &amp; Instagram</button>
         <span class="export-divider mobile-hide"></span>
-        <button type="button" id="btnGoToAnimate" class="pill-btn flash-cta">Want to animate for Facebook post?</button>
       </div>
       <div class="scroll-spacer mobile-only" aria-hidden="true"></div>
     </section>
@@ -3217,7 +3132,7 @@
     // Returns 'custom' | 'lender' | 'fallback' (custom link too long to encode).
     // The QR code is only for printed flyers: about 0.7" across on a letter
     // page, big enough for a phone to read a long link from paper. Social
-    // images, Share and the GIF leave it off (.no-qr).
+    // images and Share leave it off (.no-qr).
     const QR_SIZE = 52;
     function renderQRCode(el) {
       if (!el || typeof QRCode === 'undefined') return null;
@@ -3334,7 +3249,6 @@
       }
       renderChecklist();
       saveToLocal();
-      restartLivePreviewIfActive();
       if (typeof renderSocialPreview === 'function') renderSocialPreview();
       scheduleMiniPreview();
     }
@@ -5234,7 +5148,7 @@
     // exceeds SOCIAL_MAX_LONG_EDGE on its longest side.
     async function renderFlyerNatural(flyerEl, maxLongEdge) {
       maxLongEdge = maxLongEdge || SOCIAL_MAX_LONG_EDGE;
-      flyerEl.classList.add('no-qr'); // used for the Facebook GIF; QR codes are for printed flyers only
+      flyerEl.classList.add('no-qr'); // QR codes are for printed flyers only
       let raw;
       try { raw = await html2canvas(flyerEl, { scale: 3, useCORS: true, backgroundColor: '#ffffff', logging: false }); }
       finally { flyerEl.classList.remove('no-qr'); }
@@ -6154,532 +6068,6 @@
       });
     }
 
-    /* ---------- Animated Facebook post (live preview + GIF export) ----------
-       These effects are canvas-drawn (no external assets needed). The live
-       preview runs an on-screen requestAnimationFrame loop purely for
-       visual feedback; the actual export re-renders fresh frames at the
-       flyer's own natural resolution (see downloadAnimatedFacebook below),
-       so what downloads always matches the real flyer regardless of how
-       the on-screen preview happens to be scaled. */
-    function rand(min, max) { return min + Math.random() * (max - min); }
-
-    function roundRectPath(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    const BADGE_LABELS = {
-      sold: 'SOLD!', newlisting: 'NEW LISTING!', reduced: 'PRICE REDUCED!', openhouse: 'OPEN HOUSE!',
-      comingsoon: 'COMING SOON!', undercontract: 'UNDER CONTRACT!', multipleoffers: 'MULTIPLE OFFERS!', backonmarket: 'BACK ON MARKET!'
-    };
-
-    // Draws an animated pop-in-then-gently-pulsing banner near the top of the
-    // canvas. Independent of the particle effect above it — a realtor can use
-    // a badge alone, an effect alone, or both stacked together.
-    function drawBadge(ctx, badgeKey, w, h, t, scale, accent) {
-      if (!badgeKey || !BADGE_LABELS[badgeKey]) return;
-      const text = BADGE_LABELS[badgeKey];
-      const inDur = 0.45;
-      const inProg = Math.min(1, Math.max(0, t / inDur));
-      const ease = 1 - Math.pow(1 - inProg, 3);
-      const overshoot = inProg < 1 ? 1 + Math.sin(inProg * Math.PI) * 0.12 : 1;
-      const pulse = 1 + Math.sin(Math.max(0, t - inDur) * 2.6) * 0.025;
-      const s = ease * overshoot * pulse;
-      if (s <= 0.001) return;
-
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, ease * 1.3);
-      ctx.translate(w * 0.5, h * 0.13);
-      ctx.rotate(-4 * Math.PI / 180);
-      ctx.scale(s, s);
-
-      const fontSize = Math.max(14, Math.round(22 * scale));
-      ctx.font = `800 ${fontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const padX = 22 * scale, padY = 11 * scale;
-      const textW = ctx.measureText(text).width;
-      const boxW = textW + padX * 2, boxH = fontSize + padY * 2;
-
-      ctx.shadowColor = 'rgba(0,0,0,0.4)';
-      ctx.shadowBlur = 12 * scale;
-      ctx.shadowOffsetY = 3 * scale;
-      // A white or very light accent would make a blank white badge, so it
-      // switches to the brand slate; the lettering always contrasts the fill.
-      const fill = !accent ? '#e5484d' : (relativeLuminance(accent) > 0.8 ? '#24404C' : accent);
-      ctx.fillStyle = fill;
-      roundRectPath(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 8 * scale);
-      ctx.fill();
-
-      ctx.shadowColor = 'transparent';
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = 2 * scale;
-      roundRectPath(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 8 * scale);
-      ctx.stroke();
-
-      ctx.fillStyle = inkOn(fill);
-      ctx.fillText(text, 0, fontSize * 0.05);
-      ctx.restore();
-    }
-
-    // Effects are 30% bigger and 60% fuller than the original tuning.
-    const ANIM_SIZE_BOOST = 1.3, ANIM_AMOUNT_BOOST = 1.6;
-    // The counts below were tuned for the 640x811 print preview, but the old
-    // GIF export drew 3x as many (its counts scaled with resolution), so the
-    // preview looked much sparser than the posted GIF. Counts now follow the
-    // flyer's on-screen size (pixels / res^2), so preview and GIF match, at
-    // the old GIF's fullness plus the boost.
-    const ANIM_REF_AREA = 640 * 811, ANIM_OLD_GIF_DENSITY = 3;
-    function makeAnimState(type, w, h, scale, amount, res) {
-      res = res || 1;
-      const s = { type, particles: [], t: 0, amount: (amount || 1) * ANIM_AMOUNT_BOOST * ANIM_OLD_GIF_DENSITY };
-      scale *= ANIM_SIZE_BOOST;
-      const flyerArea = (w * h) / (res * res) / ANIM_REF_AREA;
-      const count = base => Math.max(4, Math.round(base * s.amount * flyerArea));
-      const mk = (n, factory) => { for (let i = 0; i < n; i++) s.particles.push(factory()); };
-      const colors5 = ['#e5484d', '#3b82f6', '#f5c518', '#22c55e', '#a855f7'];
-
-      if (type === 'snow') {
-        mk(count(50), () => ({ x: rand(0, w), y: rand(-h, h), r: rand(1.5, 4) * scale, vy: rand(20, 50) * scale, sway: rand(0, Math.PI * 2) }));
-      } else if (type === 'leaves') {
-        mk(count(20), () => ({ x: rand(0, w), y: rand(-h, h), size: rand(8, 16) * scale, vy: rand(18, 36) * scale, vx: rand(-14, 14), rot: rand(0, 360), vr: rand(-60, 60), hue: ['#c1611c', '#a8381f', '#d9a227', '#7a3b12'][Math.floor(rand(0, 4))] }));
-      } else if (type === 'confetti') {
-        mk(count(45), () => ({ x: rand(0, w), y: rand(-h, h), size: rand(5, 10) * scale, vy: rand(60, 120) * scale, vx: rand(-30, 30), rot: rand(0, 360), vr: rand(-180, 180), color: colors5[Math.floor(rand(0, 5))] }));
-      } else if (type === 'rain') {
-        mk(count(60), () => ({ x: rand(0, w), y: rand(-h, h), len: rand(10, 22) * scale, vy: rand(300, 500) * scale, vx: rand(-40, -20) }));
-      } else if (type === 'fireflies') {
-        mk(count(18), () => ({ x: rand(0, w), y: rand(0, h), r: rand(1.5, 3) * scale, vx: rand(-10, 10), vy: rand(-10, 10), phase: rand(0, Math.PI * 2), speed: rand(1, 2.5) }));
-      } else if (type === 'embers') {
-        mk(count(26), () => ({ x: rand(0, w), y: rand(h * 0.6, h), r: rand(1.5, 3.5) * scale, vy: rand(-40, -90) * scale, vx: rand(-10, 10), life: rand(0, 1), maxLife: rand(1.5, 3) }));
-      } else if (type === 'bokeh') {
-        mk(count(10), () => ({ x: rand(0, w), y: rand(0, h), r: rand(20, 50) * scale, vx: rand(-6, 6), vy: rand(-6, 6), alpha: rand(0.08, 0.22) }));
-      } else if (type === 'stars') {
-        mk(count(35), () => ({ x: rand(0, w), y: rand(0, h * 0.7), r: rand(1, 2.5) * scale, phase: rand(0, Math.PI * 2), speed: rand(1, 3) }));
-      } else if (type === 'balloons') {
-        mk(count(7), () => ({ x: rand(0, w), y: h + rand(0, h), r: rand(14, 22) * scale, vy: rand(-20, -40) * scale, sway: rand(0, Math.PI * 2), color: [...colors5, '#f97316'][Math.floor(rand(0, 6))] }));
-      } else if (type === 'fog') {
-        mk(count(6), () => ({ x: rand(-w * 0.3, w * 0.3), y: rand(h * 0.4, h * 0.95), r: rand(80, 160) * scale, vx: rand(6, 16), alpha: rand(0.05, 0.12) }));
-      } else if (type === 'streamers') {
-        mk(count(22), () => ({ x: rand(0, w), y: rand(-h, h), len: rand(16, 28) * scale, vy: rand(40, 80) * scale, phase: rand(0, Math.PI * 2), amp: rand(10, 30), color: colors5[Math.floor(rand(0, 5))] }));
-      } else if (type === 'dollarbills') {
-        mk(count(12), () => ({ x: rand(0, w), y: rand(-h, h), w: 26 * scale, h: 13 * scale, vy: rand(30, 60) * scale, rot: rand(0, 360), vr: rand(-40, 40) }));
-      } else if (type === 'wind') {
-        mk(count(16), () => ({ x: rand(-w * 0.2, w), y: rand(0, h), len: rand(30, 70) * scale, vx: rand(120, 220) * scale, phase: rand(0, Math.PI * 2) }));
-      } else if (type === 'butterflies') {
-        mk(count(9), () => ({ x: rand(0, w), y: rand(0, h), vx: rand(-20, 20), vy: rand(-30, -10), wing: rand(0, Math.PI * 2), color: ['#f5a3c7', '#f5c518', '#7dd3fc', '#c4b5fd'][Math.floor(rand(0, 4))] }));
-      } else if (type === 'bubbles') {
-        mk(count(16), () => ({ x: rand(0, w), y: h + rand(0, h), r: rand(6, 16) * scale, vy: rand(-25, -55) * scale, sway: rand(0, Math.PI * 2) }));
-      } else if (type === 'meteors') {
-        mk(count(9), () => ({ x: rand(-w * 0.2, w * 0.4), y: rand(-h * 0.3, h * 0.2), len: rand(40, 90) * scale, speed: rand(260, 420) * scale, delay: rand(0, 3) }));
-      } else if (type === 'petals') {
-        mk(count(20), () => ({ x: rand(0, w), y: rand(-h, h), size: rand(7, 13) * scale, vy: rand(14, 28) * scale, vx: rand(-10, 10), rot: rand(0, 360), vr: rand(-40, 40), hue: ['#f6c9d8', '#fbe0ea', '#f2a7c3', '#ffffff'][Math.floor(rand(0, 4))] }));
-      } else if (type === 'fireworks') {
-        s.bursts = [];
-        s.nextBurst = 0;
-      }
-      return s;
-    }
-
-    function updateAndDrawAnim(ctx, s, w, h, dt, scale, accent) {
-      const type = s.type;
-      scale *= ANIM_SIZE_BOOST;
-      s.t += dt;
-      ctx.clearRect(0, 0, w, h);
-
-      if (type === 'sunrise' || type === 'sunset') {
-        const dur = 4.5;
-        const p = Math.min(1, s.t / dur);
-        const prog = type === 'sunrise' ? p : (1 - p);
-        const g = ctx.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, `rgba(255,175,90,${0.05 + prog * 0.18})`);
-        g.addColorStop(1, `rgba(255,120,60,${0.05 + prog * 0.1})`);
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-        const sunY = h * (1.15 - prog * 0.85);
-        const r = 46 * scale;
-        const glow = ctx.createRadialGradient(w * 0.8, sunY, 0, w * 0.8, sunY, r * 2.4);
-        glow.addColorStop(0, 'rgba(255,214,140,0.85)');
-        glow.addColorStop(1, 'rgba(255,214,140,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(w * 0.8, sunY, r * 2.4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff3d6';
-        ctx.beginPath(); ctx.arc(w * 0.8, sunY, r, 0, Math.PI * 2); ctx.fill();
-        return;
-      }
-
-      if (type === 'fireworks') {
-        s.nextBurst -= dt;
-        if (s.nextBurst <= 0) {
-          s.bursts.push({ x: rand(w * 0.2, w * 0.8), y: rand(h * 0.15, h * 0.55), t: 0, color: ['#ff6b6b', '#ffd166', '#4dd4ac', '#7aa2f7', '#e0aaff'][Math.floor(rand(0, 5))], rays: Math.round(rand(14, 22)) });
-          s.nextBurst = rand(0.6, 1.3) / (s.amount / ANIM_OLD_GIF_DENSITY); // more Amount = more frequent bursts
-        }
-        s.bursts.forEach(b => { b.t += dt; });
-        s.bursts = s.bursts.filter(b => b.t < 1.1);
-        s.bursts.forEach(b => {
-          const life = b.t / 1.1;
-          const radius = life * 70 * scale;
-          const alpha = Math.max(0, 1 - life);
-          ctx.fillStyle = b.color;
-          for (let i = 0; i < b.rays; i++) {
-            const ang = (i / b.rays) * Math.PI * 2;
-            const rx = b.x + Math.cos(ang) * radius;
-            const ry = b.y + Math.sin(ang) * radius + life * 20;
-            ctx.globalAlpha = alpha;
-            ctx.beginPath(); ctx.arc(rx, ry, 2 * scale, 0, Math.PI * 2); ctx.fill();
-          }
-        });
-        ctx.globalAlpha = 1;
-        return;
-      }
-
-      s.particles.forEach(p => {
-        ctx.globalAlpha = 1;
-        switch (type) {
-          case 'snow':
-            p.y += p.vy * dt; p.sway += dt * 1.5; p.x += Math.sin(p.sway) * 0.6;
-            if (p.y > h + 10) { p.y = -10; p.x = rand(0, w); }
-            ctx.globalAlpha = 0.85; ctx.fillStyle = '#fff';
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-            break;
-          case 'leaves':
-            p.y += p.vy * dt; p.x += Math.sin(s.t + p.rot * 0.01) * 20 * dt + p.vx * dt * 0.3; p.rot += p.vr * dt;
-            if (p.y > h + 20) { p.y = -20; p.x = rand(0, w); }
-            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
-            ctx.fillStyle = p.hue; ctx.globalAlpha = 0.9;
-            ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.5, p.size, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-            break;
-          case 'confetti':
-            p.y += p.vy * dt; p.x += p.vx * dt; p.rot += p.vr * dt;
-            if (p.y > h + 10) { p.y = -10; p.x = rand(0, w); }
-            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
-            ctx.fillStyle = p.color; ctx.globalAlpha = 0.95;
-            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-            ctx.restore();
-            break;
-          case 'rain':
-            p.y += p.vy * dt; p.x += p.vx * dt;
-            if (p.y > h + 20) { p.y = -20; p.x = rand(0, w); }
-            ctx.strokeStyle = 'rgba(190,220,255,0.55)'; ctx.lineWidth = 1.4 * scale;
-            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.len); ctx.stroke();
-            break;
-          case 'fireflies':
-            p.x += p.vx * dt; p.y += p.vy * dt; p.phase += dt * p.speed;
-            if (p.x < 0 || p.x > w) p.vx *= -1;
-            if (p.y < 0 || p.y > h) p.vy *= -1;
-            ctx.globalAlpha = 0.4 + Math.sin(p.phase) * 0.4;
-            ctx.fillStyle = '#ffe9a8';
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-            break;
-          case 'embers':
-            p.life += dt; p.y += p.vy * dt; p.x += p.vx * dt + Math.sin(s.t * 2 + p.x) * 4 * dt;
-            if (p.life > p.maxLife) { p.life = 0; p.y = h * rand(0.6, 1); p.x = rand(0, w); }
-            ctx.globalAlpha = Math.max(0, 1 - p.life / p.maxLife) * 0.9;
-            ctx.fillStyle = accent || '#ff8a3d';
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-            break;
-          case 'bokeh':
-            p.x += p.vx * dt; p.y += p.vy * dt;
-            if (p.x < -p.r) p.x = w + p.r; if (p.x > w + p.r) p.x = -p.r;
-            if (p.y < -p.r) p.y = h + p.r; if (p.y > h + p.r) p.y = -p.r;
-            ctx.globalAlpha = p.alpha; ctx.fillStyle = accent || '#ffffff';
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-            break;
-          case 'stars':
-            p.phase += dt * p.speed;
-            ctx.globalAlpha = 0.3 + Math.sin(p.phase) * 0.4 + 0.3;
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-            break;
-          case 'balloons':
-            p.y += p.vy * dt; p.sway += dt * 1.2; p.x += Math.sin(p.sway) * 10 * dt;
-            if (p.y < -p.r * 2) { p.y = h + p.r; p.x = rand(0, w); }
-            ctx.globalAlpha = 0.9; ctx.fillStyle = p.color;
-            ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.8, p.r, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(p.x, p.y + p.r); ctx.lineTo(p.x, p.y + p.r + 18 * scale); ctx.stroke();
-            break;
-          case 'fog':
-            p.x += p.vx * dt;
-            if (p.x > w + p.r) p.x = -p.r;
-            ctx.globalAlpha = p.alpha; ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
-            break;
-          case 'streamers':
-            p.y += p.vy * dt; p.phase += dt * 3;
-            if (p.y > h + p.len) { p.y = -p.len; p.x = rand(0, w); }
-            ctx.strokeStyle = p.color; ctx.lineWidth = 3 * scale; ctx.globalAlpha = 0.85;
-            ctx.beginPath();
-            ctx.moveTo(p.x + Math.sin(p.phase) * p.amp, p.y);
-            ctx.lineTo(p.x + Math.sin(p.phase + 0.6) * p.amp, p.y + p.len);
-            ctx.stroke();
-            break;
-          case 'dollarbills':
-            p.y += p.vy * dt; p.x += Math.sin(s.t + p.rot * 0.02) * 14 * dt; p.rot += p.vr * dt;
-            if (p.y > h + 20) { p.y = -20; p.x = rand(0, w); }
-            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
-            ctx.fillStyle = '#3f9142'; ctx.globalAlpha = 0.92;
-            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-            ctx.strokeStyle = '#dff5e0'; ctx.lineWidth = 1; ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
-            ctx.fillStyle = '#dff5e0'; ctx.font = `${9 * scale}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('$', 0, 0.5);
-            ctx.restore();
-            break;
-          case 'wind':
-            p.x += p.vx * dt; p.phase += dt * 4;
-            if (p.x > w + p.len) { p.x = -p.len; p.y = rand(0, h); }
-            ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.4 * scale;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y + Math.sin(p.phase) * 4);
-            ctx.lineTo(p.x + p.len, p.y + Math.sin(p.phase + 1) * 4);
-            ctx.stroke();
-            break;
-          case 'butterflies': {
-            p.wing += dt * 8; p.x += p.vx * dt + Math.sin(s.t * 2 + p.wing) * 10 * dt; p.y += p.vy * dt;
-            if (p.y < -20) { p.y = h + 20; p.x = rand(0, w); }
-            if (p.x < -20 || p.x > w + 20) p.vx *= -1;
-            const flap = Math.abs(Math.sin(p.wing));
-            ctx.save(); ctx.translate(p.x, p.y);
-            ctx.fillStyle = p.color; ctx.globalAlpha = 0.9;
-            ctx.beginPath(); ctx.ellipse(-4 * flap - 2, 0, 5 * scale, 3.5 * scale, 0.3, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(4 * flap + 2, 0, 5 * scale, 3.5 * scale, -0.3, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-            break;
-          }
-          case 'bubbles':
-            p.y += p.vy * dt; p.sway += dt * 1.4; p.x += Math.sin(p.sway) * 8 * dt;
-            if (p.y < -p.r * 2) { p.y = h + p.r; p.x = rand(0, w); }
-            ctx.globalAlpha = 0.35; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
-            ctx.globalAlpha = 0.18; ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-            break;
-          case 'meteors': {
-            p.delay -= dt;
-            if (p.delay > 0) break;
-            p.x += p.speed * dt; p.y += p.speed * dt * 0.5;
-            if (p.x > w + p.len || p.y > h + p.len) { p.x = rand(-w * 0.2, w * 0.4); p.y = rand(-h * 0.3, h * 0.2); p.delay = rand(0.3, 2.2); }
-            const grad = ctx.createLinearGradient(p.x, p.y, p.x - p.len, p.y - p.len * 0.5);
-            grad.addColorStop(0, 'rgba(255,255,255,0.95)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.strokeStyle = grad; ctx.lineWidth = 2 * scale;
-            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.len, p.y - p.len * 0.5); ctx.stroke();
-            break;
-          }
-          case 'petals':
-            p.y += p.vy * dt; p.x += Math.sin(s.t * 1.2 + p.rot * 0.01) * 24 * dt + p.vx * dt * 0.2; p.rot += p.vr * dt;
-            if (p.y > h + 15) { p.y = -15; p.x = rand(0, w); }
-            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
-            ctx.fillStyle = p.hue; ctx.globalAlpha = 0.9;
-            ctx.beginPath(); ctx.ellipse(0, 0, p.size * 0.55, p.size * 0.85, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-            break;
-        }
-      });
-      ctx.globalAlpha = 1;
-    }
-
-    // Live on-screen preview, purely visual — lets a realtor see and scale
-    // the effect before committing to a render. Never touches any export.
-    let livePreviewRaf = null;
-    let livePreviewState = null;
-    let livePreviewLastT = 0;
-
-    function stopLivePreview() {
-      if (livePreviewRaf) cancelAnimationFrame(livePreviewRaf);
-      livePreviewRaf = null;
-      const canvas = $('#animPreviewCanvas');
-      canvas.style.display = 'none';
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function startLivePreview() {
-      stopLivePreview();
-      const type = $('#animationType').value;
-      const badge = $('#animationBadge') ? $('#animationBadge').value : '';
-      if (!type && !badge) return;
-      const canvas = $('#animPreviewCanvas');
-      const flyer = $('#flyer');
-      const rect = flyer.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
-      canvas.style.display = 'block';
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const scale = parseFloat($('#animationScale').value) || 1;
-      const amount = parseFloat($('#animationAmount').value) || 1;
-      const badgeScale = parseFloat($('#animationBadgeScale').value) || 1;
-      livePreviewState = makeAnimState(type, rect.width, rect.height, scale, amount);
-      livePreviewLastT = performance.now();
-      const loop = (now) => {
-        const dt = Math.min(0.05, (now - livePreviewLastT) / 1000);
-        livePreviewLastT = now;
-        updateAndDrawAnim(ctx, livePreviewState, rect.width, rect.height, dt, scale, accentOnDark());
-        drawBadge(ctx, badge, rect.width, rect.height, livePreviewState.t, badgeScale, accentOnDark());
-        livePreviewRaf = requestAnimationFrame(loop);
-      };
-      livePreviewRaf = requestAnimationFrame(loop);
-    }
-
-    function restartLivePreviewIfActive() {
-      const hasType = $('#animationType') && $('#animationType').value;
-      const hasBadge = $('#animationBadge') && $('#animationBadge').value;
-      if (hasType || hasBadge) startLivePreview();
-    }
-
-    // Builds a real animated .gif at the flyer's own natural resolution
-    // (via the gif.js library) instead of a video: a GIF autoplays and loops
-    // the instant it's posted on Facebook, with no play button and no tap
-    // required, which a video can need depending on the platform/settings.
-    // Frames are generated directly (fixed dt per frame) rather than
-    // captured in real time, so this doesn't depend on MediaRecorder at all.
-    // Instagram doesn't accept a raw upload like this, so this stays
-    // Facebook-only (see the section note).
-    async function downloadAnimatedFacebook() {
-      const type = $('#animationType').value;
-      const badge = $('#animationBadge') ? $('#animationBadge').value : '';
-      if (!type && !badge) return;
-      if (!exportLibsReady(false)) return;
-      if (typeof GIF === 'undefined') {
-        alert('The GIF export tool didn\'t load — this needs an internet connection the moment you click this button (even if the rest of the app works offline). Check your connection and try again.');
-        return;
-      }
-      const scaleInput = parseFloat($('#animationScale').value) || 1;
-      if (exportBusy) return;
-      const gifName = `${fileBase()}-facebook-animated-${[type, badge].filter(Boolean).join('-') || 'badge'}.gif`;
-      // On a phone the finished GIF goes to the share sheet (Save Image puts it
-      // in Photos, or send it straight to Facebook) instead of a file download.
-      const phoneShare = isPhoneDevice() && canShareFiles();
-      const gifHandle = phoneShare ? null : await askWhereToSave(gifName, 'image/gif', 'Animated GIF');
-      if (gifHandle === false) return;
-      let gifFile = null;
-      await runExclusive(async () => {
-        showBusy('Rendering animated Facebook post… this can take 20-30 seconds.');
-        // Background is the realtor's actual selected flyer design, at its
-        // own natural aspect ratio (no forced landscape frame, no
-        // cropping/padding) — same approach as the static export, capped a
-        // bit below it. GIF's 256-color palette is still the hard limit on
-        // photo quality (not resolution) — pushing resolution any higher
-        // than this just makes the render dramatically slower (a browser
-        // GIF encoder is single-threaded-per-worker JS, not a fast native
-        // video codec) without meaningfully outrunning that color-count
-        // ceiling.
-        // Phones render smaller with fewer helpers so the GIF fits in memory.
-        const bgImg = await renderFlyerNatural($('#flyer'), phoneShare ? 720 : 1200);
-        const fmt = { w: bgImg.width, h: bgImg.height };
-
-        const out = document.createElement('canvas');
-        out.width = fmt.w; out.height = fmt.h;
-        const ctx = out.getContext('2d');
-        // updateAndDrawAnim() starts every frame with a clearRect — correct
-        // for the on-screen live preview, where it's a transparent overlay
-        // sitting on top of the real flyer element in the page, but wrong
-        // here where it would wipe out the flyer image drawn onto this same
-        // canvas. So the effect is drawn onto its own transparent overlay
-        // canvas instead, then composited on top of a freshly-redrawn
-        // flyer each frame — this was the cause of the exported GIF showing
-        // only the animation on a plain black background.
-        const overlay = document.createElement('canvas');
-        overlay.width = fmt.w; overlay.height = fmt.h;
-        const octx = overlay.getContext('2d');
-        // Particle/badge sizes are computed in absolute pixels from `scale`
-        // (see makeAnimState/drawBadge), not relative to canvas size — so
-        // they need a resolution-compensation factor here, or an effect
-        // that looks right in the on-screen preview (drawn at the flyer's
-        // actual CSS pixel size) would render too small once scaled up to
-        // this export's much higher pixel resolution. This computes that
-        // factor from the real ratio between the two instead of a hardcoded
-        // guess, so it stays correct if the export resolution changes again.
-        const previewRect = $('#flyer').getBoundingClientRect();
-        const previewLongEdge = Math.max(previewRect.width || 0, previewRect.height || 0) || 640;
-        const exportLongEdge = Math.max(fmt.w, fmt.h);
-        const resCompensation = exportLongEdge / previewLongEdge;
-        const scale = scaleInput * resCompensation;
-        const animState = makeAnimState(type, fmt.w, fmt.h, scale, parseFloat($('#animationAmount').value) || 1, resCompensation);
-        const durationSec = (type === 'sunrise' || type === 'sunset') ? 7 : 6;
-
-        // A real animated GIF instead of a video: it autoplays and loops
-        // everywhere the moment it's posted — no play button, no tap needed,
-        // which a video (even a muted one) can require depending on the
-        // platform and settings. 10fps keeps the total frame count (and so
-        // the render time) down while still reading as smooth motion for a
-        // badge/particle effect — this isn't a video codec, every frame is
-        // real encoder work.
-        const fps = 10;
-        const frameCount = Math.round(durationSec * fps);
-        // gif.js needs a separate "worker" script to do the actual encoding.
-        // Browsers refuse to construct a Worker directly from a URL on a
-        // different domain (a stricter rule than the one that lets a plain
-        // <script> tag load cross-domain), so pointing workerScript straight
-        // at the CDN URL fails with a "cannot be accessed from origin"
-        // error. The fix: fetch the worker's code as plain text — which is
-        // allowed cross-domain — and hand the browser its own same-origin
-        // (blob:) copy instead. Still requires an internet connection at
-        // click-time, same as the main gif.js load above.
-        // The worker's code is kept inside this page (gifWorkerSource), so it
-        // never has to be fetched: fetching it from the CDN at click time was
-        // the step that could fail and leave no GIF. The CDN stays as a backup.
-        let workerScriptURL;
-        const inlineWorker = document.getElementById('gifWorkerSource');
-        if (inlineWorker && inlineWorker.textContent.length > 1000) {
-          workerScriptURL = URL.createObjectURL(new Blob([inlineWorker.textContent], { type: 'application/javascript' }));
-        } else {
-          try {
-            const workerResp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
-            if (!workerResp.ok) throw new Error('HTTP ' + workerResp.status);
-            workerScriptURL = URL.createObjectURL(new Blob([await workerResp.text()], { type: 'application/javascript' }));
-          } catch (e) {
-            throw new Error('Could not load the GIF rendering helper file. Check your internet connection and try again.');
-          }
-        }
-        // Lower "quality" here means a finer color sample (gif.js quality is
-        // a sampling interval, not a 1-10 rating) — going too low (e.g. 1)
-        // made this take minutes instead of seconds, so this is a middle
-        // ground: sharper than the original default (10) without the render
-        // time blowing past what someone will actually wait for.
-        const gif = new GIF({
-          workers: phoneShare ? 2 : 4, quality: 8, width: fmt.w, height: fmt.h, repeat: 0,
-          workerScript: workerScriptURL
-        });
-
-        for (let i = 0; i < frameCount; i++) {
-          const dt = 1 / fps;
-          updateAndDrawAnim(octx, animState, fmt.w, fmt.h, dt, scale, accentOnDark());
-          ctx.drawImage(bgImg, 0, 0, fmt.w, fmt.h);
-          ctx.drawImage(overlay, 0, 0, fmt.w, fmt.h);
-          drawBadge(ctx, badge, fmt.w, fmt.h, animState.t, (parseFloat($('#animationBadgeScale').value) || 1) * resCompensation, accentOnDark());
-          gif.addFrame(ctx, { copy: true, delay: Math.round(1000 / fps) });
-        }
-
-        // Safety net: if the worker script can't load (blocked network,
-        // ad-blocker, offline) gif.js has no built-in way to report that —
-        // it just never fires an event. Without this timeout, that would
-        // hang the "Rendering…" overlay forever with no explanation.
-        const blob = await new Promise((resolve, reject) => {
-          const timeoutId = setTimeout(() => {
-            reject(new Error('GIF rendering timed out — this usually means the gif.worker.js file couldn\'t be reached (check your internet connection, or try disabling an ad-blocker/privacy extension) or that rendering is just taking unusually long on this device. Try again, and if it keeps happening let John know.'));
-          }, 240000); // big flyers on slower phones can take a couple of minutes; progress shows meanwhile
-          gif.on('finished', (b) => { clearTimeout(timeoutId); resolve(b); });
-          gif.on('progress', (f) => { $('#busyText').textContent = `Making your animated GIF… ${Math.round(f * 100)}%`; });
-          gif.on('abort', () => { clearTimeout(timeoutId); reject(new Error('GIF rendering was aborted.')); });
-          try { gif.render(); } catch (e) { clearTimeout(timeoutId); reject(e); }
-        });
-        URL.revokeObjectURL(workerScriptURL);
-
-        if (phoneShare) { gifFile = new File([blob], gifName, { type: 'image/gif' }); hideBusy(); return; }
-        await saveFile(gifHandle, blob, gifName);
-        markExported();
-        hideBusy();
-      });
-      if (gifFile) await sendShare(gifFile);
-    }
     function isPhoneDevice() {
       return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.matchMedia('(max-width: 640px)').matches;
     }
@@ -6922,118 +6310,6 @@
 
     $('#btnSocial').addEventListener('click', () => downloadSocial('social'));
     $('#btnSocial2').addEventListener('click', () => downloadSocial('social'));
-
-    $('#btnDownloadAnimatedFb').addEventListener('click', downloadAnimatedFacebook);
-    function updateAnimateButtonState() {
-      const none = !($('#animationType').value || $('#animationBadge').value);
-      $('#btnDownloadAnimatedFb').disabled = none;
-      $('#btnDownloadAnimStill').disabled = none;
-      // The animation plays over the printed flyer, so show that preview.
-      if (!none && socialView) setSocialView(false);
-      startLivePreview();
-    }
-
-    // A still frame of the animation: the effect about 3 seconds in and the
-    // badge fully popped in, frozen on the flyer, framed as the same 4:5
-    // Facebook & Instagram image as the regular download.
-    async function downloadAnimationStill() {
-      const type = $('#animationType').value;
-      const badge = $('#animationBadge').value;
-      if (!type && !badge) return;
-      if (!exportLibsReady(false)) return;
-      const effectSize = parseFloat($('#animationScale').value) || 1;
-      const amount = parseFloat($('#animationAmount').value) || 1;
-      const badgeSize = parseFloat($('#animationBadgeScale').value) || 1;
-      if (exportBusy) return;
-      const stillName = `${fileBase()}-still-${[type, badge].filter(Boolean).join('-')}-${SOCIAL_W}x${SOCIAL_H}.jpg`;
-      const phoneShare = isPhoneDevice() && canShareFiles();
-      const stillHandle = phoneShare ? null : await askWhereToSave(stillName, 'image/jpeg', 'JPEG image');
-      if (stillHandle === false) return;
-      let stillFile = null;
-      await runExclusive(async () => {
-        showBusy('Rendering still image…');
-        const out = await renderSocialImage($('#flyer'), undefined, (ctx, w, h, res) => {
-          const accent = accentOnDark();
-          let t = 3;
-          if (type) {
-            const scale = effectSize * res;
-            const anim = makeAnimState(type, w, h, scale, amount, res);
-            const overlay = document.createElement('canvas');
-            overlay.width = w; overlay.height = h;
-            const octx = overlay.getContext('2d');
-            for (let i = 0; i < 30; i++) updateAndDrawAnim(octx, anim, w, h, 0.1, scale, accent);
-            ctx.drawImage(overlay, 0, 0);
-            t = anim.t;
-          }
-          drawBadge(ctx, badge, w, h, t, badgeSize * res, accent);
-        });
-        const stillBlob = await canvasToBlob(out, 'image/jpeg', 0.95);
-        if (phoneShare) { stillFile = new File([stillBlob], stillName, { type: 'image/jpeg' }); hideBusy(); return; }
-        await saveFile(stillHandle, stillBlob, stillName);
-        markExported();
-        hideBusy();
-        showCaptionModal();
-      });
-      if (stillFile) await sendShare(stillFile);
-    }
-    $('#btnDownloadAnimStill').addEventListener('click', downloadAnimationStill);
-
-    // A badge replaces the Listing status banner, so picking one sets the
-    // banner to None; clearing the badge puts the previous status back.
-    let statusBeforeBadge = null, syncingStatus = false;
-    function setStatusValue(v) {
-      const sel = $('#status');
-      if (sel.value === v) return;
-      sel.value = v;
-      syncingStatus = true;
-      sel.dispatchEvent(new Event('input', { bubbles: true }));
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
-      syncingStatus = false;
-    }
-    // And the other way: choosing a status banner while a badge is set
-    // removes the badge, so the flyer never shows both.
-    $('#status').addEventListener('change', () => {
-      if (syncingStatus || !$('#status').value || !$('#animationBadge').value) return;
-      $('#animationBadge').value = '';
-      statusBeforeBadge = null;
-      updateAnimateButtonState();
-    });
-    $('#animationBadge').addEventListener('change', () => {
-      if ($('#animationBadge').value) {
-        if (statusBeforeBadge === null) statusBeforeBadge = $('#status').value;
-        setStatusValue('');
-      } else if (statusBeforeBadge !== null) {
-        if (!$('#status').value) setStatusValue(statusBeforeBadge);
-        statusBeforeBadge = null;
-      }
-    });
-    $('#animationBadgeScale').addEventListener('input', () => {
-      $('#animBadgeScaleVal').textContent = parseFloat($('#animationBadgeScale').value).toFixed(1) + '×';
-      startLivePreview();
-    });
-    $('#animationType').addEventListener('change', updateAnimateButtonState);
-    $('#animationBadge').addEventListener('change', updateAnimateButtonState);
-    $('#animationScale').addEventListener('input', () => {
-      $('#animScaleVal').textContent = parseFloat($('#animationScale').value).toFixed(1) + '×';
-      startLivePreview();
-    });
-    $('#animationAmount').addEventListener('input', () => {
-      $('#animAmountVal').textContent = parseFloat($('#animationAmount').value).toFixed(1) + '×';
-      startLivePreview();
-    });
-    $('#btnGoToAnimate').addEventListener('click', () => {
-      const section = $('#animateSection');
-      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      section.classList.remove('section-highlight');
-      // Force a reflow so the animation restarts if clicked again quickly.
-      void section.offsetWidth;
-      section.classList.add('section-highlight');
-      setTimeout(() => section.classList.remove('section-highlight'), 1700);
-    });
-    window.addEventListener('resize', restartLivePreviewIfActive);
-    $('#flyer').addEventListener('transitionend', (e) => {
-      if (e.propertyName === 'width') restartLivePreviewIfActive();
-    });
 
     $('#modal-btn-copy').addEventListener('click', () => {
       const textArea = $('#modal-caption-text');
