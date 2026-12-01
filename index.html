@@ -1115,6 +1115,12 @@
             <button type="button" class="pill-btn slb-opt" data-ig-style="type">Poster Type</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="side">Side by Side</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="polaroid">Snapshots</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="boarding">Boarding Pass</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="card">Trading Card</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="museum">Museum Placard</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="news">Front Page</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="blueprint">Blueprint</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-style="stamp">Vintage Poster</button>
             <button type="button" class="pill-btn slb-opt" data-ig-style="flyer">Whole Flyer</button>
           </div>
           <div class="slb-row">
@@ -4530,7 +4536,7 @@
     // One thumbnail per post look, drawn by the same code as the post itself
     // (this listing's photo, accents, logo, cutout and branding), so what the
     // gallery shows is what the post will be.
-    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['bleed', 'Full photo'], ['type', 'Poster type'], ['side', 'Side by side'], ['polaroid', 'Snapshots'], ['flyer', 'Whole flyer']];
+    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['bleed', 'Full photo'], ['type', 'Poster type'], ['side', 'Side by side'], ['polaroid', 'Snapshots'], ['boarding', 'Boarding pass'], ['card', 'Trading card'], ['museum', 'Museum placard'], ['news', 'Front page'], ['blueprint', 'Blueprint'], ['stamp', 'Vintage poster'], ['flyer', 'Whole flyer']];
     function buildPostGallery() {
       const body = $('#galleryBody');
       const grid = document.createElement('div');
@@ -5643,6 +5649,174 @@
         ${postPanel(f, { bg: 'transparent', ink: '#1c1a17', sub: '#4a453e', acc: A, dark: false, rule: A, align: 'center' })}`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
 
+
+    /* ---------- Six printed designs rebuilt as posts ----------
+       Boarding Pass, Trading Card, Museum Placard, Front Page, Blueprint and
+       Vintage Poster, laid out at post proportions (not the printed page shrunk down). */
+    function brandBarFor(dark, center) {
+      const tall = igCtx.H > 600, c = dark ? 'rgba(255,255,255,0.88)' : '#4a453e', st = dark ? '#fff' : '#1c1a17';
+      return state.igBrand === 'none' ? providedByLine(c, st, center) : minimalBar(c, st, dark ? accentOnDark() : accentOnLight(), tall ? 10 : 9.5, center);
+    }
+    function presentedBox(f, o) {
+      const tall = igCtx.H > 600;
+      return `<div class="ig-text" style="flex-shrink:0;background:${o.bg};border:1px solid ${o.border};padding:${tall ? '9px 14px' : '7px 12px'};display:flex;align-items:center;gap:14px;justify-content:space-between"><div style="flex:1;min-width:0">${igAgent(f, 0, 'left', o.dark, o.acc)}</div>${logoBoxHTML()}</div>`;
+    }
+    function barcodeSVG(w, h, color) {
+      const rnd = seededRand(7);
+      let x = 0, r = '';
+      while (x < w - 3) { const bw = 1 + Math.floor(rnd() * 3); if (rnd() > 0.3) r += `<rect x="${x}" y="0" width="${bw}" height="${h}" fill="${color}"/>`; x += bw + 1 + Math.floor(rnd() * 2); }
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">${r}</svg>`;
+    }
+    function gridSVG(W, H, color) {
+      let d = '';
+      for (let x = 0; x <= W; x += 27) d += `M${x} 0V${H}`;
+      for (let y = 0; y <= H; y += 27) d += `M0 ${y}H${W}`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;pointer-events:none"><path d="${d}" stroke="${color}" stroke-width="1" fill="none"/></svg>`;
+    }
+    const photoRegionHTML = (style, kind) => `<div style="${REGION};${style}">${collage(kind)}${postAccentsHTML()}${standingPhotoHTML()}</div>`;
+
+    // Boarding pass: a ticket under the photo, price as the fare, a barcode on the stub.
+    function buildIgBoarding(f, W, H) {
+      const tall = H > 600, A = accentOnLight(), sub = '#5b564e', ink = '#1c1a17';
+      const lab = t => `<div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:${sub}">${t}</div>`;
+      const fld = (t, v, sz) => `<div style="min-width:0">${lab(t)}<div style="font-size:${sz || 14}px;font-weight:700;color:${ink};line-height:1.2;overflow-wrap:anywhere">${v}</div></div>`;
+      const chip = f.statusText ? `<div><span style="display:inline-block;background:${A};color:${inkOn(A)};padding:5px 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800">${f.statusText}</span></div>` : '';
+      const stubW = tall ? 152 : 140;
+      return igShell(W, H, '#24404C', `
+        <div class="ig-text" style="flex-shrink:0;display:flex;justify-content:space-between;padding:${tall ? '10px 22px' : '8px 20px'};font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,0.88)"><span>Now boarding</span><span>Boarding pass</span></div>
+        ${photoRegionHTML('', 'strip')}
+        <div class="ig-text" style="flex-shrink:0;background:#fff;display:flex;margin:0 14px;color:${ink}">
+          <div style="flex:1;min-width:0;padding:${tall ? '12px 14px' : '9px 12px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
+            <div style="display:flex;justify-content:space-between;gap:8px">${fld('From', 'On the market', 12)}${fld('To', 'Your new home', 12)}</div>
+            ${fld('Destination', f.address, tall ? 17 : 15)}
+            <div style="display:flex;gap:20px">${fld('Bedrooms', f.beds, 16)}${fld('Bathrooms', f.baths, 16)}${fld('Sq ft', f.sqft, 16)}</div>
+            ${chip}
+          </div>
+          <div style="width:0;border-left:2px dashed #c9c4ba;margin:8px 0"></div>
+          <div style="width:${stubW}px;flex-shrink:0;padding:${tall ? '12px 14px' : '9px 12px'};display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+            <div>${lab('Fare')}<div style="font-family:var(--font-serif);font-size:${Math.max(15, Math.min(tall ? 28 : 24, Math.floor((stubW - 28) / (0.62 * String(f.price).length))))}px;font-weight:800;color:${A};line-height:1.05;white-space:nowrap">${f.price}</div></div>
+            ${barcodeSVG(stubW - 28, tall ? 40 : 30, ink)}
+          </div>
+        </div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 14px 10px' : '8px 14px 8px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px">
+          <div style="font-size:${tall ? 12.5 : 11.5}px;line-height:1.4;color:rgba(255,255,255,0.9)">${postDescription(f, tall ? 150 : 100)}</div>
+          ${presentedBox(f, { bg: '#faf8f4', border: 'rgba(0,0,0,0.12)', dark: false, acc: A })}
+          ${brandBarFor(true, false)}
+        </div>`, 'display:flex;flex-direction:column');
+    }
+
+    // Trading card: the listing as a collectible card with stat tiles and a flavor-text description.
+    function buildIgCard(f, W, H) {
+      const tall = H > 600, A = accentOnDark(), fill = state.accent;
+      const glow = /^#[0-9a-f]{6}$/i.test(A) ? `0 0 26px ${A}77` : 'none';
+      const tile = (v, l) => `<div style="flex:1;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.07);border-radius:8px;padding:${tall ? '7px 4px' : '5px 4px'};text-align:center"><div style="font-size:${tall ? 21 : 18}px;font-weight:800;color:#fff;line-height:1.1">${v}</div><div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.7)">${l}</div></div>`;
+      const pill = f.statusText ? `<div style="align-self:center;background:${fill};color:${inkOn(fill)};padding:6px 20px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:800;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
+      return igShell(W, H, '#14141a', `
+        <div class="ig-text" style="flex:1;min-height:0;margin:${tall ? '16px 16px 0' : '12px 14px 0'};border:3px solid ${A};border-radius:18px;background:#1d1d29;box-shadow:${glow};padding:${tall ? '12px' : '9px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-family:var(--font-serif);font-size:${tall ? 20 : 17}px;font-weight:800;color:#fff;line-height:1.15;min-width:0;overflow-wrap:anywhere">${f.address}</div><div style="font-family:var(--font-serif);font-size:${tall ? 26 : 22}px;font-weight:800;color:${A};white-space:nowrap">${f.price}</div></div>
+          <div style="${REGION};border-radius:10px;border:2px solid rgba(255,255,255,0.3);z-index:0">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div>
+          ${pill}
+          <div style="display:flex;gap:8px">${tile(f.beds, 'Beds')}${tile(f.baths, 'Baths')}${tile(f.sqft, 'Sq ft')}</div>
+          <div style="font-size:${tall ? 12 : 11}px;font-style:italic;line-height:1.4;color:rgba(255,255,255,0.82);text-align:center">${postDescription(f, tall ? 120 : 90)}</div>
+        </div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 16px 10px' : '8px 14px 8px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
+          <div style="display:flex;align-items:center;gap:14px;justify-content:space-between"><div style="flex:1;min-width:0">${igAgent(f, 0, 'left', true, A)}</div>${logoBoxHTML()}</div>
+          ${brandBarFor(true, false)}
+        </div>`, 'display:flex;flex-direction:column');
+    }
+
+    // Museum placard: the home framed like an artwork with a wall label beneath it.
+    function buildIgMuseum(f, W, H) {
+      const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e';
+      const status = f.statusText ? `<div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:${A}">${f.statusText}</div>` : '';
+      return igShell(W, H, '#f4f0e8', `
+        <div style="flex:1;min-height:0;margin:${tall ? '18px 22px 0' : '14px 22px 0'};background:#fff;border:1px solid #d6cfc2;padding:${tall ? 12 : 9}px;display:flex;box-shadow:0 2px 10px rgba(40,30,15,0.12)"><div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '12px 24px 10px' : '9px 22px 8px'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 5 : 4}px;text-align:center;color:${ink}">
+          <div style="font-size:8.5px;letter-spacing:4px;text-transform:uppercase;color:${sub}">Residential property</div>
+          <div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 24 : 21}px;font-weight:700;line-height:1.1;overflow-wrap:anywhere">${f.address}</div>
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${sub}">${f.beds} bed &middot; ${f.baths} bath &middot; ${f.sqft} sq ft</div>
+          ${status}
+          <div style="font-family:var(--font-serif);font-size:${tall ? 28 : 24}px;font-weight:800;color:${ink};line-height:1.05">${f.price}</div>
+          <div style="font-size:${tall ? 12 : 11}px;font-style:italic;line-height:1.4;color:${sub}">${postDescription(f, tall ? 140 : 100)}</div>
+        </div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '0 22px 10px' : '0 22px 8px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
+          ${presentedBox(f, { bg: '#fff', border: '#d6cfc2', dark: false, acc: A })}
+          ${brandBarFor(false, false)}
+        </div>`, 'display:flex;flex-direction:column;color:#1c1a17');
+    }
+
+    // Front page: a newspaper masthead, a headline about the listing, a captioned photo, two columns.
+    function buildIgNews(f, W, H) {
+      const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e';
+      const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      const stack = agentStack(f, { dark: false, ink, sub, acc: A, width: 170, photo: tall ? 84 : 64, noLogo: true });
+      const caption = tall ? `<div style="font-size:9.5px;font-style:italic;color:${sub};margin:4px 22px 0">Pictured: ${f.address} &mdash; ${f.beds} bed, ${f.baths} bath, ${f.sqft} sq ft</div>` : '';
+      return igShell(W, H, '#f4f0e8', `
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '14px 22px 0' : '10px 22px 0'};text-align:center;color:${ink}">
+          <div style="display:flex;justify-content:space-between;font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:${sub};margin-bottom:2px"><span>${date}</span><span>Real estate edition</span><span>No. 001</span></div>
+          <div style="font-family:var(--font-serif);font-size:${tall ? 46 : 36}px;font-weight:800;letter-spacing:2px;line-height:1;border-top:1px solid ${ink};border-bottom:3px double ${ink};padding:${tall ? '6px 0 4px' : '4px 0 3px'}">HOME TIMES</div>
+          <div style="padding-top:${tall ? 10 : 7}px"><span style="font-size:11px;letter-spacing:4px;text-transform:uppercase;font-weight:800">${f.status || 'Just listed'}</span></div>
+          <div style="font-family:var(--font-serif);font-size:${tall ? 29 : 24}px;font-weight:800;line-height:1.1;overflow-wrap:anywhere">${f.address}</div>
+          <div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 20 : 17}px;color:${A};margin:2px 0 ${tall ? 8 : 6}px">Asking ${f.price}</div>
+        </div>
+        ${photoRegionHTML(`margin:0 22px;border:1px solid ${ink}`, 'strip')}
+        ${caption}
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 22px 8px' : '8px 22px 6px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px;color:${ink}">
+          <div style="display:flex;gap:16px;align-items:flex-start;border-top:1px solid ${ink};padding-top:${tall ? 8 : 6}px">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px"><div style="font-size:${tall ? 12.5 : 11.5}px;line-height:1.45;color:${sub};text-align:justify">${postDescription(f, tall ? 150 : 100)}</div>${socialStatRow(f.beds, f.baths, f.sqft, false, 'flex-start', 12)}<div style="align-self:flex-start">${logoBoxHTML()}</div></div>
+            ${stack}
+          </div>
+          ${brandBarFor(false, false)}
+        </div>`, 'display:flex;flex-direction:column;color:#1c1a17');
+    }
+
+    // Blueprint: a drawing sheet with a grid, crop marks and a spec table.
+    function buildIgBlueprint(f, W, H) {
+      const tall = H > 600, ink = '#d6e8f8', sub = 'rgba(214,232,248,0.8)', A = accentOnDark();
+      const mono = "font-family:ui-monospace,Menlo,Consolas,monospace";
+      const row = (l, v) => `<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted rgba(214,232,248,0.45);padding:2px 0;${mono};font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:${sub}"><span>${l}</span><strong style="color:#fff;font-size:12px">${v}</strong></div>`;
+      const mark = (pos) => `<div style="position:absolute;${pos};width:14px;height:14px;border-color:${ink};border-style:solid;border-width:0;z-index:2"></div>`;
+      const marks = mark('left:0;top:0;border-left-width:2px;border-top-width:2px') + mark('right:0;top:0;border-right-width:2px;border-top-width:2px') + mark('left:0;bottom:0;border-left-width:2px;border-bottom-width:2px') + mark('right:0;bottom:0;border-right-width:2px;border-bottom-width:2px');
+      const stack = agentStack(f, { dark: true, ink: '#fff', sub, acc: A, width: 170, photo: tall ? 84 : 64, noLogo: true });
+      return igShell(W, H, '#0f1e2e', `
+        ${gridSVG(W, H, 'rgba(120,170,220,0.13)')}
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '12px 22px 0' : '9px 22px 0'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 8 : 5}px">
+          <div style="width:100%;display:flex;justify-content:space-between;${mono};font-size:9px;letter-spacing:2px;text-transform:uppercase;color:${sub}"><span>Property drawing</span><span>Scale 1:100</span></div>
+          ${f.statusText ? `<div style="border:1.5px solid ${ink};padding:4px 20px;font-size:${tall ? 14 : 12}px;letter-spacing:4px;text-transform:uppercase;font-weight:700;color:#fff">${f.statusText}</div>` : ''}
+        </div>
+        <div style="flex:1;min-height:0;margin:${tall ? '10px 24px 0' : '8px 24px 0'};position:relative;padding:8px;display:flex;z-index:1">${marks}<div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 22px 8px' : '8px 22px 6px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+              <div style="font-family:var(--font-serif);font-size:${tall ? 21 : 18}px;color:#fff;line-height:1.15;overflow-wrap:anywhere">${f.address}</div>
+              <div style="align-self:flex-start;border:1.5px solid ${A};padding:2px 14px;font-family:var(--font-serif);font-size:${tall ? 26 : 22}px;font-weight:800;color:#fff">${f.price}</div>
+              <div>${row('Bedrooms', f.beds)}${row('Bathrooms', f.baths)}${row('Square feet', f.sqft)}</div>
+              <div style="align-self:flex-start">${logoBoxHTML()}</div>
+            </div>
+            ${stack}
+          </div>
+          <div style="font-size:${tall ? 12 : 11}px;line-height:1.4;color:${sub}">${postDescription(f, tall ? 140 : 95)}</div>
+          ${brandBarFor(true, false)}
+        </div>`, 'display:flex;flex-direction:column');
+    }
+
+    // Vintage poster: a postage-stamp frame, a round status badge, everything centered.
+    function buildIgStamp(f, W, H) {
+      const tall = H > 600, A = accentOnDark();
+      const badge = f.statusText ? `<div style="position:absolute;right:-12px;top:-14px;z-index:7;width:${tall ? 72 : 62}px;height:${tall ? 72 : 62}px;border-radius:50%;background:#fff;color:#24404C;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${tall ? 11 : 10}px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.2;padding:8px;box-shadow:0 3px 12px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
+      return igShell(W, H, '#24404C', `
+        <div class="ig-text" style="flex-shrink:0;text-align:center;font-size:11px;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,0.85);padding:${tall ? '14px 0 4px' : '10px 0 2px'}">Welcome home</div>
+        <div style="flex:1;min-height:0;margin:${tall ? '8px 30px 0' : '6px 30px 0'};position:relative;border:5px dashed #fff;padding:6px;display:flex">${badge}<div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 22px 8px' : '8px 20px 6px'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 7 : 5}px;text-align:center">
+          <div style="font-family:var(--font-serif);font-size:${tall ? 24 : 20}px;color:#fff;line-height:1.1;overflow-wrap:anywhere">${f.address}</div>
+          <div style="font-family:var(--font-serif);font-size:${tall ? 38 : 32}px;font-weight:800;color:#fff;line-height:1">${f.price}</div>
+          ${socialStatRow(f.beds, f.baths, f.sqft, true, 'center', 26, A)}
+          <div style="background:rgba(255,255,255,0.12);padding:${tall ? '7px 12px' : '5px 10px'};font-size:${tall ? 12 : 11}px;line-height:1.4;color:rgba(255,255,255,0.92)">${postDescription(f, tall ? 140 : 95)}</div>
+          <div style="align-self:stretch">${presentedBox(f, { bg: '#faf8f4', border: 'rgba(0,0,0,0.12)', dark: false, acc: accentOnLight() })}</div>
+          ${brandBarFor(true, true)}
+        </div>`, 'display:flex;flex-direction:column');
+    }
+
     // Preview of the "whole flyer on blurred photo" image (the real file is
     // drawn by renderSocialImage; this shows what it will look like).
     // The printed flyer's HTML with John's branding choice applied (Minimal
@@ -5668,7 +5842,7 @@
       const wide = fmt.w / fmt.h > 1.5;
       const f = socialListingFields();
       igCtx = { W: fmt.w, H: fmt.h, wide };
-      const b = { split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid }[style] || buildIgBold;
+      const b = { split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid, boarding: buildIgBoarding, card: buildIgCard, museum: buildIgMuseum, news: buildIgNews, blueprint: buildIgBlueprint, stamp: buildIgStamp }[style] || buildIgBold;
       return b(f, fmt.w, fmt.h, wide);
     }
 
@@ -6342,7 +6516,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SOCIAL_PREFS_KEY) || 'null');
       if (saved) {
-        if (['bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
+        if (['bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'boarding', 'card', 'museum', 'news', 'blueprint', 'stamp', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
         if (IG_FORMATS[saved.format]) state.igFormat = saved.format;
         else if (saved.format === 'landscape') state.igFormat = 'square';  // Landscape was retired
         if (saved.brand === 'minimal' || saved.brand === 'none') state.igBrand = saved.brand;   // the old 'full' is now minimal

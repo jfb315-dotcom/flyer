@@ -69,3 +69,7 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 ## Four structurally different post looks (1 Dec)
 - Full photo (info over a fade), Poster type (giant status type), Side by side (photos left, details right), Snapshots (tilted prints on paper). The original five all share one layout (photos on top, one info panel); John called them too similar. Old five kept; candidates to retire if he agrees.
 - Built with postBits/agentStack/standingPhotoAt; collage kind 'col'. Fit test: 96 combos (test25), photo area never under 136px.
+
+## Six printed designs rebuilt as posts (1 Dec)
+- Boarding pass, Trading card, Museum placard, Front page, Blueprint, Vintage poster, laid out natively at 4:5 and 1:1 (not the printed page shrunk). The printed pages are 1.4-1.75x as tall as wide; posts are 1.25 and 1.0, so Whole Flyer shrinks them to 80-97% (60% on a square).
+- Fit test 144 combos (test28); main photo never under 140px. Post looks total: 5 original + 4 structural + 6 printed-style + Whole flyer.
