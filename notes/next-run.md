@@ -86,3 +86,7 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 - Background row: 5 colors sampled from the main photo. Dark looks use a deep shade, light looks a pale tint; fades use the shade. state.bgTone, not saved.
 - Windy leaves: whirl centered, 12 loose leaves spread over the whole area.
 - Watch out: a new helper named hexToRgb shadowed the existing one and broke every text-contrast check; renamed toneRgb. Duplicate-function check: grep function names | sort | uniq -d.
+
+## Zoom out + pop-up buttons (1 Dec)
+- Listing photos zoom down to 50%; computeGeometry now returns maxX/maxY so a smaller-than-box photo slides inside it. The uncovered edge is the accent color (pan-container background). Realtor photo and logo still start at 100%.
+- Adjust photo buttons wrap on a phone; Done is its own full-width row (the inline flex:1 needs !important).

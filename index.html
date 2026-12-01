@@ -525,6 +525,9 @@
     .modal-content textarea { width: 100%; box-sizing: border-box; background: var(--bg-dark); color: var(--text); border: 1px solid var(--border); padding: 12px; font-size: 12px; border-radius: 8px; resize: none; margin-bottom: 16px; outline: none; }
     .modal-content textarea:focus { border-color: var(--accent); }
     .modal-btn-row { display: flex; gap: 10px; }
+    #pan-modal .modal-btn-row { flex-wrap: wrap; }
+    #pan-modal .modal-btn-row .btn { flex: 1 1 auto; }
+    #pan-modal #panDoneBtn { flex: 1 1 100% !important; }
 
     /* PAN/ZOOM EDITOR STAGE */
     .pan-stage-wrap { display: flex; justify-content: center; }
@@ -1251,7 +1254,7 @@
         </div>
       </div>
       <div class="form-group" style="margin-top: 14px;">
-        <label>Zoom: <span id="panZoomVal">100%</span></label>
+        <label>Zoom: <span id="panZoomVal">100%</span> <span style="font-weight:400;opacity:0.75">(below 100% fills the edge with your accent color)</span></label>
         <input type="range" id="panZoomSlider" min="1.0" max="3.0" step="0.01" value="1.0" />
       </div>
       <div class="modal-btn-row">
@@ -1556,19 +1559,23 @@
       const scale = baseScale * (zoom || 1);
       const scaledW = safeNW * scale;
       const scaledH = safeNH * scale;
-      const minX = Math.min(0, containerW - scaledW);
-      const minY = Math.min(0, containerH - scaledH);
-      return { scale, scaledW, scaledH, minX, minY };
+      // Above 100% the photo overhangs the box and slides between minX..0; below 100%
+      // (zoomed out) it is smaller than the box and slides between 0..maxX.
+      const minX = Math.min(0, containerW - scaledW), maxX = Math.max(0, containerW - scaledW);
+      const minY = Math.min(0, containerH - scaledH), maxY = Math.max(0, containerH - scaledH);
+      return { scale, scaledW, scaledH, minX, minY, maxX, maxY };
     }
     function clamp01(v) { return Math.min(1, Math.max(0, v)); }
     function pxFromRel(offset, geo) {
-      const x = geo.minX === 0 ? 0 : geo.minX + clamp01(offset.relX ?? 0.5) * (0 - geo.minX);
-      const y = geo.minY === 0 ? 0 : geo.minY + clamp01(offset.relY ?? 0.5) * (0 - geo.minY);
+      const spanX = (geo.maxX || 0) - geo.minX, spanY = (geo.maxY || 0) - geo.minY;
+      const x = spanX === 0 ? geo.minX : geo.minX + clamp01(offset.relX ?? 0.5) * spanX;
+      const y = spanY === 0 ? geo.minY : geo.minY + clamp01(offset.relY ?? 0.5) * spanY;
       return { x, y };
     }
     function relFromPx(x, y, geo) {
-      const relX = geo.minX === 0 ? 0.5 : clamp01((x - geo.minX) / (0 - geo.minX));
-      const relY = geo.minY === 0 ? 0.5 : clamp01((y - geo.minY) / (0 - geo.minY));
+      const spanX = (geo.maxX || 0) - geo.minX, spanY = (geo.maxY || 0) - geo.minY;
+      const relX = spanX === 0 ? 0.5 : clamp01((x - geo.minX) / spanX);
+      const relY = spanY === 0 ? 0.5 : clamp01((y - geo.minY) / spanY);
       return { relX, relY };
     }
     function applyGeometryToImg(img, geo, px) {
@@ -1634,7 +1641,7 @@
       // The main photo (slot 0) carries the chosen edge accent on every design.
       const accent = (photoIndex === 0 && withAccent !== false) ? (state.accents || []).map(photoAccentHTML).join('') : '';
       return `
-        <div class="pan-container" data-photoid="${photoId}" data-slotindex="${photoIndex}" style="height:${heightPx}px;width:100%;">
+        <div class="pan-container" data-photoid="${photoId}" data-slotindex="${photoIndex}" style="height:${heightPx}px;width:100%;background:${state.accent};">
           <img data-natural-pending="1" data-rel-x="${off.relX}" data-rel-y="${off.relY}" data-zoom="${off.zoom}" src="${imgSrc}" />
           ${accent}
           <div class="pan-edit-hint">${ICONS.edit} Reposition</div>
@@ -2893,6 +2900,8 @@
 
       const offset = getEditorOffsetObj();
       editorZoom = offset.zoom || 1;
+      $('#panZoomSlider').min = target.type === 'photo' ? '0.5' : '1.0';
+      stage.style.background = target.type === 'photo' ? state.accent : '';
       $('#panZoomSlider').value = editorZoom;
       $('#panZoomVal').textContent = Math.round(editorZoom * 100) + '%';
 
@@ -2949,8 +2958,8 @@
         editorStartX = e.clientX;
         editorStartY = e.clientY;
         const geo = computeGeometry(stage.clientWidth, stage.clientHeight, editorNatural.w, editorNatural.h, editorZoom);
-        editorPx.x = Math.min(0, Math.max(geo.minX, editorPx.x + dx));
-        editorPx.y = Math.min(0, Math.max(geo.minY, editorPx.y + dy));
+        editorPx.x = Math.min(geo.maxX, Math.max(geo.minX, editorPx.x + dx));
+        editorPx.y = Math.min(geo.maxY, Math.max(geo.minY, editorPx.y + dy));
         applyGeometryToImg(img, geo, editorPx);
       });
       const stopDrag = () => { editorDragging = false; };
@@ -2968,8 +2977,8 @@
         const relCenterY = oldGeo.scale ? (centerY - editorPx.y) / oldGeo.scale : 0.5;
         editorZoom = newZoom;
         const newGeo = computeGeometry(stage.clientWidth, stage.clientHeight, editorNatural.w, editorNatural.h, editorZoom);
-        editorPx.x = Math.min(0, Math.max(newGeo.minX, centerX - relCenterX * newGeo.scale));
-        editorPx.y = Math.min(0, Math.max(newGeo.minY, centerY - relCenterY * newGeo.scale));
+        editorPx.x = Math.min(newGeo.maxX, Math.max(newGeo.minX, centerX - relCenterX * newGeo.scale));
+        editorPx.y = Math.min(newGeo.maxY, Math.max(newGeo.minY, centerY - relCenterY * newGeo.scale));
         applyGeometryToImg(img, newGeo, editorPx);
       });
 
