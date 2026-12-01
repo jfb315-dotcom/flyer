@@ -1062,7 +1062,7 @@
           <div class="live-label">Design:</div>
           <div class="design-tools">
             <button type="button" id="btnBrowseDesigns" class="pill-btn" title="See every design as a preview with this listing's details">Browse all designs</button>
-            <button type="button" id="btnSurprise" class="pill-btn" title="Try a random design and accent color">Surprise me</button>
+            <button type="button" id="btnSurprise" class="pill-btn" title="Try a random look and accent color">Surprise me</button>
           </div>
           <div class="photo-select-pills" id="layoutPills" style="margin: 0;">
             <button type="button" class="layout-option-btn pill-btn active" data-layout="classic">Standard Print</button>
@@ -4799,7 +4799,22 @@
         setTimeout(() => { if (!toast.classList.contains('show')) toast.textContent = toast.dataset.defaultText; }, 450);
       }, ms || 2600);
     }
+    // On the Facebook & Instagram view, Surprise me changes the post look and color
+    // (the print layout names mean nothing there and don't change the post).
+    function surprisePost() {
+      const looks = POST_LOOKS.filter(l => l[0] !== state.igStyle);
+      const colors = surpriseAccents().filter(c => c.toLowerCase() !== String(state.accent).toLowerCase());
+      const look = looks[Math.floor(Math.random() * looks.length)];
+      state.igStyle = look[0];
+      setAccent(colors[Math.floor(Math.random() * colors.length)]);
+      state.designPicked = true;
+      saveSocialPrefs();
+      syncSocialButtons();
+      updatePreview();
+      showToast('Surprise! Trying the ' + look[1] + ' look in a new color. Hit Surprise me again for another.');
+    }
     function surpriseMe() {
+      if (socialView) { surprisePost(); return; }
       const layouts = LAYOUTS.filter(l => l.key !== state.layout);
       const colors = surpriseAccents().filter(c => c.toLowerCase() !== String(state.accent).toLowerCase());
       const layout = layouts[Math.floor(Math.random() * layouts.length)];
@@ -4812,14 +4827,8 @@
     $('#gallerySurpriseBtn').addEventListener('click', () => {
       closeDesignGallery();
       if (galleryMode !== 'post') { surpriseMe(); return; }
-      // post view: a random post look and a random accent
-      const looks = POST_LOOKS.map(l => l[0]).filter(k => k !== state.igStyle);
-      const colors = surpriseAccents().filter(c => c.toLowerCase() !== String(state.accent).toLowerCase());
-      state.igStyle = looks[Math.floor(Math.random() * looks.length)];
-      setAccent(colors[Math.floor(Math.random() * colors.length)]);
-      state.designPicked = true;
-      saveSocialPrefs();
-      if (!socialView) setSocialView(true); else { syncSocialButtons(); updatePreview(); }
+      if (!socialView) setSocialView(true);
+      surprisePost();
     });
 
     $('#customColorPicker').addEventListener('input', e => {

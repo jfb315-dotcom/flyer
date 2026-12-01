@@ -63,3 +63,6 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 ## Financing removed, brand bar compacted (1 Dec)
 - Financing section and every financing box/line are gone (financingLine() returns '').
 - Minimal branding on posts and the Whole Flyer footer is one small bar: tiny photo + 2 small lines (pre-approval, then site + both NMLS + EHO). No logo.
+
+## Surprise me (1 Dec)
+- On the Facebook & Instagram view, Surprise me now picks a random post look + color (toast names the look). It used to pick a hidden print layout, so only the banner color changed. Print view still picks a print layout.
