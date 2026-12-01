@@ -683,6 +683,22 @@
     .left-panel::-webkit-scrollbar { width: 4px; }
     .left-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
+    /* Desktop: the preview is always in view. The design controls scroll in the
+       left column; the preview sits pinned in the right column, scaled to fit
+       the screen height (--pane-h is set by fitDesktopPreview). */
+    @media (min-width: 1024px) {
+      .right-panel { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.25fr); align-items: start; }
+      .right-panel > * { grid-column: 1; min-width: 0; }
+      .right-panel > .preview-container {
+        grid-column: 2; grid-row: 1 / span 6; position: sticky; top: 0; align-self: start;
+        height: var(--pane-h, 720px); overflow: hidden; padding: 20px; align-items: center;
+        border-left: 1px solid var(--border);
+      }
+      .right-panel > .preview-export-bar { grid-column: 1 / -1; }
+      #flyer-stage { transform-origin: 50% 50%; }
+      .exporting #flyer-stage, .export-size #flyer-stage { transform: none !important; }
+    }
+
     @media (max-width: 900px) {
       .main { flex-direction: column; }
       .left-panel { width: 100%; height: 45vh; }
@@ -3245,6 +3261,7 @@
       }
       renderChecklist();
       saveToLocal();
+      if (typeof fitDesktopPreview === 'function') fitDesktopPreview();
       if (typeof renderSocialPreview === 'function') renderSocialPreview();
       scheduleMiniPreview();
     }
@@ -6198,8 +6215,10 @@
       const html = whole ? buildWholeFlyerPreviewHTML() : buildSocialPostHTML(state.igStyle, state.igFormat);
       // Fit the preview to the space available (phone width or the desktop pane).
       const avail = Math.max(240, $('.preview-container').clientWidth - 40);
-      const maxW = fmt.w > fmt.h ? 680 : 480;
-      const k = Math.min(1, Math.min(avail, maxW) / fmt.w) || 1;
+      const pinned = desktopPinned();
+      const maxW = pinned ? 9999 : (fmt.w > fmt.h ? 680 : 480);
+      const availH = pinned ? Math.max(240, $('.preview-container').clientHeight - 40) : Infinity;
+      const k = Math.min(1, Math.min(avail, maxW) / fmt.w, availH / fmt.h) || 1;
       wrap.style.width = Math.round(fmt.w * k) + 'px';
       wrap.style.height = Math.round(fmt.h * k) + 'px';
       inner.style.width = fmt.w + 'px';
@@ -6258,6 +6277,24 @@
         if (el) openPanEditor({ type: 'photo', photoId: el.dataset.photoid, aspect: boxAspect(el) });
       });
     })();
+    function desktopPinned() { return window.matchMedia('(min-width: 1024px)').matches; }
+    // Sets the pinned pane to the visible height of the right column (above the
+    // export bar) and shrinks the printed flyer to fit it. Exports never see the
+    // shrink: .exporting turns it off.
+    function fitDesktopPreview() {
+      const stage = $('#flyer-stage');
+      if (!desktopPinned()) { if (stage) stage.style.transform = ''; return; }
+      const rp = $('.right-panel'), bar = $('.preview-export-bar'), pane = $('.preview-container');
+      if (!rp || !pane) return;
+      const h = Math.max(320, rp.clientHeight - (bar ? bar.offsetHeight : 0));
+      document.documentElement.style.setProperty('--pane-h', h + 'px');
+      if (!stage || socialView || document.documentElement.classList.contains('exporting')) return;
+      const fl = $('#flyer');
+      const availW = pane.clientWidth - 40, availH = pane.clientHeight - 40;
+      const sc = Math.min(1, availW / (fl.offsetWidth || 1), availH / (fl.offsetHeight || 1));
+      stage.style.transform = sc < 0.999 ? `scale(${sc.toFixed(4)})` : '';
+    }
+    window.addEventListener('resize', () => { fitDesktopPreview(); if (socialView) renderSocialPreview(); });
     function boxAspect(el) {
       return el && el.clientWidth && el.clientHeight ? el.clientWidth / el.clientHeight : 0;
     }
@@ -6268,6 +6305,7 @@
       renderSocialPreview();
       // The flyer's photos were placed while it was hidden (0px wide); place them again.
       if (!on) renderPreviewImages($('#flyer'));
+      fitDesktopPreview();
       scheduleMiniPreview();
     }
     $$('.slb-view').forEach(b => b.addEventListener('click', () => setSocialView(b.dataset.view === 'social')));
@@ -6327,7 +6365,7 @@
     // triggered a recompute after the transition settled. Recomputing again
     // once the transition finishes fixes it without waiting on a click.
     $('#flyer').addEventListener('transitionend', (e) => {
-      if (e.propertyName === 'width') renderPreviewImages();
+      if (e.propertyName === 'width') { renderPreviewImages(); fitDesktopPreview(); }
     });
 
 

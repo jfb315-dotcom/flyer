@@ -95,3 +95,6 @@ Looks: Headline banner (hero plus a row of photos, deep slate), Color block (her
 - John: too hard to explain to realtors (a GIF looks like a still photo in Paint/Photos, plays only on Facebook, Instagram won't take it). Removed the Animate section, the GIF and still-frame downloads, the "Want to animate" button, the live preview canvas, the badge (SOLD! etc.) sync with the status banner, the inline GIF worker and assets/js/gif.js. isPhoneDevice() kept (sharing uses it). File went from 469 KB to 411 KB.
 - The still photo accents (snow, leaves, sunshine, sparkles, wind, beach grass) stay.
 - Sunset glow accent removed (kept Sunshine); saved listings that had it simply drop it.
+
+## Desktop: preview always in view (1 Dec)
+- At 1024px and wider the right panel is a grid: controls scroll in the left column, the preview is pinned (sticky) in the right column at --pane-h. fitDesktopPreview() sets --pane-h and scales #flyer-stage to fit; .exporting/.export-size turn the scale off, so exports are unchanged (checked: same pixel size at 1100-1920 wide). Post preview fits pane height too.
