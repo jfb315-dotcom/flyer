@@ -828,7 +828,7 @@
       <img class="hdr-logo" src="hms-logo.png" alt="Home Mortgage Solutions, LLC" />
       <div class="header-text">
         <h1>FlyerGen</h1>
-        <div class="provided">Provided by <strong>John Bischof</strong> &middot; <span class="nmls">NMLS #165831</span> <span class="mobile-hide">&middot; <button type="button" id="btnReplayTour" class="btn-link" title="Replay the quick walkthrough">Show me how this works</button></span></div>
+        <div class="provided">Provided by <strong>John Bischof</strong> &middot; <span class="nmls">NMLS 165831</span> <span class="mobile-hide">&middot; <button type="button" id="btnReplayTour" class="btn-link" title="Replay the quick walkthrough">Show me how this works</button></span></div>
       </div>
     </div>
   </header>
@@ -1880,8 +1880,8 @@
           <img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="${L.name}"
                style="width:30px;height:30px;flex-shrink:0" />
           <div style="flex:1;min-width:0;font-size:8px;color:${subColor};line-height:1.4">
-            <div style="font-size:8.5px;color:${labelAccent};font-weight:700;margin-bottom:1px">${L.company} &middot; NMLS #${L.companyNmls}</div>
-            <div><strong style="color:${nameColor}">${L.name}</strong>, ${L.title} &middot; NMLS #${L.nmls}</div>
+            <div style="font-size:8.5px;color:${labelAccent};font-weight:700;margin-bottom:1px">${L.company} &middot; NMLS ${L.companyNmls}</div>
+            <div><strong style="color:${nameColor}">${L.name}</strong>, ${L.title} &middot; NMLS ${L.nmls}</div>
             <div>Call or text ${L.phone} &middot; ${L.siteDisplay}</div>
             <div style="margin-top:2px">${ehoMark(dark ? '#d6d4d2' : '#4a453e', 9, 7.5)}</div>
           </div>
@@ -1904,7 +1904,7 @@
     // Both NMLS numbers and Equal Housing, led by a tiny photo of John and the logo.
     function complianceLine(color, fontPx, center) {
       const L = CONFIG.lender;
-      return `<div style="display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:${fontPx}px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:24px;height:24px;flex-shrink:0" /><img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" /><span style="white-space:nowrap">${L.company} NMLS #${L.companyNmls}</span><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span>${ehoMark(color, 9, fontPx)}</div>`;
+      return `<div style="display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:${fontPx}px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:24px;height:24px;flex-shrink:0" /><img src="${L.logoUrl}" alt="" style="height:18px;width:auto;flex-shrink:0;border-radius:2px" /><span style="white-space:nowrap">${L.company} NMLS ${L.companyNmls}</span><span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span>${ehoMark(color, 9, fontPx)}</div>`;
     }
     // John's site, always the last line.
     function siteLine(color, size, center) {
@@ -1919,7 +1919,7 @@
     // (pre-approval + site, then both NMLS numbers + Equal Housing). One block, no logo.
     function minimalBar(color, strong, acc, size, center) {
       const L = CONFIG.lender;
-      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. Call or text <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div><div style="font-size:${size - 3}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS #${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS #${L.companyNmls}</span>${ehoMark(color, 7, size - 3)}</div></div></div>`;
+      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. Call or text <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div><div style="font-size:${size - 3}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS ${L.companyNmls}</span>${ehoMark(color, 7, size - 3)}</div></div></div>`;
     }
     // Minimal branding on a flyer-sized surface (the Whole flyer post's footer).
     function socialCredit(dark, align) {
@@ -4935,8 +4935,8 @@
       if (agentPhone) text += `${agentPhone}\n`;
       if (agentEmail) text += `${agentEmail}\n`;
       if (coPhone) text += `${coName || 'Co-listing agent'}: ${coPhone}\n`;
-      text += `\nFinancing partner: ${L.name}, ${L.title} - NMLS #${L.nmls}\n`;
-      text += `${L.company} NMLS #${L.companyNmls} - ${L.phone} - ${L.email} - ${L.ehoLabel}\n`;
+      text += `\nFinancing partner: ${L.name}, ${L.title} - NMLS ${L.nmls}\n`;
+      text += `${L.company} NMLS ${L.companyNmls} - ${L.phone} - ${L.email} - ${L.ehoLabel}\n`;
       const fin = financingLine();
       if (fin) text += `Financing options to explore: ${fin}\n`;
       text += `Apply for financing: ${CONFIG.financingUrl}\n`;

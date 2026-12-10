@@ -3,7 +3,7 @@
   "short_name": "FlyerGen",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#345A6B",
   "theme_color": "#345A6B",
   "icons": [
