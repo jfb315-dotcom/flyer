@@ -821,6 +821,119 @@
     }
     .export-size .preview-container { overflow: hidden !important; }
     @media (min-width: 641px) { .mobile-only { display: none !important; } }
+
+    /* ===== Five easy steps (wizard) ===== */
+    body.wz {
+      --bg-dark: #F3F6F7; --bg-panel: #FFFFFF; --bg-card: #F3F6F7; --bg-stage: #DDE6EA;
+      --border: #C9D6DB; --text: #24404C; --text-muted: #4A6470; --accent-ui: #345A6B;
+      background: #F3F6F7; color: #24404C; font-size: 17px;
+    }
+    body.wz .header { background: #345A6B; }
+    body.wz .header-text .provided { color: #E6ECEF; }
+    body.wz .header-text .provided .nmls { color: #E0DA82; }
+    #wzBar { display: none; }
+    body.wz #wzBar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #345A6B; padding: 0 24px 14px; }
+    .wz-tab { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.45); background: transparent; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; }
+    .wz-tab.done { border-color: rgba(255,255,255,.85); }
+    .wz-tab.on { background: #E0DA82; color: #24404C; border-color: #E0DA82; }
+    .wz-tab:disabled { opacity: .7; cursor: default; }
+    .wz-progress { display: none; }
+    body.wz .left-panel > :not(#wizard) { display: none !important; }
+    body.wz .left-panel { width: 560px; padding: 0; background: #FFFFFF; border-right: 1px solid #C9D6DB; display: flex; flex-direction: column; }
+    #wizard { display: none; }
+    body.wz #wizard { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    .wz-body { flex: 1; overflow-y: auto; padding: 26px 30px 30px; }
+    .wz-step { display: none; }
+    .wz-step.on { display: block; }
+    .wz-step h2 { font-family: var(--font-head); font-weight: 800; font-size: 28px; line-height: 1.2; color: #24404C; margin: 0 0 6px; }
+    .wz-lead { font-size: 18px; color: #3E5A66; margin: 0 0 18px; line-height: 1.45; }
+    .wz-nav { display: flex; gap: 12px; padding: 14px 30px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #C9D6DB; background: #FFFFFF; }
+    .wz-back, .wz-next { min-height: 56px; border-radius: 999px; font-family: var(--font-head); font-size: 18px; cursor: pointer; margin: 0; }
+    .wz-back { flex: 0 0 120px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-weight: 700; }
+    .wz-next { flex: 1; border: 0; background: #E0DA82; color: #24404C; font-weight: 800; font-size: 19px; }
+    .wz-back[hidden] { display: none; }
+    .wz-kind { display: flex; align-items: center; gap: 16px; text-align: left; width: 100%; padding: 18px; margin: 0 0 14px; border-radius: 20px; border: 2px solid #C9D6DB; background: #fff; cursor: pointer; font-family: inherit; color: #24404C; }
+    .wz-kind.on { border: 3px solid #345A6B; box-shadow: 0 0 0 3px rgba(52,90,107,.15); }
+    .wz-kind-pic { flex: none; width: 76px; height: 96px; border-radius: 10px; }
+    .wz-kind-pic.flyer { background: #fff; border: 2px solid #C9D6DB; background-image: linear-gradient(#9FB6C0,#9FB6C0), linear-gradient(#C9D6DB,#C9D6DB), linear-gradient(#C9D6DB,#C9D6DB); background-size: 60px 40px, 50px 6px, 38px 6px; background-position: 6px 6px, 6px 56px, 6px 68px; background-repeat: no-repeat; }
+    .wz-kind-pic.post { background: #24404C; background-image: linear-gradient(#9FB6C0,#9FB6C0), linear-gradient(#E0DA82,#E0DA82); background-size: 56px 52px, 56px 14px; background-position: 10px 12px, 10px 66px; background-repeat: no-repeat; }
+    .wz-kind b { display: block; font-family: var(--font-head); font-size: 21px; }
+    .wz-kind span span { display: block; font-size: 17px; color: #3E5A66; margin-top: 4px; }
+    .wz-note { font-size: 16px; color: #3E5A66; line-height: 1.45; }
+    .wz-listing { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px solid #D3DDE1; }
+    .wz-listing button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
+    body.wz .section-title { color: #24404C; font-size: 18px; }
+    body.wz .section-title::after { background: #D3DDE1; }
+    body.wz label { font-size: 16px !important; color: #24404C; font-weight: 700; }
+    body.wz input[type="text"], body.wz input[type="tel"], body.wz input[type="email"], body.wz input[type="number"], body.wz select, body.wz textarea { background: #fff !important; color: #24404C !important; border: 2px solid #C9D6DB !important; font-size: 18px !important; min-height: 50px; border-radius: 12px !important; }
+    body.wz textarea { min-height: 96px; }
+    body.wz .section-hint, body.wz .char-count { font-size: 14px; color: #4A6470; }
+    body.wz .upload-zone { border: 2px dashed #345A6B; background: #F7FAFB; color: #345A6B; }
+    body.wz .portal-banner { background: #F3F6F7; color: #3E5A66; border-color: #C9D6DB; }
+    body.wz .pill-btn, body.wz .btn-secondary { color: #24404C; border-color: #345A6B; background: #fff; }
+    body.wz .pill-btn.active, body.wz .slb-opt.active { background: #345A6B; color: #fff; border-color: #345A6B; }
+    body.wz .btn-link { color: #345A6B; }
+    body.wz .realtor-toggle, body.wz #btnReplayTour, body.wz #btnReplayTourMobile { display: none !important; }
+    body.wz #wzListing #btnHomeScreen { flex: 1 1 100%; }
+    body.wz #wzListing > div { flex: 1 1 100%; }
+    body.wz #realtorSection > .section-title { display: none; }
+    /* Step 4: the looks, drawn with this listing */
+    .wz-looks .gallery-body { border-top: 0; padding-top: 0; overflow: visible; margin: 0; }
+    .wz-looks .gallery-section-label, .wz-looks .gallery-star { display: none !important; }
+    .wz-looks .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 1024px) { .wz-looks .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .wz-looks.few .gallery-card:nth-child(n+7) { display: none; }
+    .wz-looks .gallery-card { background: #fff; border: 2px solid #C9D6DB; }
+    .wz-looks .gallery-card.current { border: 4px solid #345A6B; box-shadow: none; }
+    .wz-looks .gallery-name { color: #24404C; font-size: 15px; font-weight: 700; }
+    .wz-more-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; }
+    .wz-more-row button { flex: 1 1 160px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
+    .wz-extras { display: none; margin-top: 16px; padding: 16px; border-radius: 16px; background: #F3F6F7; }
+    .wz-extras.open { display: block; }
+    body.wz .wz-extras .social-look-bar { display: block !important; position: static !important; background: transparent !important; padding: 0 !important; border: 0 !important; }
+    body.wz .wz-extras .live-label { color: #24404C; font-weight: 700; }
+    body.wz .wz-extras .slb-note { color: #4A6470; }
+    /* Step 5 */
+    .wz-brand { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #F3F6F7; font-size: 17px; font-weight: 700; cursor: pointer; margin: 0 0 16px; }
+    .wz-brand input { width: 28px; height: 28px; accent-color: #345A6B; flex: none; }
+    .wz-brand small { display: block; font-weight: 400; font-size: 15px; color: #4A6470; margin-top: 2px; }
+    body.wz .wz-export .preview-export-bar { position: static !important; display: flex !important; flex-direction: column; align-items: stretch; gap: 12px; background: transparent !important; padding: 0 !important; border: 0 !important; }
+    body.wz .wz-export .preview-export-bar .live-label, body.wz .wz-export .export-divider { display: none !important; }
+    body.wz .wz-export .preview-export-bar .pill-btn { min-height: 56px; font-size: 18px; font-family: var(--font-head); font-weight: 800; border-radius: 999px; background: #E0DA82; color: #24404C; border: 0; width: 100%; }
+    body.wz.wz-post #btnPdf2, body.wz.wz-flyer #btnSocial2, body.wz.wz-flyer #btnShare2 { display: none !important; }
+    body.wz .listing-bar { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #F3F6F7; border: 0; border-radius: 14px; padding: 12px 14px; margin: 0; }
+    body.wz .listing-bar-info { flex: 1 1 160px; min-width: 0; }
+    body.wz .listing-bar-label, body.wz .save-indicator { color: #4A6470; font-size: 14px; }
+    body.wz .listing-bar-name { color: #24404C; font-size: 17px; font-weight: 700; }
+    body.wz .listing-bar #btnMyListings { flex: 0 0 auto; width: auto; min-height: 48px; padding: 0 20px; margin: 0; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; }
+    body.wz .portal-banner strong { color: #24404C; }
+    body.wz .gallery-card.current .gallery-name { color: #24404C; }
+    body.wz .gallery-card-foot { border-top-color: #D3DDE1; }
+    .wz-again { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .wz-again button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
+    /* The preview side: only the flyer or post */
+    body.wz .right-panel > :not(.preview-container) { display: none !important; }
+    body.wz #previewJump, body.wz #miniPreview, body.wz #checklistSection, body.wz .post-options-bar > :not(.wz-keep) { display: none !important; }
+    @media (min-width: 1024px) {
+      body.wz .right-panel { display: block; background: #DDE6EA; }
+      body.wz .right-panel > .preview-container { position: sticky; top: 0; height: var(--pane-h, 720px); border-left: 0; display: flex; align-items: center; justify-content: center; }
+    }
+    @media (max-width: 1023px) {
+      body.wz .main { display: flex !important; flex-direction: column; height: auto; overflow: visible; }
+      body.wz .left-panel { width: 100%; height: auto; border-right: 0; overflow: visible; }
+      body.wz .wz-body { overflow: visible; padding: 20px 18px 24px; }
+      body.wz .wz-nav { position: sticky; bottom: 0; z-index: 30; padding-left: 18px; padding-right: 18px; }
+      body.wz .right-panel { display: none; height: auto; }
+      body.wz.wz-s5 .right-panel { display: block; order: -1; border-top: 0; background: #DDE6EA; }
+      body.wz.wz-s5 .preview-container { padding: 16px 0 6px; height: auto; }
+      body.wz #wzBar { padding: 0 14px 12px; }
+      body.wz .wz-tab { display: none; }
+      body.wz .wz-progress { display: block; flex: 1 1 100%; }
+      body.wz .wz-progress-txt { color: #fff; font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+      body.wz .wz-progress-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.25); }
+      body.wz .wz-progress-bar i { display: block; height: 8px; border-radius: 99px; background: #E0DA82; width: 20%; }
+      .wz-step h2 { font-size: 26px; }
+    }
   </style>
 </head>
 <body>
@@ -835,8 +948,64 @@
     </div>
   </header>
 
+
+  <nav id="wzBar" aria-label="Steps">
+    <button type="button" class="wz-tab" data-wz="1">1 What</button>
+    <button type="button" class="wz-tab" data-wz="2">2 The home</button>
+    <button type="button" class="wz-tab" data-wz="3">3 About you</button>
+    <button type="button" class="wz-tab" data-wz="4">4 Pick a look</button>
+    <button type="button" class="wz-tab" data-wz="5">5 Done</button>
+    <div class="wz-progress"><div class="wz-progress-txt" id="wzProgTxt">Step 1 of 5</div><div class="wz-progress-bar"><i id="wzProgBar"></i></div></div>
+  </nav>
   <div class="main">
     <aside class="left-panel">
+
+      <div id="wizard">
+        <div class="wz-body" id="wzBody">
+          <section class="wz-step" data-step="1">
+            <h2>What are you making today?</h2>
+            <p class="wz-lead">Tap one. You can make the other one after.</p>
+            <button type="button" class="wz-kind" data-kind="flyer"><span class="wz-kind-pic flyer" aria-hidden="true"></span><span><b>A printed flyer</b><span>For open houses and the front table. Prints on regular paper.</span></span></button>
+            <button type="button" class="wz-kind" data-kind="post"><span class="wz-kind-pic post" aria-hidden="true"></span><span><b>A Facebook or Instagram post</b><span>A picture sized for social media, ready to post.</span></span></button>
+            <p class="wz-note">Your name, photo and logo are saved on this device, so next time that step is already filled in.</p>
+            <div class="wz-listing" id="wzListing"></div>
+          </section>
+          <section class="wz-step" data-step="2">
+            <h2>Tell us about the home</h2>
+            <p class="wz-lead">Fill in what you have. Anything left blank is simply left off.</p>
+            <div id="wzHome"></div>
+          </section>
+          <section class="wz-step" data-step="3">
+            <h2>About you</h2>
+            <p class="wz-lead">This is saved on this device, so next time it is already filled in.</p>
+            <div id="wzYou"></div>
+          </section>
+          <section class="wz-step" data-step="4">
+            <h2>Pick a look</h2>
+            <p class="wz-lead" id="wzLookLead">Each one already shows your home. Tap the one you like.</p>
+            <div class="wz-looks few" id="wzLooks"></div>
+            <div class="wz-more-row">
+              <button type="button" id="wzMore">More looks</button>
+              <button type="button" id="wzExtrasBtn" aria-expanded="false">Colors &amp; extras</button>
+            </div>
+            <div class="wz-extras" id="wzExtras"></div>
+          </section>
+          <section class="wz-step" data-step="5">
+            <h2 id="wzDoneTitle">Your flyer is ready</h2>
+            <p class="wz-lead" id="wzDoneLead">Check it over, then save or share it.</p>
+            <label class="wz-brand wz-keep" id="wzBrandWrap"><input type="checkbox" id="wzBrand" checked><span><span id="wzBrandText">Include the pre-approval line</span><small id="wzBrandSmall">Your lender's name, NMLS numbers and Equal Housing Opportunity at the bottom.</small></span></label>
+            <div class="wz-export" id="wzExport"></div>
+            <div class="wz-again">
+              <button type="button" id="wzChange">Change something</button>
+              <button type="button" id="wzOther">Make the post too</button>
+            </div>
+          </section>
+        </div>
+        <div class="wz-nav">
+          <button type="button" class="wz-back" id="wzBack">Back</button>
+          <button type="button" class="wz-next" id="wzNext">Next</button>
+        </div>
+      </div>
       <!-- Desktop Shortcut -->
       <button id="btn-save-desktop" class="btn btn-secondary mobile-hide" style="border-color: var(--accent); color: var(--accent); margin-bottom: 12px;">Save app shortcut to desktop</button>
       <button type="button" id="btnHomeScreen" class="btn btn-secondary mobile-only" style="border-color: var(--accent); color: var(--accent); margin-bottom: 6px;">Add FlyerGen to your home screen</button>
@@ -4200,6 +4369,11 @@
       updatePreview();
     });
     $('#price').addEventListener('input', syncPriceSlider);
+    // Typed as plain digits (350000): show it as a price ($350,000) when they leave the box.
+    $('#price').addEventListener('blur', () => {
+      const v = $('#price').value.trim();
+      if (/^\$?\d[\d,]*$/.test(v)) { const n = Number(v.replace(/[$,]/g, '')); if (n > 0) { $('#price').value = '$' + n.toLocaleString('en-US'); $('#price').dispatchEvent(new Event('input', { bubbles: true })); $('#price').dispatchEvent(new Event('change', { bubbles: true })); } }
+    });
 
     // Sample text: tapping a box never leaves text to delete first. An empty
     // box only shows grey sample text (it disappears as you type); a box that
@@ -4813,6 +4987,7 @@
       renderGallery();
     }
     function closeDesignGallery() {
+      if (window.wzInline) { $('#gallery-modal').classList.remove('show'); if (window.wzMarkPicked) window.wzMarkPicked(); return; }
       $('#gallery-modal').classList.remove('show');
       // Free the 25 rendered thumbnails; they're rebuilt fresh on next open.
       $('#galleryBody').innerHTML = '';
@@ -6350,7 +6525,7 @@
     function fitDesktopPreview() {
       const stage = $('#flyer-stage');
       if (!desktopPinned()) { if (stage) stage.style.transform = ''; return; }
-      const rp = $('.right-panel'), bar = $('.preview-export-bar'), pane = $('.preview-container');
+      const rp = $('.right-panel'), bar = document.body.classList.contains('wz') ? null : $('.preview-export-bar'), pane = $('.preview-container');
       if (!rp || !pane) return;
       const h = Math.max(320, rp.clientHeight - (bar ? bar.offsetHeight : 0));
       document.documentElement.style.setProperty('--pane-h', h + 'px');
@@ -6749,8 +6924,7 @@
         try { if (localStorage.getItem(CHECKLIST_HIDDEN_KEY) === null) setChecklistHidden(true); } catch (e) { /* ignore */ }
         return;
       }
-      writeOnboardedFlag('pending');
-      startTour();
+      writeOnboardedFlag('1');
     }
 
     initPanEditorEvents();
@@ -6758,6 +6932,124 @@
     setRealtorCollapsed(window.matchMedia('(max-width: 640px)').matches && !!($('#agentName').value || '').trim());
     updatePreview();      // first paint; saving stays off until listings load
     initListings().then(maybeStartTour);
+
+    /* ===== Five easy steps ===== */
+    (function initSteps() {
+      document.body.classList.add('wz');
+      const move = (sel, into) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && into) into.appendChild(el); return el; };
+      move('.listing-bar', $('#wzListing'));
+      move('#btn-clear-form', $('#wzListing'));
+      ['#statusSection', '#detailsSection', '#photosSection'].forEach(id => move(id, $('#wzHome')));
+      move('#realtorSection', $('#wzYou'));
+      const titles = { statusSection: 'Banner on the photo', detailsSection: 'The home', photosSection: 'Photos' };
+      const addrLabel = $('#address') && $('#address').closest('.form-group') && $('#address').closest('.form-group').querySelector('label');
+      if (addrLabel) addrLabel.textContent = 'Address';
+      Object.keys(titles).forEach(id => { const t = document.querySelector('#' + id + ' .section-title'); if (t) t.textContent = titles[id]; });
+      $('#realtorSection').classList.remove('collapsed');
+      move('#galleryBody', $('#wzLooks'));
+      move('.social-look-bar', $('#wzExtras'));
+      move('.preview-export-bar', $('#wzExport'));
+      move('#btnHomeScreen', $('#wzListing'));
+      const em = $('#btnEmailLink'); if (em && em.parentElement) move(em.parentElement, $('#wzListing'));
+      $('#btn-clear-form').textContent = '+ Start a new listing';
+      $('#btn-clear-form').style.margin = '0';
+
+      let step = 1, kind = null, visited = 1;
+      try { const k = localStorage.getItem('flyergen_wz_kind'); if (k === 'flyer' || k === 'post') kind = k; } catch (e) {}
+      const isPost = () => kind === 'post';
+
+      function setKind(k) {
+        kind = k;
+        try { localStorage.setItem('flyergen_wz_kind', k); } catch (e) {}
+        $$('.wz-kind').forEach(b => { b.classList.toggle('on', b.dataset.kind === k); b.setAttribute('aria-pressed', b.dataset.kind === k ? 'true' : 'false'); });
+        if (isPost() && state.igStyle === 'flyer') { state.igStyle = 'bold'; saveSocialPrefs(); }
+        setSocialView(isPost());
+      }
+      $$('.wz-kind').forEach(b => b.addEventListener('click', () => { setKind(b.dataset.kind); go(2); }));
+
+      function buildLooks() {
+        window.wzInline = true;
+        galleryMode = isPost() ? 'post' : 'flyer';
+        galleryView = 'grid';
+        renderGallery();
+        window.wzMarkPicked();
+      }
+      window.wzMarkPicked = function () {
+        const cur = isPost() ? state.igStyle : state.layout;
+        $$('#wzLooks .gallery-card').forEach(c => c.classList.toggle('current', (c.dataset.look || c.dataset.layout) === cur));
+        if (desktopPinned()) { if (isPost()) renderSocialPreview(); else fitDesktopPreview(); }
+      };
+      $('#wzMore').addEventListener('click', () => {
+        const few = $('#wzLooks').classList.toggle('few');
+        $('#wzMore').textContent = few ? 'More looks' : 'Fewer looks';
+        if (!few) fitAllGalleryThumbs();
+      });
+      $('#wzExtrasBtn').addEventListener('click', () => {
+        const open = $('#wzExtras').classList.toggle('open');
+        $('#wzExtrasBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+        $('#wzExtrasBtn').textContent = open ? 'Hide colors & extras' : 'Colors & extras';
+      });
+
+      // Step 5: posts get one plain checkbox for the lender line; printed flyers always carry it.
+      const brand = $('#wzBrand');
+      brand.addEventListener('change', () => {
+        state.igBrand = brand.checked ? 'minimal' : 'none';
+        saveSocialPrefs(); syncSocialButtons(); renderSocialPreview();
+      });
+      function syncDone() {
+        const first = CONFIG.lender.first;
+        $('#btnPdf2').textContent = 'Download PDF to print or email';
+        $('#btnSocial2').textContent = 'Download the post image';
+        $('#btnShare2').textContent = 'Share or save the post';
+        $('#wzBrandWrap').style.display = isPost() ? '' : 'none';
+        brand.checked = state.igBrand !== 'none';
+        $('#wzBrandText').textContent = 'Include ' + first + '’s pre-approval line';
+        $('#wzBrandSmall').textContent = 'Unchecked, nothing about ' + first + ' or the lender appears on the post.';
+        $('#wzDoneTitle').textContent = isPost() ? 'Your post is ready' : 'Your flyer is ready';
+        $('#wzDoneLead').textContent = isPost() ? 'Check it over, then save it or share it to Facebook or Instagram.' : 'Check it over, then download the PDF to print or email.';
+        $('#wzOther').textContent = isPost() ? 'Make the printed flyer too' : 'Make the post too';
+      }
+      $('#wzChange').addEventListener('click', () => go(2));
+      $('#wzOther').addEventListener('click', () => { setKind(isPost() ? 'flyer' : 'post'); go(4); });
+
+      function go(n) {
+        if (n > 1 && !kind) { showToast('First, tap what you are making.'); n = 1; }
+        step = Math.max(1, Math.min(5, n));
+        visited = Math.max(visited, step);
+        $$('.wz-step').forEach(s => s.classList.toggle('on', +s.dataset.step === step));
+        $$('.wz-tab').forEach(t => {
+          const k = +t.dataset.wz;
+          t.classList.toggle('on', k === step);
+          t.classList.toggle('done', k < visited && k !== step);
+          t.disabled = k > visited && k !== step;
+          t.textContent = (k < visited && k !== step ? '✓ ' : '') + ['', '1 What', '2 The home', '3 About you', '4 Pick a look', '5 Done'][k];
+          if (k === step) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
+        });
+        $('#wzProgTxt').textContent = 'Step ' + step + ' of 5';
+        $('#wzProgBar').style.width = (step * 20) + '%';
+        document.body.classList.toggle('wz-s5', step === 5);
+        document.body.classList.toggle('wz-post', isPost());
+        document.body.classList.toggle('wz-flyer', !isPost());
+        $('#wzBack').hidden = step === 1;
+        $('#wzNext').hidden = step === 5;
+        $('#wzNext').textContent = step === 4 ? 'Next: see it' : 'Next';
+        $('#wzLookLead').textContent = isPost() ? 'Each look already shows your home. Tap the one you like.' : 'Each design already shows your home. Tap the one you like.';
+        if (step === 4) buildLooks(); else { window.wzInline = false; }
+        if (step === 5) { syncDone(); if (isPost()) renderSocialPreview(); else { updatePreview(); renderPreviewImages($('#flyer')); } }
+        [150, 600, 1500].forEach(ms => setTimeout(() => { fitDesktopPreview(); if (isPost()) renderSocialPreview(); }, ms));
+        $('#wzBody').scrollTop = 0;
+        if (!desktopPinned()) window.scrollTo(0, 0);
+        fitDesktopPreview();
+        if (isPost()) renderSocialPreview();
+      }
+      $('#wzNext').addEventListener('click', () => go(step + 1));
+      $('#wzBack').addEventListener('click', () => go(step - 1));
+      $$('.wz-tab').forEach(t => t.addEventListener('click', () => { if (!t.disabled) go(+t.dataset.wz); }));
+
+      if (kind) { $$('.wz-kind').forEach(b => b.classList.toggle('on', b.dataset.kind === kind)); setSocialView(isPost()); }
+      go(1);
+      window.wzGo = go;
+    })();
   </script>
 </body>
 </html>
