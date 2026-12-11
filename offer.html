@@ -8,6 +8,7 @@
   <link rel="icon" href="favicon.png?v=3" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" />
   <title>Offer Check | Home Mortgage Solutions, LLC</title>
+  <meta name="claude:search" content="A mortgage offer calculator for real estate agents at a showing. Enter the asking price and what the seller will give, and compare a price cut, a closing-cost credit, a permanent rate buydown and a 2-1 buydown by monthly payment and cash to close. Slate and gold mobile layout with a shareable summary image." />
   <script src="assets/js/offer-math.js"></script>
   <script src="assets/js/html2canvas.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,6 +87,9 @@
     .lender img.hs { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; }
     .lender .nm { font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--deep); }
     .lender a { color: var(--deep); font-weight: 600; }
+    #pv { position: fixed; inset: 0; background: rgba(20,36,43,0.85); display: none; z-index: 60; overflow: auto; padding: 16px; text-align: center; }
+    #pv img { max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 6px 30px rgba(0,0,0,0.4); }
+    #pv p { color: #fff; font-size: 14px; margin: 0 0 10px; }
     .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--deep); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 50; }
 
     /* Snapshot card drawn off screen for the image. */
@@ -202,6 +206,7 @@
 
   <div id="snap" aria-hidden="true"></div>
   <div class="toast" id="toast"></div>
+  <div id="pv" role="dialog" aria-label="Share image preview"><p>This is the image the buyer gets. Tap anywhere to close.</p><img id="pvImg" alt="Offer options image" /></div>
 
   <script>
   (function () {
@@ -393,6 +398,8 @@
       const canvas = await html2canvas(snap, { scale: 1, backgroundColor: '#ffffff', logging: false, useCORS: true });
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       const file = new File([blob], 'offer-options.png', { type: 'image/png' });
+      // Inside a preview frame (sharing and downloads are blocked there): show the image instead.
+      if (window.self !== window.top) { $('pvImg').src = URL.createObjectURL(blob); $('pv').style.display = 'block'; return; }
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ files: [file], title: 'Offer options' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
       }
@@ -439,6 +446,8 @@
     ['down', 'rate', 'tax', 'ins', 'hoa', 'cc', 'ppt', 'vaEx', 'y15', 'buyer', 'addr'].forEach(id => $(id).addEventListener('input', render));
     ['rName', 'rPhone', 'rCo'].forEach(id => $(id).addEventListener('change', saveRealtor));
     $('btnShare').addEventListener('click', () => share().catch(() => toast('Could not make the image. Try again.')));
+    $('pv').addEventListener('click', () => { $('pv').style.display = 'none'; });
+    if (window.self !== window.top) $('btnPrint').style.display = 'none';
     $('btnPrint').addEventListener('click', () => { saveRealtor(); window.print(); });
     document.querySelectorAll('input[inputmode]').forEach(el => el.addEventListener('focus', () => setTimeout(() => el.select(), 0)));
 
