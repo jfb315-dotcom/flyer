@@ -148,7 +148,7 @@
     input:focus, textarea:focus, select:focus {
       border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow);
     }
-    textarea { min-height: 80px; resize: vertical; }
+    textarea { min-height: 80px; resize: vertical; line-height: 1.45; }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
     /* UPLOAD ZONE */
@@ -918,6 +918,19 @@
     body.wz .gallery-card-foot { border-top-color: #D3DDE1; }
     .wz-new { display: block; width: 100%; margin-top: 16px; min-height: 52px; border-radius: 999px; border: 0; background: #345A6B; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 17px; cursor: pointer; }
     .wz-new-note { margin: 6px 4px 0; font-size: 13px; color: #5b6770; text-align: center; }
+    @keyframes wzPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,218,130,0); } 50% { box-shadow: 0 0 0 6px rgba(224,218,130,0.75); } }
+    #wzTouches:not([open]) { border: 2px solid #E0DA82; animation: wzPulse 1.6s ease-in-out 4; }
+    #wzTouches:not([open]) > summary::after { content: ' Tap to open'; font-weight: 600; font-size: 14px; color: #8F8830; }
+    @media (prefers-reduced-motion: reduce) { #wzTouches:not([open]) { animation: none; } }
+    .wz-brandnote { display: flex; gap: 14px; align-items: center; margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #F3F6F7; border: 1px solid #C9D6DB; }
+    .wz-brandnote p { margin: 0; font-size: 15px; line-height: 1.4; color: #24404C; }
+    .wz-bn-pics { display: flex; gap: 6px; flex: none; }
+    .wz-bn-pics span { position: relative; width: 30px; height: 38px; border-radius: 3px; background: #345A6B; overflow: hidden; }
+    .wz-bn-pics span i { position: absolute; left: 3px; right: 3px; top: 3px; height: 20px; background: #9FB7C2; }
+    .wz-bn-pics span b { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: #E0DA82; }
+    #brandCallout { display: none; position: absolute; left: calc(100% + 12px); bottom: 2px; width: 170px; padding: 8px 10px; border-radius: 10px; background: #fff; color: #24404C; font-size: 13px; line-height: 1.35; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
+    #brandCallout::before { content: ''; position: absolute; left: -7px; bottom: 12px; border: 7px solid transparent; border-left: 0; border-right-color: #fff; }
+    @media (min-width: 1000px) { body.wz.brand-on:not(.wz-s5):not(.wz-flyer) #brandCallout { display: block; } }
     .wz-again { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
     .wz-again button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
     /* The preview side: only the flyer or post */
@@ -993,6 +1006,7 @@
             <button type="button" class="wz-kind" data-kind="flyer"><span class="wz-kind-pic flyer" aria-hidden="true"></span><span><b>A printed flyer</b><span>For open houses and the front table. Prints on regular paper.</span></span></button>
             <button type="button" class="wz-kind" data-kind="post"><span class="wz-kind-pic post" aria-hidden="true"></span><span><b>A Facebook or Instagram post</b><span>A picture sized for social media, ready to post.</span></span></button>
             <p class="wz-note">Your name, photo and logo are saved on this device, so next time that step is already filled in.</p>
+            <div class="wz-brandnote" id="wzBrandNote"><div class="wz-bn-pics" aria-hidden="true"><span class="on"><i></i><b></b></span><span><i></i></span></div><p><strong>Good to know:</strong> <span id="wzBrandNoteText"></span></p></div>
             <div class="wz-listing" id="wzListing"></div>
           </section>
           <section class="wz-step" data-step="2">
@@ -1016,7 +1030,7 @@
           <section class="wz-step" data-step="5">
             <h2 id="wzDoneTitle">Your flyer is ready</h2>
             <p class="wz-lead" id="wzDoneLead">Check it over, then save or share it.</p>
-            <details class="wz-touches" id="wzTouches"><summary>Finishing touches <span>(optional)</span></summary><p class="wz-note" style="margin:8px 0 12px">Colors, leaves, sparkles and more. Watch the preview change as you tap.</p><div class="wz-extras open" id="wzExtras"></div></details>
+            <details class="wz-touches" id="wzTouches"><summary>Finishing touches: sparkles, colors and more <span>(optional)</span></summary><p class="wz-note" style="margin:8px 0 12px">Colors, leaves, sparkles and more. Watch the preview change as you tap.</p><div class="wz-extras open" id="wzExtras"></div></details>
             <label class="wz-brand wz-keep" id="wzBrandWrap"><input type="checkbox" id="wzBrand" checked><span><span id="wzBrandText">Include the pre-approval line</span><small id="wzBrandSmall">Your lender's name, NMLS numbers and Equal Housing Opportunity at the bottom.</small></span></label>
             <label class="wz-brand wz-keep" id="wzBackWrap"><input type="checkbox" id="wzBackPage" checked><span><span>Add a back page with more photos</span><small id="wzBackSmall">Prints on the back: your other photos big, the full description and every detail.</small></span></label>
             <div id="wzBackPrev" style="margin:0 0 16px"></div>
@@ -1365,7 +1379,7 @@
         <div id="flyer-stage" style="position:relative;display:inline-block;isolation:isolate">
           <div id="flyer"></div>
         </div>
-        <div id="socialPreviewWrap" style="display:none"><div id="socialPreview"></div></div>
+        <div id="socialPreviewWrap" style="display:none;position:relative"><div id="socialPreview"></div><div id="brandCallout"><strong>Optional:</strong> this pre-approval line can be turned off on the last step.</div></div>
       </div>
 
       <div class="post-options-bar">
@@ -2281,7 +2295,7 @@
       // Year built, lot and HOA appear only when filled in: no sample values on a real flyer.
       const yearBuilt = escapeHTML((($('#yearBuilt') || {}).value || '').trim());
       const lotSize = escapeHTML(lotText((($('#lotSize') || {}).value || '').trim()));
-      const hoa = escapeHTML((($('#hoa') || {}).value || '').trim());
+      const hoa = escapeHTML(hoaText((($('#hoa') || {}).value || '').trim()));
       const extrasLine = [yearBuilt && 'Year built ' + yearBuilt, lotSize && 'Lot ' + lotSize, hoa && 'HOA ' + hoa].join('|').split('|').filter(Boolean).join(' &nbsp;&middot;&nbsp; ');
       const estYear = yearBuilt ? ' &nbsp;&middot;&nbsp; Est. ' + yearBuilt : '';
       const shortDesc = val('shortDesc', 'Stunning open-concept home with modern updates, fully renovated kitchen, and fenced backyard.');
@@ -5243,7 +5257,7 @@
       if (v('address')) lines.push(v('address'));
       const facts = [v('beds') && `${v('beds')} Beds`, v('baths') && `${v('baths')} Baths`, v('sqft') && `${v('sqft')} Sq Ft`, v('lotSize') && lotText(v('lotSize'))].filter(Boolean);
       if (facts.length) lines.push(facts.join(' | '));
-      const more = [v('yearBuilt') && `Built ${v('yearBuilt')}`, v('hoa') && `HOA ${v('hoa')}`].filter(Boolean);
+      const more = [v('yearBuilt') && `Built ${v('yearBuilt')}`, v('hoa') && `HOA ${hoaText(v('hoa'))}`].filter(Boolean);
       if (more.length) lines.push(more.join(' | '));
       let text = lines.join('\n') + '\n\n';
       if (isSold) text += `Congratulations to the new homeowners! Thinking about making a move? Let's talk about what your home could sell for in today's market.\n\n`;
@@ -5453,7 +5467,7 @@
       });
       const gridRows = (cols === 2 && n % 2 === 1) ? rows + 0 : rows;
       const facts = [v('beds') && `${v('beds')} Beds`, v('baths') && `${v('baths')} Baths`, v('sqft') && `${v('sqft')} Sq Ft`,
-        v('lotSize') && escapeHTML(lotText(val('lotSize', ''))), v('yearBuilt') && `Built ${v('yearBuilt')}`, v('hoa') && `HOA ${v('hoa')}`].filter(Boolean);
+        v('lotSize') && escapeHTML(lotText(val('lotSize', ''))), v('yearBuilt') && `Built ${v('yearBuilt')}`, v('hoa') && `HOA ${hoaText(v('hoa'))}`].filter(Boolean);
       const desc = v('shortDesc');
       const web = v('agentWebsite').toLowerCase(), email = v('agentEmail').toLowerCase();
       const agentLines = [v('agentCompany'), fmtPhone(val('agentPhone', '')), email, web].filter(Boolean);
@@ -5747,7 +5761,7 @@
     function postMoreLine(color, justify) {
       const v = id => (($('#' + id) || {}).value || '').trim();
       const lot = v('lotSize'), lotShown = postAcres() ? '' : lotText(lot);
-      const parts = [lotShown && ('Lot ' + lotShown), v('yearBuilt') && ('Built ' + v('yearBuilt')), v('hoa') && ('HOA ' + v('hoa'))].filter(Boolean);
+      const parts = [lotShown && ('Lot ' + lotShown), v('yearBuilt') && ('Built ' + v('yearBuilt')), v('hoa') && ('HOA ' + hoaText(v('hoa')))].filter(Boolean);
       if (!parts.length) return '';
       return `<div style="margin-top:4px;font-size:${igCtx.H > 600 ? 12 : 11}px;color:${color};display:flex;justify-content:${justify || 'center'};text-align:${justify === 'flex-end' ? 'right' : justify === 'flex-start' ? 'left' : 'center'}">${escapeHTML(parts.join('  ·  '))}</div>`;
     }
@@ -5813,6 +5827,11 @@
     // The logo: in the info panel, to the right of the realtor. Its frame takes the
     // logo's own shape, so at 100% the whole logo shows; zoom in to crop it.
     // "0.52" or "10.2" becomes "0.52 Acres"; anything with words in it stays as typed.
+    // "50" becomes "$50"; anything with words or a $ stays as typed.
+    function hoaText(v) {
+      const t = String(v || '').trim();
+      return /^\d[\d,]*(\.\d+)?$/.test(t) ? '$' + t : t;
+    }
     function lotText(v) {
       const t = String(v || '').trim();
       const m = t.match(/^(\d*\.?\d+)\s*(ac|acre|acres)?\.?$/i);
@@ -6023,8 +6042,9 @@
     // Headline banner: a big headline and price tag on the photo, a row of photos beneath, deep slate panel.
     function buildIgBold(f, W, H) {
       const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
-      const pill = `<span style="display:inline-block;background:${fill};color:${ink};padding:${tall ? '9px 24px' : '7px 20px'};font-size:${tall ? 17 : 15}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.4)">Listed at ${f.price}</span>`;
-      const top = `<div style="position:absolute;top:0;left:0;right:0;z-index:6;padding:${tall ? '20px 22px 36px' : '14px 20px 28px'};background:linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.4) 62%, transparent 100%);text-align:center"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 42 : 34}px;font-weight:800;color:${A};text-shadow:0 2px 14px rgba(0,0,0,0.55);line-height:1.1">${exclaim(f.status || 'Just Listed')}</div><div style="margin-top:8px">${pill}</div></div>`;
+      // Kept small and see-through so the photo shows: no box, just a soft shade at the very top.
+      const pill = `<div style="margin-top:3px;font-size:${tall ? 14 : 13}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,0.7)">Listed at ${f.price}</div>`;
+      const top = `<div style="position:absolute;top:0;left:0;right:0;z-index:6;padding:${tall ? '12px 18px 22px' : '10px 16px 18px'};background:linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.18) 65%, transparent 100%);text-align:center"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 28 : 24}px;font-weight:800;color:${A};text-shadow:0 2px 10px rgba(0,0,0,0.6);line-height:1.1">${exclaim(f.status || 'Just Listed')}</div>${pill}</div>`;
       return igShell(W, H, bgDark('#24404C'), `
         <div style="${REGION}">${collage('strip')}${postAccentsHTML()}${top}${standingPhotoHTML()}</div>
         ${postPanel(f, { bg: bgDark('#24404C'), ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
@@ -6283,27 +6303,25 @@
       const tall = H > 600, A = accentOnLight(), sub = '#5b564e', ink = '#1c1a17';
       const lab = t => `<div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:${sub}">${t}</div>`;
       const fld = (t, v, sz) => `<div style="min-width:0">${lab(t)}<div style="font-size:${sz || 14}px;font-weight:700;color:${ink};line-height:1.2;overflow-wrap:anywhere">${v}</div></div>`;
-      const chip = f.statusText ? `<div><span style="display:inline-block;background:${A};color:${inkOn(A)};padding:5px 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800">${f.statusText}</span></div>` : '';
+      const chip = f.statusText ? `<div style="flex-shrink:0"><span style="display:inline-block;background:${A};color:${inkOn(A)};padding:4px 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:800">${f.statusText}</span></div>` : '';
       const stubW = tall ? 152 : 140;
       return igShell(W, H, bgDark('#24404C'), `
         <div class="ig-text" style="flex-shrink:0;display:flex;justify-content:space-between;padding:${tall ? '10px 22px' : '8px 20px'};font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,0.88)"><span>Now boarding</span><span>Boarding pass</span></div>
         ${photoRegionHTML('', 'strip')}
         <div class="ig-text" style="flex-shrink:0;background:#fff;display:flex;margin:0 14px;color:${ink}">
-          <div style="flex:1;min-width:0;padding:${tall ? '12px 14px' : '9px 12px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
-            <div style="display:flex;justify-content:space-between;gap:8px">${fld('From', 'On the market', 12)}${fld('To', 'Your new home', 12)}</div>
-            ${fld('Destination', f.address, tall ? 17 : 15)}
-            <div style="display:flex;gap:${postAcres() ? 14 : 20}px">${fld('Bedrooms', f.beds, 16)}${fld('Bathrooms', f.baths, 16)}${fld('Sq ft', f.sqft, 16)}${postAcres() ? fld('Acres', postAcres(), 16) : ''}</div>${postMoreLine(sub, 'flex-start')}
-            ${chip}
+          <div style="flex:1;min-width:0;padding:${tall ? '8px 12px' : '7px 10px'};display:flex;flex-direction:column;gap:${tall ? 5 : 4}px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">${fld('Destination', f.address, tall ? 15 : 14)}${chip}</div>
+            <div style="display:flex;gap:${postAcres() ? 12 : 16}px">${fld('Beds', f.beds, 13)}${fld('Baths', f.baths, 13)}${fld('Sq ft', f.sqft, 13)}${postAcres() ? fld('Acres', postAcres(), 13) : ''}</div>${postMoreLine(sub, 'flex-start')}
           </div>
           <div style="width:0;border-left:2px dashed #c9c4ba;margin:8px 0"></div>
-          <div style="width:${stubW}px;flex-shrink:0;padding:${tall ? '12px 14px' : '9px 12px'};display:flex;flex-direction:column;justify-content:space-between;gap:8px">
+          <div style="width:${stubW}px;flex-shrink:0;padding:${tall ? '8px 12px' : '7px 10px'};display:flex;flex-direction:column;justify-content:space-between;gap:5px">
             <div>${lab('Fare')}<div style="font-family:var(--font-serif);font-size:${Math.max(15, Math.min(tall ? 28 : 24, Math.floor((stubW - 28) / (0.62 * String(f.price).length))))}px;font-weight:800;color:${A};line-height:1.05;white-space:nowrap">${f.price}</div></div>
-            ${barcodeSVG(stubW - 28, tall ? 40 : 30, ink)}
+            ${barcodeSVG(stubW - 24, tall ? 24 : 20, ink)}
           </div>
         </div>
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 14px 10px' : '8px 14px 8px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px">
-          <div style="font-size:${tall ? 12.5 : 11.5}px;line-height:1.4;color:rgba(255,255,255,0.9)">${postDescription(f, tall ? 150 : 100)}</div>
-          ${presentedBox(f, { bg: '#faf8f4', border: 'rgba(0,0,0,0.12)', dark: false, acc: A })}
+          ${postDescription(f, tall ? 150 : 100) ? `<div style="font-size:${tall ? 12.5 : 11.5}px;line-height:1.4;color:rgba(255,255,255,0.9)">${postDescription(f, tall ? 150 : 100)}</div>` : ''}
+          <div style="display:flex;align-items:center;gap:14px;justify-content:space-between"><div style="flex:1;min-width:0">${igAgent(f, 0, 'left', true, accentOnDark())}</div>${logoBoxHTML({ maxW: tall ? 150 : 128, maxH: tall ? 62 : 52 })}</div>
           ${brandBarFor(true, false)}
         </div>`, 'display:flex;flex-direction:column');
     }
@@ -7292,6 +7310,7 @@
       // Step 5: posts get one plain checkbox for the lender line; printed flyers always carry it.
       const brand = $('#wzBrand');
       brand.addEventListener('change', () => {
+        setTimeout(syncBrandFlag, 0);
         state.igBrand = brand.checked ? 'minimal' : 'none';
         saveSocialPrefs(); syncSocialButtons(); renderSocialPreview();
       });
@@ -7345,7 +7364,11 @@
       });
       $('#wzOther').addEventListener('click', () => { setKind(isPost() ? 'flyer' : 'post'); go(4); });
 
+      // Lets the realtor know up front that the lender line on posts is optional.
+      function syncBrandFlag() { document.body.classList.toggle('brand-on', state.igBrand !== 'none'); }
+      $('#wzBrandNoteText').textContent = 'Facebook and Instagram posts include a small line at the bottom from ' + CONFIG.lender.first + ' (NMLS number and Equal Housing Opportunity). It is optional: you can turn it off on the last step. Printed flyers always include it.';
       function go(n) {
+        syncBrandFlag();
         if (n > 1 && !kind) { showToast('First, tap what you are making.'); n = 1; }
         step = Math.max(1, Math.min(5, n));
         visited = Math.max(visited, step);
