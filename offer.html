@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#345A6B" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="favicon.png?v=3" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" />
+  <title>Offer Check | Home Mortgage Solutions, LLC</title>
+  <script src="assets/js/offer-math.js"></script>
+  <script src="assets/js/html2canvas.min.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --slate: #345A6B; --deep: #24404C; --light-slate: #3B6577; --gold: #E0DA82;
+      --ink: #2E3A40; --pale: #EAF0F2; --line: #d5dfe3; --warn: #8a4b08; --warn-bg: #fff4e0;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body { margin: 0; font-family: 'Source Sans 3', system-ui, sans-serif; color: var(--ink); background: var(--pale); font-size: 16px; }
+    h1, h2, h3, .btn, .num, .seg button { font-family: 'Poppins', system-ui, sans-serif; }
+    header { background: var(--slate); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+    header img { height: 44px; width: auto; }
+    header .t { line-height: 1.2; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header h1 span { color: var(--gold); }
+    header .by { font-size: 13px; opacity: 0.9; }
+    main { max-width: 1120px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+    @media (min-width: 900px) { main { grid-template-columns: 380px 1fr; align-items: start; } .inputs { position: sticky; top: 14px; } }
+    .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 1px 3px rgba(36,64,76,0.12); }
+    label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+    label:first-child { margin-top: 0; }
+    .hint { font-weight: 400; color: #5b6b72; font-size: 13px; }
+    input[type=text], input[type=tel], input[type=number], input[inputmode] {
+      width: 100%; font-size: 18px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-family: inherit; color: var(--ink); background: #fff;
+    }
+    input.big { font-size: 26px; font-weight: 700; font-family: 'Poppins', sans-serif; }
+    input:focus { outline: 2px solid var(--slate); border-color: var(--slate); }
+    input[type=range] { width: 100%; height: 36px; accent-color: var(--deep); }
+    .give-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .give-row .num { font-size: 26px; font-weight: 800; color: var(--deep); }
+    .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--pale); padding: 4px; border-radius: 12px; }
+    .seg button { border: 0; background: transparent; padding: 10px 4px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--deep); cursor: pointer; }
+    .seg button.on { background: var(--deep); color: #fff; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+    summary { cursor: pointer; font-weight: 600; color: var(--deep); padding: 6px 0; }
+    .check { display: flex; gap: 8px; align-items: center; font-weight: 400; font-size: 14px; margin-top: 10px; }
+    .check input { width: 20px; height: 20px; }
+    .rate-note { font-size: 13px; color: #5b6b72; margin-top: 4px; }
+    .rate-note.stale { color: var(--warn); font-weight: 600; }
+
+    .baseline { background: var(--deep); color: #fff; border-radius: 14px; padding: 14px 16px; }
+    .baseline .lbl { font-size: 14px; opacity: 0.85; }
+    .baseline .vals { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 4px; }
+    .baseline .v { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 22px; }
+    .baseline .v small { font-family: 'Source Sans 3', sans-serif; font-weight: 400; font-size: 13px; opacity: 0.85; display: block; }
+    .opts { display: grid; gap: 12px; }
+    @media (min-width: 620px) { .opts { grid-template-columns: 1fr 1fr; } }
+    .opt { position: relative; border: 2px solid transparent; }
+    .opt h3 { margin: 0 0 2px; font-size: 17px; color: var(--deep); }
+    .opt .sub { font-size: 13px; color: #5b6b72; min-height: 18px; }
+    .opt .row { display: flex; gap: 16px; margin-top: 10px; }
+    .opt .big { font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 26px; color: var(--deep); line-height: 1.1; }
+    .opt .cap { font-size: 12px; color: #5b6b72; }
+    .opt .delta { font-size: 14px; margin-top: 2px; font-weight: 600; }
+    .delta.good { color: #1f6b3a; } .delta.zero { color: #5b6b72; font-weight: 400; }
+    .opt .foot { font-size: 13px; color: #5b6b72; margin-top: 10px; border-top: 1px solid var(--pale); padding-top: 8px; }
+    .opt .warn { font-size: 13px; background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 6px 8px; margin-top: 8px; }
+    .badges { position: absolute; top: -10px; right: 12px; display: flex; gap: 4px; }
+    .badge { background: var(--gold); color: var(--deep); font-size: 11px; font-weight: 700; font-family: 'Poppins', sans-serif; border-radius: 999px; padding: 3px 9px; }
+    .opt.best { border-color: var(--gold); }
+    .yrs { font-size: 13px; margin-top: 6px; }
+    .yrs b { font-family: 'Poppins', sans-serif; }
+
+    .share h2 { font-size: 17px; margin: 0 0 4px; color: var(--deep); }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .btn { border: 0; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn.gold { background: var(--gold); color: var(--deep); }
+    .btn.outline { background: #fff; color: var(--deep); border: 2px solid var(--deep); }
+    .fine { font-size: 12px; color: #5b6b72; line-height: 1.45; }
+    .lender { display: flex; gap: 12px; align-items: center; }
+    .lender img.hs { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; }
+    .lender .nm { font-family: 'Poppins', sans-serif; font-weight: 700; color: var(--deep); }
+    .lender a { color: var(--deep); font-weight: 600; }
+    .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--deep); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 50; }
+
+    /* Snapshot card drawn off screen for the image. */
+    #snap { position: fixed; left: -2000px; top: 0; width: 1080px; background: #fff; font-size: 26px; color: var(--ink); }
+    #snap .sh { background: var(--slate); color: #fff; padding: 34px 48px; display: flex; justify-content: space-between; align-items: center; }
+    #snap .sh h2 { margin: 0; font-size: 44px; }
+    #snap .sh h2 span { color: var(--gold); }
+    #snap .sh .sub { font-size: 24px; opacity: 0.9; margin-top: 6px; }
+    #snap .sb { padding: 30px 48px; }
+    #snap table { width: 100%; border-collapse: collapse; }
+    #snap th { text-align: left; font-family: 'Poppins', sans-serif; font-size: 22px; color: #5b6b72; font-weight: 600; padding: 10px 8px; border-bottom: 2px solid var(--line); }
+    #snap td { padding: 18px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    #snap td.n { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 32px; color: var(--deep); white-space: nowrap; }
+    #snap td .s { display: block; font-size: 20px; color: #5b6b72; font-weight: 400; font-family: 'Source Sans 3', sans-serif; }
+    #snap .who { display: flex; justify-content: space-between; gap: 24px; padding: 26px 48px; background: var(--pale); }
+    #snap .who .p { display: flex; gap: 16px; align-items: center; }
+    #snap .who img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+    #snap .who b { font-family: 'Poppins', sans-serif; color: var(--deep); }
+    #snap .fine { font-size: 18px; padding: 20px 48px 30px; }
+
+    @media print {
+      @page { size: letter; margin: 0.5in; }
+      body { background: #fff; font-size: 12px; }
+      header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      main { display: block; padding: 0; }
+      .inputs, .share .btns, .share .rf, .no-print, .toast { display: none !important; }
+      .card { box-shadow: none; border: 1px solid var(--line); padding: 10px; }
+      .opts { grid-template-columns: 1fr 1fr; }
+      .baseline, .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-only { display: block !important; }
+      .opt { break-inside: avoid; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="hms-logo.png" alt="Home Mortgage Solutions, LLC" />
+    <div class="t">
+      <h1>Offer <span>check</span></h1>
+      <div class="by">Price cut or seller credit? Provided by <strong id="hLo">John Bischof</strong></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card inputs" aria-label="The numbers">
+      <label for="price">Asking price</label>
+      <input id="price" class="big" inputmode="numeric" autocomplete="off" value="$350,000" />
+
+      <label for="give">What the seller gives <span class="hint">(price cut or credit)</span></label>
+      <div class="give-row"><span class="num" id="giveOut">$10,000</span><input id="giveNum" inputmode="numeric" style="max-width:140px;font-size:16px" aria-label="Amount the seller gives" /></div>
+      <input id="give" type="range" min="0" max="30000" step="500" value="10000" />
+
+      <label>Loan type</label>
+      <div class="seg" id="type" role="radiogroup">
+        <button type="button" data-v="conv" class="on">Conv</button>
+        <button type="button" data-v="fha">FHA</button>
+        <button type="button" data-v="va">VA</button>
+        <button type="button" data-v="usda">USDA</button>
+      </div>
+
+      <div class="two">
+        <div><label for="down">Down payment %</label><input id="down" inputmode="decimal" value="5" /></div>
+        <div><label for="rate">Rate %</label><input id="rate" inputmode="decimal" /></div>
+      </div>
+      <div class="rate-note" id="rateNote"></div>
+
+      <label for="tax">Property taxes per year <span class="hint">(from the listing sheet)</span></label>
+      <input id="tax" inputmode="numeric" />
+
+      <details>
+        <summary>More (insurance, HOA, closing costs)</summary>
+        <div class="two">
+          <div><label for="ins">Insurance per year</label><input id="ins" inputmode="numeric" /></div>
+          <div><label for="hoa">HOA per month</label><input id="hoa" inputmode="numeric" value="$0" /></div>
+        </div>
+        <label for="cc">Buyer's closing costs and prepaids <span class="hint">(estimate)</span></label>
+        <input id="cc" inputmode="numeric" />
+        <label for="ppt">Rate drop per point <span class="hint">(ask your lender; changes daily)</span></label>
+        <input id="ppt" inputmode="decimal" />
+        <label class="check" id="vaExRow" style="display:none"><input type="checkbox" id="vaEx" /> Exempt from the VA funding fee</label>
+        <label class="check"><input type="checkbox" id="y15" /> 15-year loan</label>
+      </details>
+    </section>
+
+    <section style="display:grid;gap:14px">
+      <div class="print-only"><h2 style="margin:0 0 6px;color:var(--deep)" id="printTitle">Offer strategy worksheet</h2></div>
+      <div class="baseline" id="baseline"></div>
+      <div class="opts" id="opts"></div>
+
+      <div class="card share">
+        <h2>Send it to your buyer</h2>
+        <div class="fine rf">Your details go on the image next to the lender's. Saved on this phone only.</div>
+        <div class="rf">
+          <div class="two">
+            <div><label for="buyer">Buyer first name <span class="hint">(optional)</span></label><input id="buyer" type="text" autocomplete="off" /></div>
+            <div><label for="addr">Address <span class="hint">(optional)</span></label><input id="addr" type="text" autocomplete="off" /></div>
+          </div>
+          <div class="two">
+            <div><label for="rName">Your name</label><input id="rName" type="text" autocomplete="name" /></div>
+            <div><label for="rPhone">Your phone</label><input id="rPhone" type="tel" autocomplete="tel" /></div>
+          </div>
+          <label for="rCo">Brokerage</label><input id="rCo" type="text" autocomplete="organization" />
+        </div>
+        <div class="btns">
+          <button class="btn gold" id="btnShare" type="button">Share image with buyer</button>
+          <button class="btn outline" id="btnPrint" type="button">Print worksheet</button>
+        </div>
+        <div style="margin-top:16px" class="lender" id="lenderBox"></div>
+        <p class="fine" id="disc"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="snap" aria-hidden="true"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    /* ============================================================
+       LOAN OFFICER SETTINGS. Update RATES whenever pricing moves.
+       These are placeholder rates until set: the page warns realtors
+       when the date below is more than 7 days old.
+       A link can override them: offer.html?lo=dw&rate=6.375
+       ============================================================ */
+    const RATES = { asOf: '2026-12-11', conv: 6.5, fha: 6.25, va: 6.25, usda: 6.25 };
+    const RATE_DROP_PER_POINT = 0.25;   // rate drop for 1 discount point
+    const CLOSING_COST_PCT = 3;         // buyer closing costs + prepaids, % of price
+    const TAX_PCT = 0.6;                // starting guess until the listing sheet number is typed
+    const INS_PCT = 0.45;
+
+    // Cell numbers are never written out in this file: they are joined from pieces.
+    const LOS = {
+      jb: { name: 'John Bischof', title: 'Senior Mortgage Lender', nmls: '165831', site: 'john.hmsloan.com', photo: 'john-headshot.png',
+            phone: ['423', '505', '9811'], canText: true, states: ['TN'] },
+      dw: { name: 'Darrell Whitaker', title: 'Owner and Mortgage Specialist', nmls: '168727', site: 'darrell.hmsloan.com', photo: 'darrell-headshot.png',
+            phone: ['423', '505', '1376'], canText: true, states: ['TN', 'GA'] },
+      kb: { name: 'Kristie Bruce', title: 'Mortgage Specialist', nmls: '163760', site: 'kristie.hmsloan.com', photo: 'kristie-headshot.png',
+            phone: ['423', '339', '8086'], ext: '4', canText: false, states: ['TN'] }
+    };
+    const COMPANY = 'Home Mortgage Solutions, LLC', COMPANY_NMLS = '168687';
+    const q = new URLSearchParams(location.search);
+    const LO_KEY = (() => {
+      let k = (q.get('lo') || '').toLowerCase();
+      try { if (LOS[k]) localStorage.setItem('flyerLo', k); else k = localStorage.getItem('flyerLo') || ''; } catch (e) {}
+      return LOS[k] ? k : 'jb';
+    })();
+    const LO = LOS[LO_KEY];
+    const loPhone = LO.phone.join('-') + (LO.ext ? ' ext. ' + LO.ext : '');
+    const loTel = 'tel:+1' + LO.phone.join('') + (LO.ext ? ',' + LO.ext : '');
+    const urlRate = parseFloat(q.get('rate'));
+
+    const $ = id => document.getElementById(id);
+    const money = n => (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
+    const num = v => { const n = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; };
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtPct = n => (Math.round(n * 1000) / 1000).toString();
+
+    let type = 'conv';
+    const edited = {};   // fields the realtor typed, so price changes don't overwrite them
+    const DEF_DOWN = { conv: 5, fha: 3.5, va: 0, usda: 0 };
+
+    function rateFor(t) { return isFinite(urlRate) && urlRate > 0 ? urlRate : RATES[t]; }
+
+    function setMoney(el, n) { el.value = money(n); }
+    function autoFill() {
+      const P = num($('price').value);
+      if (!edited.tax) setMoney($('tax'), P * TAX_PCT / 100);
+      if (!edited.ins) setMoney($('ins'), P * INS_PCT / 100);
+      if (!edited.cc) setMoney($('cc'), P * CLOSING_COST_PCT / 100);
+    }
+
+    function rateNote() {
+      const as = new Date(RATES.asOf + 'T12:00:00');
+      const days = (Date.now() - as.getTime()) / 864e5;
+      const nice = as.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const el = $('rateNote');
+      if (isFinite(urlRate) && urlRate > 0) { el.className = 'rate-note'; el.textContent = 'Rate from ' + LO.name.split(' ')[0] + '’s link.'; return; }
+      const stale = days > 7;
+      el.className = 'rate-note' + (stale ? ' stale' : '');
+      el.textContent = stale ? 'Sample rate set ' + nice + '. Rates move daily: get today’s from ' + LO.name.split(' ')[0] + ' before showing a buyer.'
+                             : 'Sample rate as of ' + nice + '. Not a quote; rates move daily.';
+    }
+
+    function state() {
+      return {
+        price: num($('price').value), give: num($('give').value), type,
+        downPct: Math.min(100, num($('down').value)), rate: num($('rate').value), years: $('y15').checked ? 15 : 30,
+        taxYearly: num($('tax').value), insYearly: num($('ins').value), hoaMonthly: num($('hoa').value),
+        closingCosts: num($('cc').value), vaExempt: $('vaEx').checked,
+        rateDropPerPoint: num($('ppt').value), maxPoints: 4
+      };
+    }
+
+    function delta(base, v, unit) {
+      const d = base - v;
+      if (Math.abs(d) < 0.5) return '<div class="delta zero">Same as full price</div>';
+      return '<div class="delta ' + (d > 0 ? 'good' : '') + '">' + money(Math.abs(d)) + (d > 0 ? ' less' : ' more') + unit + '</div>';
+    }
+
+    let last = null;
+    function render() {
+      const s = state();
+      if (!s.price) return;
+      const r = OfferMath.compare(s);
+      last = { s, r };
+      const B = r.base;
+      $('giveOut').textContent = money(s.give);
+      $('baseline').innerHTML = '<div class="lbl">At full price, nothing from the seller</div><div class="vals">' +
+        '<div class="v">' + money(B.pay.total) + '<small>per month (est.)</small></div>' +
+        '<div class="v">' + money(B.cash) + '<small>cash to close (est.)</small></div>' +
+        '<div class="v">' + fmtPct(s.rate) + '%<small>rate used</small></div></div>';
+
+      const lims = l => l === Infinity || l == null ? '' : money(l);
+      const program = OfferMath.PROGRAMS[type].label;
+      const cards = [
+        { k: 'cut', t: 'Price cut', sub: 'Price drops to ' + money(r.cut.price),
+          foot: 'Also lowers the price the appraisal has to meet. Seller’s net is the same as a credit.', o: r.cut },
+        { k: 'credit', t: 'Credit toward closing costs', sub: money(r.credit.used) + ' of the buyer’s closing costs paid',
+          foot: 'Keeps cash in the buyer’s pocket. The payment stays the same.', o: r.credit,
+          warn: r.credit.lost > 0.5 ? (r.credit.overLimit && r.credit.limit !== Infinity
+                ? program + ' caps seller credit at ' + lims(r.credit.limit) + ' here. ' + money(r.credit.lost) + ' would go unused.'
+                : 'Credit is more than the closing costs. ' + money(r.credit.lost) + ' can’t come back as cash: use it on the rate instead.') : '' },
+        { k: 'points', t: 'Buy the rate down (for good)', sub: (Math.round(r.points.points * 100) / 100) + ' points: rate ' + fmtPct(r.points.rate) + '%',
+          foot: 'Lowers the payment for the life of the loan.' + (r.points.used - r.points.pointsCost > 0.5 ? ' ' + money(r.points.used - r.points.pointsCost) + ' left over goes to closing costs.' : ''), o: r.points,
+          warn: (r.points.overLimit ? program + ' caps this at ' + lims(r.points.limit) + '. ' : '') + (r.points.lost > 0.5 ? money(r.points.lost) + ' would go unused.' : '') },
+        { k: 'temp', t: '2-1 buydown (temporary)', sub: r.temp.fits ? 'Costs ' + money(r.temp.cost) + ' of the credit' : 'Needs ' + money(r.temp.cost) + ' from the seller',
+          foot: 'Lower payment for 2 years, then the full payment. The buyer still qualifies at the full rate.' + (r.temp.fits && r.temp.used - r.temp.cost > 0.5 ? ' ' + money(r.temp.used - r.temp.cost) + ' left over goes to closing costs.' : ''), o: r.temp,
+          warn: (!r.temp.fits ? 'Not enough to pay for a 2-1 buydown at this price. ' : '') + (r.temp.overLimit ? program + ' caps this at ' + lims(r.temp.limit) + '.' : '') }
+      ];
+      const minPay = Math.min(...cards.map(c => c.o.pay.total));
+      const minCash = Math.min(...cards.map(c => c.o.cash));
+      $('opts').innerHTML = cards.map(c => {
+        const o = c.o, badges = [];
+        if (s.give > 0 && o.pay.total - minPay < 0.5 && B.pay.total - o.pay.total > 0.5) badges.push('Lowest payment');
+        if (s.give > 0 && o.cash - minCash < 0.5 && B.cash - o.cash > 0.5) badges.push('Least cash to close');
+        const yrs = c.k === 'temp' && o.fits ? '<div class="yrs">Year 1: <b>' + money(o.year1) + '</b> &middot; Year 2: <b>' + money(o.year2) + '</b> &middot; Year 3 on: <b>' + money(o.pay.total) + '</b></div>' : '';
+        return '<div class="card opt' + (badges.length ? ' best' : '') + '">' +
+          (badges.length ? '<div class="badges">' + badges.map(b => '<span class="badge">' + b + '</span>').join('') + '</div>' : '') +
+          '<h3>' + c.t + '</h3><div class="sub">' + c.sub + '</div>' +
+          '<div class="row"><div><div class="big">' + money(c.k === 'temp' && o.fits ? o.year1 : o.pay.total) + '</div><div class="cap">' + (c.k === 'temp' && o.fits ? 'per month, year 1' : 'per month') + '</div>' +
+          delta(B.pay.total, c.k === 'temp' && o.fits ? o.year1 : o.pay.total, '/mo') + '</div>' +
+          '<div><div class="big">' + money(o.cash) + '</div><div class="cap">cash to close</div>' + delta(B.cash, o.cash, '') + '</div></div>' +
+          yrs + (c.warn ? '<div class="warn">' + c.warn + '</div>' : '') + '<div class="foot">' + c.foot + '</div></div>';
+      }).join('');
+      $('disc').innerHTML = disclaimer(s, r);
+      const addr = $('addr').value.trim(), buyer = $('buyer').value.trim();
+      $('printTitle').textContent = 'Offer strategy worksheet' + (buyer ? ' for ' + buyer : '') + (addr ? ', ' + addr : '');
+      $('vaExRow').style.display = type === 'va' ? 'flex' : 'none';
+    }
+
+    function disclaimer(s, r) {
+      const L0 = OfferMath.loanFor(s.price, s);
+      return 'Estimates only, for one buyer’s offer discussion. Not a loan offer, a Loan Estimate, a rate lock or an approval, and not for advertising or posting. ' +
+        'Assumes a ' + s.years + '-year fixed ' + OfferMath.PROGRAMS[s.type].label + ' loan of about ' + money(L0.loan) + ' at ' + fmtPct(s.rate) + '% with ' + fmtPct(s.downPct) + '% (' + money(L0.down) + ') down at full price' +
+        (L0.loan > L0.base + 0.5 ? ', upfront program fee financed' : '') + '. ' +
+        'Monthly figures include principal, interest, estimated taxes, insurance' + (L0.miMonthly > 0 ? ', mortgage insurance' : '') + (s.hoaMonthly ? ', HOA' : '') + '. ' +
+        'APR will be higher than the rate and is not shown. Points assume ' + fmtPct(s.rateDropPerPoint) + '% per point; actual pricing varies daily. ' +
+        'Seller credit limits depend on loan type and appraisal. Payment and closing costs depend on credit, property and final terms. ' +
+        LO.name + ', NMLS ' + LO.nmls + '. ' + COMPANY + ', NMLS ' + COMPANY_NMLS + '. Equal Housing Opportunity.';
+    }
+
+    function lenderBox() {
+      $('lenderBox').innerHTML = '<img class="hs" src="' + LO.photo + '" alt="" /><div><div class="nm">' + LO.name + '</div>' +
+        '<div class="fine" style="font-size:13px">' + LO.title + ', NMLS ' + LO.nmls + '<br>' + COMPANY + ', NMLS ' + COMPANY_NMLS + '</div>' +
+        '<div style="font-size:14px;margin-top:2px"><a href="' + loTel + '">' + (LO.canText ? 'Call or text ' : 'Call ') + loPhone + '</a> &middot; <a href="https://' + LO.site + '/">' + LO.site + '</a></div></div>';
+      $('hLo').textContent = LO.name;
+    }
+
+    // ---------- share image ----------
+    function snapHtml() {
+      const { s, r } = last;
+      const buyer = $('buyer').value.trim(), addr = $('addr').value.trim();
+      const rName = $('rName').value.trim(), rPhone = $('rPhone').value.trim(), rCo = $('rCo').value.trim();
+      const row = (t, sub, pay, cash) => '<tr><td><b style="font-family:Poppins">' + t + '</b><span class="s">' + sub + '</span></td><td class="n">' + pay + '</td><td class="n">' + cash + '</td></tr>';
+      const B = r.base;
+      const rows = [
+        row('Full price', 'Nothing from the seller', money(B.pay.total), money(B.cash)),
+        row('Price cut', 'Price ' + money(r.cut.price), money(r.cut.pay.total), money(r.cut.cash)),
+        row('Closing-cost credit', money(r.credit.used) + ' toward closing' + (r.credit.lost > 0.5 ? ' (' + money(r.credit.lost) + ' unused)' : ''), money(r.credit.pay.total), money(r.credit.cash)),
+        row('Rate buydown', (Math.round(r.points.points * 100) / 100) + ' points, rate ' + fmtPct(r.points.rate) + '%' + (r.points.lost > 0.5 ? ' (' + money(r.points.lost) + ' unused)' : ''), money(r.points.pay.total), money(r.points.cash)),
+        r.temp.fits ? row('2-1 buydown', 'Year 1, then ' + money(r.temp.year2) + ' year 2, ' + money(r.temp.pay.total) + ' after', money(r.temp.year1), money(r.temp.cash)) : ''
+      ].join('');
+      const realtor = rName ? '<div class="p"><div><b>' + esc(rName) + '</b><br>' + esc(rCo) + (rPhone ? '<br>' + esc(rPhone) : '') + '</div></div>' : '<div></div>';
+      return '<div class="sh"><div><h2>Offer <span>options</span></h2><div class="sub">' +
+        esc(buyer ? 'For ' + buyer : 'For you') + (addr ? ' &middot; ' + esc(addr) : '') + ' &middot; asking ' + money(s.price) + ' &middot; seller gives ' + money(s.give) + '</div></div>' +
+        '<img src="hms-logo.png" style="height:84px" alt="" /></div>' +
+        '<div class="sb"><table><tr><th>Option</th><th>Per month (est.)</th><th>Cash to close (est.)</th></tr>' + rows + '</table></div>' +
+        '<div class="who">' + realtor + '<div class="p"><img src="' + LO.photo + '" alt="" /><div><b>' + LO.name + '</b><br>' + LO.title + ', NMLS ' + LO.nmls + '<br>' + COMPANY + ', NMLS ' + COMPANY_NMLS + '<br>' +
+        (LO.canText ? 'Call or text ' : 'Call ') + loPhone + ' &middot; ' + LO.site + '</div></div></div>' +
+        '<div class="fine">' + disclaimer(s, r) + '</div>';
+    }
+
+    function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => el.style.display = 'none', 3200); }
+
+    async function share() {
+      if (!last) return;
+      if (!window.html2canvas) { toast('Still loading. Try again in a second.'); return; }
+      saveRealtor();
+      const snap = $('snap');
+      snap.innerHTML = snapHtml();
+      await Promise.all([...snap.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(res => { i.onload = i.onerror = res; })));
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const canvas = await html2canvas(snap, { scale: 1, backgroundColor: '#ffffff', logging: false, useCORS: true });
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      const file = new File([blob], 'offer-options.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Offer options' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'offer-options.png'; document.body.appendChild(a); a.click(); a.remove();
+      toast('Image saved. Text or email it to your buyer.');
+    }
+
+    // ---------- realtor details, kept on this device ----------
+    const RKEY = 'offerCheckRealtor';
+    function saveRealtor() { try { localStorage.setItem(RKEY, JSON.stringify({ n: $('rName').value, p: $('rPhone').value, c: $('rCo').value })); } catch (e) {} }
+    function loadRealtor() {
+      try {
+        const d = JSON.parse(localStorage.getItem(RKEY) || 'null');
+        if (!d) { try { const f = JSON.parse(localStorage.getItem('flyergen_profile_v1') || 'null'); if (f) { $('rName').value = f.agentName || ''; $('rPhone').value = f.agentPhone || ''; $('rCo').value = f.agentCompany || ''; } } catch (e) {} return; }
+        $('rName').value = d.n || ''; $('rPhone').value = d.p || ''; $('rCo').value = d.c || '';
+      } catch (e) {}
+    }
+
+    // ---------- wiring ----------
+    function setType(t) {
+      type = t;
+      document.querySelectorAll('#type button').forEach(b => b.classList.toggle('on', b.dataset.v === t));
+      if (!edited.down) $('down').value = DEF_DOWN[t];
+      if (!edited.rate) $('rate').value = rateFor(t);
+      render();
+    }
+    document.querySelectorAll('#type button').forEach(b => b.addEventListener('click', () => setType(b.dataset.v)));
+
+    ['tax', 'ins', 'cc', 'down', 'rate'].forEach(id => $(id).addEventListener('input', () => { edited[id] = true; }));
+    ['price', 'tax', 'ins', 'hoa', 'cc', 'giveNum'].forEach(id => $(id).addEventListener('blur', () => { const el = $(id); if (el.value.trim()) setMoney(el, num(el.value)); }));
+    $('price').addEventListener('input', () => {
+      const P = num($('price').value);
+      const max = Math.max(10000, Math.ceil(P * 0.09 / 1000) * 1000);
+      $('give').max = max;
+      autoFill(); render();
+    });
+    $('give').addEventListener('input', () => { $('giveNum').value = ''; render(); });
+    $('giveNum').addEventListener('input', () => {
+      const v = num($('giveNum').value);
+      if (v > num($('give').max)) $('give').max = Math.ceil(v / 1000) * 1000;
+      $('give').value = v; render();
+    });
+    ['down', 'rate', 'tax', 'ins', 'hoa', 'cc', 'ppt', 'vaEx', 'y15', 'buyer', 'addr'].forEach(id => $(id).addEventListener('input', render));
+    ['rName', 'rPhone', 'rCo'].forEach(id => $(id).addEventListener('change', saveRealtor));
+    $('btnShare').addEventListener('click', () => share().catch(() => toast('Could not make the image. Try again.')));
+    $('btnPrint').addEventListener('click', () => { saveRealtor(); window.print(); });
+    document.querySelectorAll('input[inputmode]').forEach(el => el.addEventListener('focus', () => setTimeout(() => el.select(), 0)));
+
+    $('ppt').value = RATE_DROP_PER_POINT;
+    loadRealtor(); lenderBox(); rateNote(); autoFill();
+    setType('conv');
+  })();
+  </script>
+</body>
+</html>
