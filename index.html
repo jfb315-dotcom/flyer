@@ -464,6 +464,8 @@
     /* Text on the post looks paints above the beach grass (z 5); the panel
        colors behind the text stay below it, like the grass is in the scene. */
     .ig-text > * { position: relative; z-index: 6; }
+    #social-stage.text-only * { visibility: hidden; }
+    #social-stage.text-only .ig-text > *, #social-stage.text-only .ig-text > * * { visibility: visible; }
     .photo-accent > * { position: absolute; }
     .photo-accent svg { display: block; width: 100%; height: 100%; }
     .fin-options { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1799,7 +1801,17 @@
     function agentLogoTag(dark) {
       if (!state.agentLogo) return '';
       // Sized to roughly match the headshot's height (94px) alongside it.
-      return `<img src="${state.agentLogo}" style="max-height:120px;max-width:180px;object-fit:contain;flex-shrink:0" alt="Logo" />`;
+      return flyerLogoBox(120, 180);
+    }
+    // The realtor's logo on a printed flyer: a frame in the logo's own shape
+    // that fits inside maxH x maxW, so it can be tapped to pan and zoom.
+    function flyerLogoBox(maxH, maxW) {
+      if (!state.agentLogo) return '';
+      const asp = Math.min(4, Math.max(0.6, state.agentLogoAspect || 2));
+      let h = maxH, w = h * asp;
+      if (w > maxW) { w = maxW; h = w / asp; }
+      const off = state.logoOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
+      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;height:${Math.round(h)}px;flex-shrink:0`);
     }
 
     // Standard Print's hero photo grows to fill unused vertical space when the
@@ -2059,7 +2071,7 @@
               ${ph ? `<div style="font-size:12px;font-weight:700;color:${nameColor};white-space:nowrap;margin-top:2px">${ph}</div>` : ''}
             </div>
           </div>`;
-        const logo = state.agentLogo ? `<img src="${state.agentLogo}" style="max-height:88px;max-width:144px;object-fit:contain;flex-shrink:0" alt="Logo" />` : '';
+        const logo = flyerLogoBox(88, 144);
         return `
         <div data-protect="1" style="background:${bg};border:1px solid ${border};padding:10px 12px;border-radius:4px">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px">
@@ -2156,7 +2168,7 @@
     // (pre-approval + site, then both NMLS numbers + Equal Housing). One block, no logo.
     function minimalBar(color, strong, acc, size, center) {
       const L = CONFIG.lender;
-      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. ${L.callVerb} <strong style="color:${strong};white-space:nowrap">${L.phone}</strong></div><div style="font-size:${size - 3}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS ${L.companyNmls}</span>${ehoMark(color, 7, size - 3)}</div></div></div>`;
+      return `<div data-protect="1" data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. ${L.callVerb} <strong style="color:${strong};white-space:nowrap">${L.phone}</strong></div><div style="font-size:${size - 3}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS ${L.companyNmls}</span>${ehoMark(color, 7, size - 3)}</div></div></div>`;
     }
     // Minimal branding on a flyer-sized surface (the Whole flyer post's footer).
     function socialCredit(dark, align) {
@@ -3356,6 +3368,9 @@
           openPanEditor({ type: 'agent', aspect: boxAspect(box) });
         });
       });
+      flyer.querySelectorAll('.placed-box[data-target="logo"]').forEach(box => {
+        box.addEventListener('click', () => openPanEditor({ type: 'logo', aspect: boxAspect(box) }));
+      });
       flyer.querySelectorAll('.co-agent-box').forEach(box => {
         box.addEventListener('click', () => openPanEditor({ type: 'coagent', aspect: boxAspect(box) }));
       });
@@ -4004,6 +4019,10 @@
       currentListingPersisted = false;
       lastSavedAt = null;
       setSaveStatus('unsaved');
+      // Each new listing starts with John's branding on.
+      state.igBrand = 'minimal';
+      const wb = document.getElementById('wzBrand'); if (wb) wb.checked = true;
+      try { syncSocialButtons(); renderSocialPreview(); } catch (e) {}
     }
 
     async function initListings() {
@@ -4467,6 +4486,15 @@
       setTimeout(() => {
         const wrap = $('#socialPreviewWrap');
         if (wrap && !document.body.classList.contains('wz')) scrollIntoPanel(wrap);
+        if (!socialView) {
+          // Printed flyer: the preview may be tucked away on this step, so just check the picture loads.
+          const src = target === 'logo' ? state.agentLogo : state.agentPhoto;
+          const im = new Image();
+          im.onload = () => showToast(message, 3400);
+          im.onerror = () => showToast('That was saved but could not be drawn on the flyer. Try a smaller picture.', 5200);
+          im.src = src;
+          return;
+        }
         const box = $(`#socialPreview [data-target="${target}"]`);
         const img = box && box.querySelector('img');
         const ok = img && img.complete && img.naturalWidth > 0 && box.getBoundingClientRect().width > 4;
@@ -4540,7 +4568,8 @@
       }
       syncPhotoUI();
       if (typeof syncSocialButtons === 'function') syncSocialButtons();
-      if (!socialView && typeof setSocialView === 'function') setSocialView(true);
+      // In the step-by-step flow the realtor already chose post or printed flyer; don't switch.
+      if (!socialView && !document.body.classList.contains('wz') && typeof setSocialView === 'function') setSocialView(true);
       updatePreview();
       revealPlaced('agent', cutPhoto ? 'Photo added. It has no background, so it stands on the post. Tap it to pan and zoom.' : 'Photo added. Tap it to pan and zoom.');
     });
@@ -4553,7 +4582,7 @@
       if (state.agentLogo) prev.src = state.agentLogo;
       $('#clearLogoBtn').style.display = state.agentLogo ? 'inline' : 'none';
       $('#btnLogoUpload').textContent = state.agentLogo ? 'Replace logo' : 'Upload logo';
-      $('#logoNote').textContent = state.agentLogo ? 'It sits next to your name. Tap it on the post to pan and zoom.' : 'Add your company logo. It goes next to your name on the post.';
+      $('#logoNote').textContent = state.agentLogo ? 'It sits next to your name. Tap it on the preview to pan and zoom.' : 'Add your company logo. It goes next to your name.';
     }
     $('#btnLogoUpload').addEventListener('click', () => $('#agentLogoInput').click());
     $('#agentLogoInput').addEventListener('change', async e => {
@@ -4574,7 +4603,8 @@
       }
       syncLogoUI();
       if (typeof syncSocialButtons === 'function') syncSocialButtons();
-      if (!socialView && typeof setSocialView === 'function') setSocialView(true);
+      // In the step-by-step flow the realtor already chose post or printed flyer; don't switch.
+      if (!socialView && !document.body.classList.contains('wz') && typeof setSocialView === 'function') setSocialView(true);
       updatePreview();
       revealPlaced('logo', 'Logo added. Tap it to pan and zoom.');
     });
@@ -5742,7 +5772,7 @@
       const subSize = tall ? 14 : 13;
       const phoneSize = tall ? 18 : 16;
       return `
-        <div style="display:flex;align-items:center;gap:${tall ? 16 : 13}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};align-self:${align === 'center' ? 'center' : 'stretch'}">
+        <div data-protect="1" style="display:flex;align-items:center;gap:${tall ? 16 : 13}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};align-self:${align === 'center' ? 'center' : 'stretch'}">
           ${headshotShowing() ? agentCutoutHTML(photo, !light, accC) : ''}
           <div style="min-width:0;text-align:left;line-height:1.2">
             <div style="font-family:var(--font-serif);font-size:${nameSize}px;font-weight:800;line-height:1.1;color:${nameColor};overflow-wrap:anywhere;max-height:2.25em;overflow:hidden">${f.agentName}</div>
@@ -6247,7 +6277,22 @@
       try {
         await waitForImages(stage, 4000);
         await settleImages(stage);
-        return await html2canvas(stage, { scale: igOutSize(formatKey).scale, useCORS: true, backgroundColor: '#000000', logging: false, width: fmt.w, height: fmt.h });
+        const opts = { scale: igOutSize(formatKey).scale, useCORS: true, backgroundColor: '#000000', logging: false, width: fmt.w, height: fmt.h };
+        const out = await html2canvas(stage, opts);
+        if (stage.querySelector('.beach-grass')) {
+          // html2canvas paints the grass over the text. Paint the text, realtor
+          // photo, logo and lender line again on top so the download matches the preview.
+          stage.classList.add('text-only');
+          try {
+            const top = await html2canvas(stage, Object.assign({}, opts, { backgroundColor: null, onclone: doc => {
+              const st = doc.getElementById('social-stage');
+              st.style.background = 'transparent';
+              st.querySelectorAll('*').forEach(el => { if (!el.closest('.ig-text > *')) { el.style.background = 'transparent'; el.style.boxShadow = 'none'; el.style.borderColor = 'transparent'; } });
+            } }));
+            out.getContext('2d').drawImage(top, 0, 0);
+          } finally { stage.classList.remove('text-only'); }
+        }
+        return out;
       } finally {
         stage.style.display = 'none';
         stage.innerHTML = '';
@@ -6288,7 +6333,7 @@
         const fit = Math.min(SOCIAL_W * 0.86 / sr.width, SOCIAL_H * 0.9 / sr.height);
         const ox = (SOCIAL_W - sr.width * fit) / 2, oy = (SOCIAL_H - sr.height * fit) / 2;
         const fr = footEl ? footEl.getBoundingClientRect() : null;
-        const protectRects = Array.from(stage.querySelectorAll('[data-lender-footer], [data-protect]')).map(b => b.getBoundingClientRect());
+        const protectRects = Array.from(stage.querySelectorAll('[data-lender-footer], [data-protect], .placed-box[data-target="logo"]')).map(b => b.getBoundingClientRect());
         const out = await renderSocialImage(stage);
         const ctx = out.getContext('2d');
         const drawClear = (img, x, y, w, h, rects) => {
@@ -6404,7 +6449,7 @@
         if (['bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'full1', 'duo', 'trio', 'quad', 'boarding', 'card', 'museum', 'news', 'blueprint', 'stamp', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
         if (IG_FORMATS[saved.format]) state.igFormat = saved.format;
         else if (saved.format === 'landscape') state.igFormat = 'square';  // Landscape was retired
-        if (saved.brand === 'minimal' || saved.brand === 'none') state.igBrand = saved.brand;   // the old 'full' is now minimal
+        // John's branding always starts on; a realtor removes it per post, and that choice isn't remembered.
       }
     } catch (e) { /* storage blocked: defaults are fine */ }
     function saveSocialPrefs() {
@@ -6492,7 +6537,7 @@
           // cutout photo is cut away wherever it would cover it.
           // The grass also stays behind the realtor box and the financing box.
           inner.querySelectorAll('.beach-grass').forEach(layer => {
-            const boxes = Array.from(card.querySelectorAll('[data-lender-footer], [data-protect]'));
+            const boxes = Array.from(card.querySelectorAll('[data-lender-footer], [data-protect], .placed-box[data-target="logo"]'));
             if (!boxes.length) return;
             const lr = layer.getBoundingClientRect();
             const px = v => (v / k).toFixed(1) + 'px';
