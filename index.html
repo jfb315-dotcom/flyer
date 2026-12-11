@@ -1018,6 +1018,8 @@
             <p class="wz-lead" id="wzDoneLead">Check it over, then save or share it.</p>
             <details class="wz-touches" id="wzTouches"><summary>Finishing touches <span>(optional)</span></summary><p class="wz-note" style="margin:8px 0 12px">Colors, leaves, sparkles and more. Watch the preview change as you tap.</p><div class="wz-extras open" id="wzExtras"></div></details>
             <label class="wz-brand wz-keep" id="wzBrandWrap"><input type="checkbox" id="wzBrand" checked><span><span id="wzBrandText">Include the pre-approval line</span><small id="wzBrandSmall">Your lender's name, NMLS numbers and Equal Housing Opportunity at the bottom.</small></span></label>
+            <label class="wz-brand wz-keep" id="wzBackWrap"><input type="checkbox" id="wzBackPage" checked><span><span>Add a back page with more photos</span><small id="wzBackSmall">Prints on the back: your other photos big, the full description and every detail.</small></span></label>
+            <div id="wzBackPrev" style="margin:0 0 16px"></div>
             <div class="wz-export" id="wzExport"></div>
             <button type="button" class="wz-new" id="wzNew">Done? Start a new listing</button>
             <p class="wz-note wz-new-note">This one is saved in My listings. Your name, photo and logo carry over.</p>
@@ -5388,6 +5390,81 @@
 
     // Rasterizes the live #flyer onto a US Letter page of `pdf` (0.5" margins,
     // scaled to fit, centered) and adds real clickable link regions.
+
+    /* ---------- Back page ("More photos") ----------
+       Printed flyers can carry a second page for the back: the other photos big,
+       the full description and every detail, the realtor, and the lender line.
+       Letter shape (8.5 x 11), built at 640 px wide like the full-page flyer. */
+    function backPhotoList() {
+      const out = [];
+      for (let i = 1; i < Math.min(state.photos.length, 9); i++) out.push(getPhotoSrc(i));
+      return out;
+    }
+    function backPageAvailable() { return backPhotoList().length > 0; }
+    function backPageHTML() {
+      const W = 640, H = Math.round(640 * 11 / 8.5);
+      const v = id => escapeHTML((val(id, '') || '').trim());
+      // header band in the flyer's color, deepened so white text always reads
+      const A = accentOnLight(), ink = '#ffffff';
+      const photos = backPhotoList(), n = photos.length;
+      const status = statusValue() || '';
+      // photo grid: rows x cols chosen so every photo stays big
+      const grids = { 1: [1, 1], 2: [2, 1], 3: [3, 1], 4: [2, 2], 5: [3, 2], 6: [3, 2], 7: [4, 2], 8: [4, 2] };
+      const [rows, cols] = grids[n] || [1, 1];
+      let cells = '';
+      photos.forEach((src, i) => {
+        // with 3, 5 or 7 photos the first one spans the full width
+        const span = (cols === 2 && n % 2 === 1 && i === 0) ? 'grid-column:1 / span 2;' : '';
+        cells += `<div style="${span}position:relative;overflow:hidden;background:#ddd"><img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" /></div>`;
+      });
+      const gridRows = (cols === 2 && n % 2 === 1) ? rows + 0 : rows;
+      const facts = [v('beds') && `${v('beds')} Beds`, v('baths') && `${v('baths')} Baths`, v('sqft') && `${v('sqft')} Sq Ft`,
+        v('lotSize') && escapeHTML(lotText(val('lotSize', ''))), v('yearBuilt') && `Built ${v('yearBuilt')}`, v('hoa') && `HOA ${v('hoa')}`].filter(Boolean);
+      const desc = v('shortDesc');
+      const web = v('agentWebsite').toLowerCase(), email = v('agentEmail').toLowerCase();
+      const agentLines = [v('agentCompany'), fmtPhone(val('agentPhone', '')), email, web].filter(Boolean);
+      const head = state.agentPhoto ? `<img src="${state.agentPhoto}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;flex-shrink:0;border:3px solid ${A}" />` : '';
+      const logo = state.agentLogo ? `<img src="${state.agentLogo}" alt="Logo" style="max-height:64px;max-width:150px;object-fit:contain;flex-shrink:0" />` : '';
+      return `<div class="back-page" style="width:${W}px;height:${H}px;background:#fff;display:flex;flex-direction:column;font-family:var(--font-flyer);color:#1c1a17;overflow:hidden">
+        <div style="background:${A};color:${ink};padding:14px 22px;display:flex;align-items:baseline;justify-content:space-between;gap:14px">
+          <div style="min-width:0">${status ? `<div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800;opacity:.85">${escapeHTML(status)}</div>` : ''}
+            <div style="font-family:var(--font-serif);font-size:24px;font-weight:800;line-height:1.15;overflow-wrap:anywhere">${v('address') || 'Address'}</div></div>
+          <div style="font-family:var(--font-serif);font-size:26px;font-weight:800;white-space:nowrap">${v('price')}</div>
+        </div>
+        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${gridRows},1fr);gap:6px;padding:12px 16px 0">${cells}</div>
+        <div style="padding:12px 22px 0">
+          ${facts.length ? `<div style="font-size:14px;font-weight:700;color:${accentOnLight()};text-align:center">${facts.join('  &middot;  ')}</div>` : ''}
+          ${desc ? `<div style="font-size:13px;line-height:1.5;color:#3d3a35;margin-top:6px;text-align:center">${desc}</div>` : ''}
+        </div>
+        <div style="margin:12px 22px 0;padding:12px 14px;border:1px solid #e2ddd4;border-radius:10px;display:flex;align-items:center;gap:14px">
+          ${head}
+          <div style="flex:1;min-width:0;line-height:1.3">
+            <div style="font-family:var(--font-serif);font-size:20px;font-weight:800">${v('agentName') || 'Your Name'}</div>
+            <div style="font-size:12.5px;color:#4a453e">${agentLines.join('  &middot;  ')}</div>
+          </div>
+          ${logo}
+        </div>
+        <div style="padding:10px 22px 14px;margin-top:10px;border-top:1px solid ${accentOnLight()};background:#faf8f4">${socialCredit(false, 'center')}</div>
+      </div>`;
+    }
+    // A copy of the back page drawn off-screen at full size (for the PDF).
+    function mountBackPage() {
+      const host = document.createElement('div');
+      host.style.cssText = 'position:fixed;left:-10000px;top:0;z-index:-1';
+      host.innerHTML = backPageHTML();
+      document.body.appendChild(host);
+      return host;
+    }
+    function renderBackPreview() {
+      const box = document.getElementById('wzBackPrev');
+      if (!box) return;
+      const show = state.backPage !== false && backPageAvailable();
+      box.style.display = show ? '' : 'none';
+      if (!show) { box.innerHTML = ''; return; }
+      const w = Math.min(300, (box.parentElement.clientWidth || 320) - 8), k = w / 640;
+      box.innerHTML = `<div class="wz-note" style="margin:0 0 6px">Back page preview</div><div style="width:${Math.round(640 * k)}px;height:${Math.round(640 * 11 / 8.5 * k)}px;overflow:hidden;border:1px solid #C9D6DB;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.08)"><div style="transform:scale(${k.toFixed(4)});transform-origin:top left">${backPageHTML()}</div></div>`;
+    }
+
     async function addFlyerPageToPdf(pdf, flyerEl) {
       // Capture where the clickable bits (website line, financing box) sit
       // BEFORE rasterizing, so we can drop real clickable link regions onto
@@ -5436,6 +5513,14 @@
         // centered — printer-standard, instead of a page cropped tight to the canvas.
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
         await addFlyerPageToPdf(pdf, $('#flyer'));
+        if (state.backPage !== false && backPageAvailable()) {
+          const host = mountBackPage();
+          try {
+            await Promise.all([...host.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+            pdf.addPage('letter', 'portrait');
+            await addFlyerPageToPdf(pdf, host.firstElementChild);
+          } finally { host.remove(); }
+        }
         await saveFile(handle, pdf.output('blob'), filename);
         markExported();
       });
@@ -7176,6 +7261,14 @@
         $('#btnSocial2').textContent = 'Download the post image';
         $('#btnShare2').textContent = 'Share or save the post';
         $('#wzBrandWrap').style.display = isPost() ? '' : 'none';
+        $('#wzBackWrap').style.display = isPost() ? 'none' : '';
+        const extra = backPhotoList().length;
+        $('#wzBackPage').checked = state.backPage !== false;
+        $('#wzBackPage').disabled = !extra;
+        $('#wzBackSmall').textContent = extra
+          ? `Prints on the back: your other ${extra === 1 ? 'photo' : extra + ' photos'} big, the full description and every detail.`
+          : 'Add more photos in step 2 (up to 9) and they go on a back page, big.';
+        if (isPost()) $('#wzBackPrev').style.display = 'none'; else renderBackPreview();
         brand.checked = state.igBrand !== 'none';
         $('#wzBrandText').textContent = 'Include ' + first + '’s pre-approval line';
         $('#wzBrandSmall').textContent = 'Unchecked, nothing about ' + first + ' or the lender appears on the post.';
@@ -7199,6 +7292,7 @@
       $('#wzExtras').addEventListener('input', () => setTimeout(fitPhone, 80));
       window.addEventListener('resize', fitPhone);
       $('#wzChange').addEventListener('click', () => go(2));
+      $('#wzBackPage').addEventListener('change', e => { state.backPage = e.target.checked; renderBackPreview(); });
       // Start over: the finished listing stays saved, the form clears, back to step 1.
       $('#wzNew').addEventListener('click', async () => {
         try { await startNewListing(); } catch (e) { console.warn(e); }
