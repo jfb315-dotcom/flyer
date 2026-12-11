@@ -911,6 +911,8 @@
     body.wz .portal-banner strong { color: #24404C; }
     body.wz .gallery-card.current .gallery-name { color: #24404C; }
     body.wz .gallery-card-foot { border-top-color: #D3DDE1; }
+    .wz-new { display: block; width: 100%; margin-top: 16px; min-height: 52px; border-radius: 999px; border: 0; background: #345A6B; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 17px; cursor: pointer; }
+    .wz-new-note { margin: 6px 4px 0; font-size: 13px; color: #5b6770; text-align: center; }
     .wz-again { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
     .wz-again button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
     /* The preview side: only the flyer or post */
@@ -1012,6 +1014,8 @@
             <details class="wz-touches" id="wzTouches"><summary>Finishing touches <span>(optional)</span></summary><p class="wz-note" style="margin:8px 0 12px">Colors, leaves, sparkles and more. Watch the preview change as you tap.</p><div class="wz-extras open" id="wzExtras"></div></details>
             <label class="wz-brand wz-keep" id="wzBrandWrap"><input type="checkbox" id="wzBrand" checked><span><span id="wzBrandText">Include the pre-approval line</span><small id="wzBrandSmall">Your lender's name, NMLS numbers and Equal Housing Opportunity at the bottom.</small></span></label>
             <div class="wz-export" id="wzExport"></div>
+            <button type="button" class="wz-new" id="wzNew">Done? Start a new listing</button>
+            <p class="wz-note wz-new-note">This one is saved in My listings. Your name, photo and logo carry over.</p>
             <div class="wz-again">
               <button type="button" id="wzChange">Change something</button>
               <button type="button" id="wzOther">Make the post too</button>
@@ -7163,6 +7167,16 @@
       $('#wzExtras').addEventListener('input', () => setTimeout(fitPhone, 80));
       window.addEventListener('resize', fitPhone);
       $('#wzChange').addEventListener('click', () => go(2));
+      // Start over: the finished listing stays saved, the form clears, back to step 1.
+      $('#wzNew').addEventListener('click', async () => {
+        try { await startNewListing(); } catch (e) { console.warn(e); }
+        $$('#wzTouches').forEach(d => d.open = false);
+        visited = 1;
+        go(1);
+        window.scrollTo(0, 0);
+        const lp = document.querySelector('.left-panel'); if (lp) lp.scrollTop = 0;
+        showToast('Saved. Starting a new listing.');
+      });
       $('#wzOther').addEventListener('click', () => { setKind(isPost() ? 'flyer' : 'post'); go(4); });
 
       function go(n) {
