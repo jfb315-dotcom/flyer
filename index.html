@@ -1147,14 +1147,6 @@
           Your info and headshot are saved on this device only, so they&rsquo;re ready for your next flyer. Nothing is uploaded or shared.
         </div>
         <div class="agent-row">
-          <div class="agent-photo-wrap">
-            <div class="agent-photo-box" id="agentPhotoBox" title="Click to reposition">
-              <img id="agentPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70' viewBox='0 0 60 70'%3E%3Crect width='60' height='70' fill='%2321262d'/%3E%3Ctext x='30' y='38' text-anchor='middle' fill='%238b949e' font-size='14'%3EAGENT%3C/text%3E%3C/svg%3E" alt="Agent" />
-            </div>
-            <div class="agent-photo-upload" id="agentPhotoUploadBtn" title="Upload headshot">+</div>
-            <input type="file" id="agentPhotoInput" accept="image/*" hidden />
-            <button type="button" id="btnRemoveHeadshot" class="btn-link" style="display:none;font-size:11px;padding:4px 0 0" title="Remove your headshot">Remove</button>
-          </div>
           <div style="flex:1">
             <div class="form-group">
               <label>Realtor name</label>
@@ -1200,6 +1192,18 @@
             </div>
             <div class="section-hint" style="margin:0 0 6px">Shares the brokerage and website above. Saved with this listing only.</div>
             <button type="button" id="btnRemoveCoAgent" class="btn-link" style="margin-bottom:6px">Remove co-listing agent</button>
+          </div>
+        </div>
+
+        <div class="form-group agent-logo-row" id="headshotRow" style="margin-top:10px">
+          <label>Your headshot</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="agent-photo-box" id="agentPhotoBox" title="Tap to zoom or crop">
+            <img id="agentPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='70' viewBox='0 0 60 70'%3E%3Crect width='60' height='70' fill='%2321262d'/%3E%3Ctext x='30' y='38' text-anchor='middle' fill='%238b949e' font-size='14'%3EAGENT%3C/text%3E%3C/svg%3E" alt="Agent" />
+          </div>
+          <button type="button" class="pill-btn slb-opt" id="agentPhotoUploadBtn">Upload photo</button>
+          <button type="button" class="pill-btn slb-opt" id="btnHeadshotAdjust" style="display:none">Zoom or crop</button>
+          <button type="button" class="btn-link" id="btnRemoveHeadshot" style="display:none">Remove</button>
+          <input type="file" id="agentPhotoInput" accept="image/*" hidden />
           </div>
         </div>
 
@@ -4541,12 +4545,15 @@
       if (!state.agentPhoto) { $('#agentPhotoInput').click(); return; }
       openPanEditor({ type: 'agent' });
     });
+    $('#btnHeadshotAdjust').addEventListener('click', () => { if (state.agentPhoto) openPanEditor({ type: 'agent' }); });
     const AGENT_PLACEHOLDER = $('#agentPhotoPreview').getAttribute('src');
     // Keeps the Remove buttons, the thumbnails and the notes in step with the photo.
     function syncPhotoUI() {
       const has = !!state.agentPhoto;
       $('#agentPhotoPreview').src = state.agentPhoto || AGENT_PLACEHOLDER;
       $('#btnRemoveHeadshot').style.display = has ? '' : 'none';
+      $('#btnHeadshotAdjust').style.display = has ? '' : 'none';
+      $('#agentPhotoUploadBtn').textContent = has ? 'Replace photo' : 'Upload photo';
       const t = $('#photoThumb');
       t.src = state.agentPhoto || AGENT_PLACEHOLDER;
       t.classList.toggle('is-cut', has && state.agentPhotoCut);
