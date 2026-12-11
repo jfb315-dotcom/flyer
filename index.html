@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-title" content="FlyerGen" />
-  <meta name="theme-color" content="#2E4651" />
+  <meta name="theme-color" content="#345A6B" />
   <link rel="icon" href="favicon.png?v=3" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -31,11 +31,11 @@
     :root {
       /* Home Mortgage Solutions brand (john.hmsloan.com) */
       --accent: #E0DA82;            /* gold */
-      --on-accent: #1F323B;         /* deep slate text on gold */
+      --on-accent: #24404C;         /* deep slate text on gold */
       --accent-glow: rgba(255, 255, 255, 0.14);
-      --slate: #2E4651;             /* header, surfaces */
-      --bg-dark: #1F323B;           /* deep slate page */
-      --bg-panel: #1F323B;
+      --slate: #345A6B;             /* header, surfaces */
+      --bg-dark: #24404C;           /* deep slate page */
+      --bg-panel: #24404C;
       --bg-card: rgba(255, 255, 255, 0.07);
       --bg-stage: #1b3039;          /* behind the flyer preview */
       --border: rgba(255, 255, 255, 0.16);
@@ -829,20 +829,20 @@
     /* ===== Five easy steps (wizard) ===== */
     body.wz {
       --bg-dark: #F3F6F7; --bg-panel: #FFFFFF; --bg-card: #F3F6F7; --bg-stage: #DDE6EA;
-      --border: #C9D6DB; --text: #1F323B; --text-muted: #4A6470; --accent-ui: #2E4651;
-      background: #F3F6F7; color: #1F323B; font-size: 17px;
+      --border: #C9D6DB; --text: #24404C; --text-muted: #4A6470; --accent-ui: #345A6B;
+      background: #F3F6F7; color: #24404C; font-size: 17px;
     }
-    body.wz .header { background: #2E4651; }
+    body.wz .header { background: #345A6B; }
     /* Light theme: the dropdown list was white text on white until hovered */
     body.wz select { color-scheme: light; }
-    body.wz select option, body.wz select optgroup { background-color: #FFFFFF; color: #1F323B; }
+    body.wz select option, body.wz select optgroup { background-color: #FFFFFF; color: #24404C; }
     body.wz .header-text .provided { color: #E6ECEF; }
     body.wz .header-text .provided .nmls { color: #E0DA82; }
     #wzBar { display: none; }
-    body.wz #wzBar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #2E4651; padding: 0 24px 14px; }
+    body.wz #wzBar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #345A6B; padding: 0 24px 14px; }
     .wz-tab { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.45); background: transparent; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; }
     .wz-tab.done { border-color: rgba(255,255,255,.85); }
-    .wz-tab.on { background: #E0DA82; color: #1F323B; border-color: #E0DA82; }
+    .wz-tab.on { background: #E0DA82; color: #24404C; border-color: #E0DA82; }
     .wz-tab:disabled { opacity: .7; cursor: default; }
     .wz-progress { display: none; }
     body.wz .left-panel > :not(#wizard) { display: none !important; }
@@ -852,34 +852,34 @@
     .wz-body { flex: 1; overflow-y: auto; padding: 26px 30px 30px; }
     .wz-step { display: none; }
     .wz-step.on { display: block; }
-    .wz-step h2 { font-family: var(--font-head); font-weight: 800; font-size: 28px; line-height: 1.2; color: #1F323B; margin: 0 0 6px; }
+    .wz-step h2 { font-family: var(--font-head); font-weight: 800; font-size: 28px; line-height: 1.2; color: #24404C; margin: 0 0 6px; }
     .wz-lead { font-size: 18px; color: #3E5A66; margin: 0 0 18px; line-height: 1.45; }
     .wz-nav { display: flex; gap: 12px; padding: 14px 30px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #C9D6DB; background: #FFFFFF; }
     .wz-back, .wz-next { min-height: 56px; border-radius: 999px; font-family: var(--font-head); font-size: 18px; cursor: pointer; margin: 0; }
-    .wz-back { flex: 0 0 120px; border: 2px solid #2E4651; background: #fff; color: #2E4651; font-weight: 700; }
-    .wz-next { flex: 1; border: 0; background: #E0DA82; color: #1F323B; font-weight: 800; font-size: 19px; }
+    .wz-back { flex: 0 0 120px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-weight: 700; }
+    .wz-next { flex: 1; border: 0; background: #E0DA82; color: #24404C; font-weight: 800; font-size: 19px; }
     .wz-back[hidden] { display: none; }
-    .wz-kind { display: flex; align-items: center; gap: 16px; text-align: left; width: 100%; padding: 18px; margin: 0 0 14px; border-radius: 20px; border: 2px solid #C9D6DB; background: #fff; cursor: pointer; font-family: inherit; color: #1F323B; }
-    .wz-kind.on { border: 3px solid #2E4651; box-shadow: 0 0 0 3px rgba(46,70,81,.15); }
+    .wz-kind { display: flex; align-items: center; gap: 16px; text-align: left; width: 100%; padding: 18px; margin: 0 0 14px; border-radius: 20px; border: 2px solid #C9D6DB; background: #fff; cursor: pointer; font-family: inherit; color: #24404C; }
+    .wz-kind.on { border: 3px solid #345A6B; box-shadow: 0 0 0 3px rgba(52,90,107,.15); }
     .wz-kind-pic { flex: none; width: 76px; height: 96px; border-radius: 10px; }
     .wz-kind-pic.flyer { background: #fff; border: 2px solid #C9D6DB; background-image: linear-gradient(#9FB6C0,#9FB6C0), linear-gradient(#C9D6DB,#C9D6DB), linear-gradient(#C9D6DB,#C9D6DB); background-size: 60px 40px, 50px 6px, 38px 6px; background-position: 6px 6px, 6px 56px, 6px 68px; background-repeat: no-repeat; }
-    .wz-kind-pic.post { background: #1F323B; background-image: linear-gradient(#9FB6C0,#9FB6C0), linear-gradient(#E0DA82,#E0DA82); background-size: 56px 52px, 56px 14px; background-position: 10px 12px, 10px 66px; background-repeat: no-repeat; }
+    .wz-kind-pic.post { background: #24404C; background-image: linear-gradient(#9FB6C0,#9FB6C0), linear-gradient(#E0DA82,#E0DA82); background-size: 56px 52px, 56px 14px; background-position: 10px 12px, 10px 66px; background-repeat: no-repeat; }
     .wz-kind b { display: block; font-family: var(--font-head); font-size: 21px; }
     .wz-kind span span { display: block; font-size: 17px; color: #3E5A66; margin-top: 4px; }
     .wz-note { font-size: 16px; color: #3E5A66; line-height: 1.45; }
     .wz-listing { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 18px; border-top: 1px solid #D3DDE1; }
-    .wz-listing button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #2E4651; background: #fff; color: #2E4651; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
-    body.wz .section-title { color: #1F323B; font-size: 18px; }
+    .wz-listing button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
+    body.wz .section-title { color: #24404C; font-size: 18px; }
     body.wz .section-title::after { background: #D3DDE1; }
-    body.wz label { font-size: 16px !important; color: #1F323B; font-weight: 700; }
-    body.wz input[type="text"], body.wz input[type="tel"], body.wz input[type="email"], body.wz input[type="number"], body.wz select, body.wz textarea { background: #fff !important; color: #1F323B !important; border: 2px solid #C9D6DB !important; font-size: 18px !important; min-height: 50px; border-radius: 12px !important; }
+    body.wz label { font-size: 16px !important; color: #24404C; font-weight: 700; }
+    body.wz input[type="text"], body.wz input[type="tel"], body.wz input[type="email"], body.wz input[type="number"], body.wz select, body.wz textarea { background: #fff !important; color: #24404C !important; border: 2px solid #C9D6DB !important; font-size: 18px !important; min-height: 50px; border-radius: 12px !important; }
     body.wz textarea { min-height: 96px; }
     body.wz .section-hint, body.wz .char-count { font-size: 14px; color: #4A6470; }
-    body.wz .upload-zone { border: 2px dashed #2E4651; background: #F7FAFB; color: #2E4651; }
+    body.wz .upload-zone { border: 2px dashed #345A6B; background: #F7FAFB; color: #345A6B; }
     body.wz .portal-banner { background: #F3F6F7; color: #3E5A66; border-color: #C9D6DB; }
-    body.wz .pill-btn, body.wz .btn-secondary { color: #1F323B; border-color: #2E4651; background: #fff; }
-    body.wz .pill-btn.active, body.wz .slb-opt.active { background: #2E4651; color: #fff; border-color: #2E4651; }
-    body.wz .btn-link { color: #2E4651; }
+    body.wz .pill-btn, body.wz .btn-secondary { color: #24404C; border-color: #345A6B; background: #fff; }
+    body.wz .pill-btn.active, body.wz .slb-opt.active { background: #345A6B; color: #fff; border-color: #345A6B; }
+    body.wz .btn-link { color: #345A6B; }
     body.wz .realtor-toggle, body.wz #btnReplayTour, body.wz #btnReplayTourMobile { display: none !important; }
     body.wz #wzListing #btnHomeScreen { flex: 1 1 100%; }
     body.wz #wzListing > div { flex: 1 1 100%; }
@@ -891,35 +891,35 @@
     @media (min-width: 1024px) { .wz-looks .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .wz-looks.few .gallery-card:nth-child(n+7) { display: none; }
     .wz-looks .gallery-card { background: #fff; border: 2px solid #C9D6DB; }
-    .wz-looks .gallery-card.current { border: 4px solid #2E4651; box-shadow: none; }
-    .wz-looks .gallery-name { color: #1F323B; font-size: 15px; font-weight: 700; }
+    .wz-looks .gallery-card.current { border: 4px solid #345A6B; box-shadow: none; }
+    .wz-looks .gallery-name { color: #24404C; font-size: 15px; font-weight: 700; }
     .wz-more-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; }
-    .wz-more-row button { flex: 1 1 160px; min-height: 48px; border-radius: 999px; border: 2px solid #2E4651; background: #fff; color: #2E4651; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
+    .wz-more-row button { flex: 1 1 160px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
     .wz-extras { display: none; margin-top: 16px; padding: 16px; border-radius: 16px; background: #F3F6F7; }
     .wz-extras.open { display: block; }
     body.wz .wz-extras .social-look-bar { display: block !important; position: static !important; background: transparent !important; padding: 0 !important; border: 0 !important; }
-    body.wz .wz-extras .live-label { color: #1F323B; font-weight: 700; }
+    body.wz .wz-extras .live-label { color: #24404C; font-weight: 700; }
     body.wz .wz-extras .slb-note { color: #4A6470; }
     /* Step 5 */
     .wz-brand { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #F3F6F7; font-size: 17px; font-weight: 700; cursor: pointer; margin: 0 0 16px; }
-    .wz-brand input { width: 28px; height: 28px; accent-color: #2E4651; flex: none; }
+    .wz-brand input { width: 28px; height: 28px; accent-color: #345A6B; flex: none; }
     .wz-brand small { display: block; font-weight: 400; font-size: 15px; color: #4A6470; margin-top: 2px; }
     body.wz .wz-export .preview-export-bar { position: static !important; display: flex !important; flex-direction: column; align-items: stretch; gap: 12px; background: transparent !important; padding: 0 !important; border: 0 !important; }
     body.wz .wz-export .preview-export-bar .live-label, body.wz .wz-export .export-divider { display: none !important; }
-    body.wz .wz-export .preview-export-bar .pill-btn { min-height: 56px; font-size: 18px; font-family: var(--font-head); font-weight: 800; border-radius: 999px; background: #E0DA82; color: #1F323B; border: 0; width: 100%; }
+    body.wz .wz-export .preview-export-bar .pill-btn { min-height: 56px; font-size: 18px; font-family: var(--font-head); font-weight: 800; border-radius: 999px; background: #E0DA82; color: #24404C; border: 0; width: 100%; }
     body.wz.wz-post #btnPdf2, body.wz.wz-flyer #btnSocial2, body.wz.wz-flyer #btnShare2 { display: none !important; }
     body.wz .listing-bar { flex: 1 1 100%; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #F3F6F7; border: 0; border-radius: 14px; padding: 12px 14px; margin: 0; }
     body.wz .listing-bar-info { flex: 1 1 160px; min-width: 0; }
     body.wz .listing-bar-label, body.wz .save-indicator { color: #4A6470; font-size: 14px; }
-    body.wz .listing-bar-name { color: #1F323B; font-size: 17px; font-weight: 700; }
-    body.wz .listing-bar #btnMyListings { flex: 0 0 auto; width: auto; min-height: 48px; padding: 0 20px; margin: 0; border-radius: 999px; border: 2px solid #2E4651; background: #fff; color: #2E4651; font-family: var(--font-head); font-weight: 700; }
-    body.wz .portal-banner strong { color: #1F323B; }
-    body.wz .gallery-card.current .gallery-name { color: #1F323B; }
+    body.wz .listing-bar-name { color: #24404C; font-size: 17px; font-weight: 700; }
+    body.wz .listing-bar #btnMyListings { flex: 0 0 auto; width: auto; min-height: 48px; padding: 0 20px; margin: 0; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; }
+    body.wz .portal-banner strong { color: #24404C; }
+    body.wz .gallery-card.current .gallery-name { color: #24404C; }
     body.wz .gallery-card-foot { border-top-color: #D3DDE1; }
-    .wz-new { display: block; width: 100%; margin-top: 16px; min-height: 52px; border-radius: 999px; border: 0; background: #2E4651; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 17px; cursor: pointer; }
+    .wz-new { display: block; width: 100%; margin-top: 16px; min-height: 52px; border-radius: 999px; border: 0; background: #345A6B; color: #fff; font-family: var(--font-head); font-weight: 700; font-size: 17px; cursor: pointer; }
     .wz-new-note { margin: 6px 4px 0; font-size: 13px; color: #5b6770; text-align: center; }
     .wz-again { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
-    .wz-again button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #2E4651; background: #fff; color: #2E4651; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
+    .wz-again button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
     /* The preview side: only the flyer or post */
     body.wz .right-panel > :not(.preview-container) { display: none !important; }
     body.wz #previewJump, body.wz #miniPreview, body.wz #checklistSection, body.wz .post-options-bar > :not(.wz-keep) { display: none !important; }
@@ -929,11 +929,11 @@
     html.wzr:not(.export-size) #flyer.square { width: 420px !important; }
     .exporting #flyer-stage, .export-size #flyer-stage { transform: none !important; margin: 0 !important; }
     .wz-touches { margin: 0 0 16px; border-radius: 14px; background: #F3F6F7; padding: 14px 16px; }
-    .wz-touches summary { cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 18px; color: #1F323B; min-height: 32px; }
+    .wz-touches summary { cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 18px; color: #24404C; min-height: 32px; }
     .wz-touches summary span { font-family: var(--font-ui); font-weight: 400; color: #4A6470; font-size: 16px; }
     body.wz .wz-touches .wz-extras { display: block; margin: 0; padding: 0; background: transparent; }
     @media (max-width: 1023px) {
-      body.wz.wz-s5 .right-panel { position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 14px rgba(31,50,59,.18); }
+      body.wz.wz-s5 .right-panel { position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 14px rgba(36,64,76,.18); }
       body.wz.wz-s5 .preview-container { display: block !important; text-align: left; overflow: hidden; padding: 10px 0 !important; }
       body.wz.wz-s5 #socialPreviewWrap { margin: 0 auto; }
       body.wz.wz-s5.wz-flyer #flyer-stage { display: block !important; width: max-content; }
@@ -1319,8 +1319,8 @@
           <div class="color-swatches">
             <div class="swatch swatch-white active" data-color="#ffffff" style="background:#ffffff" title="White"></div>
             <div class="swatch" data-color="#E0DA82" style="background:#E0DA82" title="Gold"></div>
-            <div class="swatch" data-color="#2E4651" style="background:#2E4651" title="Slate"></div>
-            <div class="swatch" data-color="#1F323B" style="background:#1F323B" title="Deep slate"></div>
+            <div class="swatch" data-color="#345A6B" style="background:#345A6B" title="Slate"></div>
+            <div class="swatch" data-color="#24404C" style="background:#24404C" title="Deep slate"></div>
             <div class="swatch" data-color="#6b2737" style="background:#6b2737" title="Wine"></div>
             <div class="swatch" data-color="#3b3b3b" style="background:#3b3b3b" title="Charcoal"></div>
             <label class="custom-color-wrap" id="customColorWrap" title="Pick any color you like">
@@ -1685,8 +1685,8 @@
     // lettering for any solid accent fill (dark on white or gold, white on dark).
     function accentIsLight() { return relativeLuminance(state.accent) > 0.8; }
     // On light surfaces a white or gold accent becomes the brand's deep slate (gold is too faint there).
-    function accentOnLight() { return accentIsLight() ? '#1F323B' : state.accent; }
-    function inkOn(hex) { return relativeLuminance(hex) > 0.6 ? '#1F323B' : '#ffffff'; }
+    function accentOnLight() { return accentIsLight() ? '#24404C' : state.accent; }
+    function inkOn(hex) { return relativeLuminance(hex) > 0.6 ? '#24404C' : '#ffffff'; }
 
     const ICONS = {
       bed: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 18v2"/><path d="M21 18v2"/><path d="M3 13h18"/><path d="M7 13V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/></svg>',
@@ -1750,7 +1750,7 @@
     // Shown in the footer's logo slot until assets/company-logo.png exists — makes
     // clear there IS a dedicated place for the company logo, not a hidden gap.
     function lenderLogoPlaceholder() {
-      return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="30"><rect x="0.5" y="0.5" width="71" height="29" rx="3" fill="none" stroke="#2E4651" stroke-width="1" stroke-dasharray="3,2"/><text x="36" y="19" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#2E4651">Logo</text></svg>`)}`;
+      return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="72" height="30"><rect x="0.5" y="0.5" width="71" height="29" rx="3" fill="none" stroke="#345A6B" stroke-width="1" stroke-dasharray="3,2"/><text x="36" y="19" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#345A6B">Logo</text></svg>`)}`;
     }
 
     function getPhotoAt(i) {
@@ -5990,9 +5990,9 @@
       const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
       const pill = `<span style="display:inline-block;background:${fill};color:${ink};padding:${tall ? '9px 24px' : '7px 20px'};font-size:${tall ? 17 : 15}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,0.4)">Listed at ${f.price}</span>`;
       const top = `<div style="position:absolute;top:0;left:0;right:0;z-index:6;padding:${tall ? '20px 22px 36px' : '14px 20px 28px'};background:linear-gradient(180deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.4) 62%, transparent 100%);text-align:center"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 42 : 34}px;font-weight:800;color:${A};text-shadow:0 2px 14px rgba(0,0,0,0.55);line-height:1.1">${exclaim(f.status || 'Just Listed')}</div><div style="margin-top:8px">${pill}</div></div>`;
-      return igShell(W, H, bgDark('#1F323B'), `
+      return igShell(W, H, bgDark('#24404C'), `
         <div style="${REGION}">${collage('strip')}${postAccentsHTML()}${top}${standingPhotoHTML()}</div>
-        ${postPanel(f, { bg: bgDark('#1F323B'), ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
+        ${postPanel(f, { bg: bgDark('#24404C'), ink: '#fff', sub: 'rgba(255,255,255,0.86)', acc: A, dark: true, showPrice: false, rule: A })}`, 'display:flex;flex-direction:column');
     }
 
     // Color block: one big photo with the rest stacked beside it, solid accent panel.
@@ -6000,7 +6000,7 @@
       const fill = state.accent, ink = inkOn(fill), onDark = ink === '#ffffff';
       return igShell(W, H, fill, `
         <div style="${REGION}">${collage('stack')}${postAccentsHTML()}${statusChip(f, fill, ink)}${standingPhotoHTML()}</div>
-        ${postPanel(f, { bg: fill, ink, sub: onDark ? 'rgba(255,255,255,0.9)' : 'rgba(31,50,59,0.88)', acc: ink, dark: onDark, rule: ink })}`, 'display:flex;flex-direction:column');
+        ${postPanel(f, { bg: fill, ink, sub: onDark ? 'rgba(255,255,255,0.9)' : 'rgba(36,64,76,0.88)', acc: ink, dark: onDark, rule: ink })}`, 'display:flex;flex-direction:column');
     }
 
     // Framed border: the photos in an accent frame on cream, everything centered.
@@ -6158,7 +6158,7 @@
     // Poster type: the status as giant type, the photos in an offset frame, info in two columns.
     function buildIgType(f, W, H) {
       const tall = H > 600, base = state.accent, ink = inkOn(base), dark = ink === '#ffffff';
-      const sub = dark ? 'rgba(255,255,255,0.9)' : 'rgba(31,50,59,0.9)';
+      const sub = dark ? 'rgba(255,255,255,0.9)' : 'rgba(36,64,76,0.9)';
       const b = postBits(f, { dark, ink, sub, acc: ink, priceSize: tall ? 44 : 36, descMax: tall ? 140 : 120 });
       const words = exclaim((f.status || 'Just Listed').trim()).toUpperCase().split(/\s+/);
       const l1 = words.length > 1 ? words[0] : words[0], l2 = words.length > 1 ? words.slice(1).join(' ') : '';
@@ -6183,7 +6183,7 @@
     function buildIgSide(f, W, H) {
       const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e', fill = state.accent, fink = inkOn(fill);
       const b = postBits(f, { dark: false, ink, sub, acc: A, priceSize: tall ? 42 : 36, statGap: 10, descMax: tall ? 150 : 105 });
-      const stripBg = bgDark('#1F323B'), stripAcc = accentOnDark();
+      const stripBg = bgDark('#24404C'), stripAcc = accentOnDark();
       const bar = state.igBrand === 'none' ? providedByLine('rgba(255,255,255,0.88)', '#fff', true) : minimalBar('rgba(255,255,255,0.88)', '#fff', stripAcc, tall ? 10 : 9.5, true);
       const colW = Math.round(W * 0.46), regionH = H - (tall ? 58 : 54);
       const standing = standingPhotoAt(colW - 24, Math.round(regionH * 0.62), 10, 0);
@@ -6250,7 +6250,7 @@
       const fld = (t, v, sz) => `<div style="min-width:0">${lab(t)}<div style="font-size:${sz || 14}px;font-weight:700;color:${ink};line-height:1.2;overflow-wrap:anywhere">${v}</div></div>`;
       const chip = f.statusText ? `<div><span style="display:inline-block;background:${A};color:${inkOn(A)};padding:5px 12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:800">${f.statusText}</span></div>` : '';
       const stubW = tall ? 152 : 140;
-      return igShell(W, H, bgDark('#1F323B'), `
+      return igShell(W, H, bgDark('#24404C'), `
         <div class="ig-text" style="flex-shrink:0;display:flex;justify-content:space-between;padding:${tall ? '10px 22px' : '8px 20px'};font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,0.88)"><span>Now boarding</span><span>Boarding pass</span></div>
         ${photoRegionHTML('', 'strip')}
         <div class="ig-text" style="flex-shrink:0;background:#fff;display:flex;margin:0 14px;color:${ink}">
@@ -6370,8 +6370,8 @@
     // Vintage poster: a postage-stamp frame, a round status badge, everything centered.
     function buildIgStamp(f, W, H) {
       const tall = H > 600, A = accentOnDark();
-      const badge = f.statusText ? `<div style="position:absolute;right:-12px;top:-14px;z-index:7;width:${tall ? 72 : 62}px;height:${tall ? 72 : 62}px;border-radius:50%;background:#fff;color:#1F323B;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${tall ? 11 : 10}px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.2;padding:8px;box-shadow:0 3px 12px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
-      return igShell(W, H, bgDark('#1F323B'), `
+      const badge = f.statusText ? `<div style="position:absolute;right:-12px;top:-14px;z-index:7;width:${tall ? 72 : 62}px;height:${tall ? 72 : 62}px;border-radius:50%;background:#fff;color:#24404C;display:flex;align-items:center;justify-content:center;text-align:center;font-size:${tall ? 11 : 10}px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.2;padding:8px;box-shadow:0 3px 12px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
+      return igShell(W, H, bgDark('#24404C'), `
         <div class="ig-text" style="flex-shrink:0;text-align:center;font-size:11px;letter-spacing:6px;text-transform:uppercase;color:rgba(255,255,255,0.85);padding:${tall ? '14px 0 4px' : '10px 0 2px'}">Welcome home</div>
         <div style="flex:1;min-height:0;margin:${tall ? '8px 30px 0' : '6px 30px 0'};position:relative;border:5px dashed #fff;padding:6px;display:flex">${badge}<div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 22px 8px' : '8px 20px 6px'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 7 : 5}px;text-align:center">
