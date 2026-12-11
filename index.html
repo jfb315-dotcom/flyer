@@ -1500,6 +1500,8 @@
   <div id="caption-modal" class="modal-overlay">
     <div class="modal-content">
         <h3>Your flyer is ready!</h3>
+        <img id="modal-post-preview" alt="Your finished post" style="display:none;max-width:100%;max-height:38vh;margin:0 auto 10px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.18)" />
+        <p id="modal-post-note" style="display:none;font-size:14px;color:#4A6470;margin:0 0 10px">This is your whole post, sized for Facebook and Instagram (1080 &times; 1350). Upload it as is.</p>
         <p>Here&rsquo;s a ready-to-paste caption to go with your post:</p>
         <textarea id="modal-caption-text" rows="8" readonly></textarea>
         <div class="modal-btn-row">
@@ -1824,7 +1826,7 @@
       let h = maxH, w = h * asp;
       if (w > maxW) { w = maxW; h = w / asp; }
       const off = state.logoOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
-      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;height:${Math.round(h)}px;flex-shrink:0`);
+      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;max-width:40%;aspect-ratio:${asp.toFixed(3)};flex-shrink:1;min-width:0`);
     }
 
     // Standard Print's hero photo grows to fill unused vertical space when the
@@ -2272,9 +2274,12 @@
       const beds = val('beds', '3');
       const baths = val('baths', '2.5');
       const sqft = val('sqft', '2,100');
-      const yearBuilt = val('yearBuilt', '2015');
-      const lotSize = lotText(val('lotSize', '0.5'));
-      const hoa = val('hoa', '$50/mo');
+      // Year built, lot and HOA appear only when filled in: no sample values on a real flyer.
+      const yearBuilt = escapeHTML((($('#yearBuilt') || {}).value || '').trim());
+      const lotSize = escapeHTML(lotText((($('#lotSize') || {}).value || '').trim()));
+      const hoa = escapeHTML((($('#hoa') || {}).value || '').trim());
+      const extrasLine = [yearBuilt && 'Year built ' + yearBuilt, lotSize && 'Lot ' + lotSize, hoa && 'HOA ' + hoa].join('|').split('|').filter(Boolean).join(' &nbsp;&middot;&nbsp; ');
+      const estYear = yearBuilt ? ' &nbsp;&middot;&nbsp; Est. ' + yearBuilt : '';
       const shortDesc = val('shortDesc', 'Stunning open-concept home with modern updates, fully renovated kitchen, and fenced backyard.');
       const financingText = financingLine();
       const statusText = status ? (status + (status === 'Open House' && openHouse ? ' &middot; ' + openHouse : '')) : '';
@@ -2292,9 +2297,9 @@
               ${panImageHTML(0, computeHeroHeight(shortDesc))}
             </div>
             <div style="margin-bottom:16px">${statBar(beds, baths, sqft, false)}</div>
-            <div style="text-align:center;font-size:9.5px;letter-spacing:0.5px;color:rgba(28,26,23,0.5);margin-bottom:16px">
-              Year built ${yearBuilt} &nbsp;&middot;&nbsp; Lot ${lotSize} &nbsp;&middot;&nbsp; HOA ${hoa}
-            </div>
+            ${extrasLine ? `<div style="text-align:center;font-size:9.5px;letter-spacing:0.5px;color:rgba(28,26,23,0.5);margin-bottom:16px">
+              ${extrasLine}
+            </div>` : ''}
             <div style="font-size:12px;color:#3d3830;line-height:1.65;margin-bottom:16px">${shortDesc}</div>
             <div style="margin-bottom:16px">${presentedByBar(false)}</div>
             ${financingText ? `<div style="margin-bottom:18px">${financingNote(financingText, false)}</div>` : ''}
@@ -2420,7 +2425,7 @@
               ${specRow('Bedrooms', beds)}
               ${specRow('Bathrooms', baths)}
               ${specRow('Square Feet', sqft)}
-              ${specRow('Year built', yearBuilt)}
+              ${yearBuilt ? specRow('Year built', yearBuilt) : ''}${lotSize ? specRow('Lot', lotSize) : ''}${hoa ? specRow('HOA', hoa) : ''}
               <div style="font-size:11px;color:rgba(255,255,255,0.65);line-height:1.6;margin:14px 0 16px">${shortDesc}</div>
               <div style="margin-bottom:16px">${presentedByBar(true)}</div>
               ${financingText ? `<div style="margin-bottom:18px">${financingNote(financingText, true)}</div>` : ''}
@@ -2523,7 +2528,7 @@
               <div style="margin-top:18px;font-family:var(--font-serif);font-style:italic;font-size:19px;font-weight:600;word-break:break-word">${address}</div>
               <div style="width:36px;height:1px;background:${accentOnLight()};margin:10px auto"></div>
               <div style="font-size:9.5px;letter-spacing:1px;color:rgba(43,41,36,0.6);text-transform:uppercase">
-                ${beds} Bed &nbsp;&middot;&nbsp; ${baths} Bath &nbsp;&middot;&nbsp; ${sqft} Sq Ft &nbsp;&middot;&nbsp; Est. ${yearBuilt}
+                ${beds} Bed &nbsp;&middot;&nbsp; ${baths} Bath &nbsp;&middot;&nbsp; ${sqft} Sq Ft${estYear}
               </div>
               ${statusText ? `<div style="margin-top:10px;font-size:12.2px;letter-spacing:2.5px;text-transform:uppercase;color:${accentOnLight()};font-weight:700">${statusText}</div>` : ''}
               <div style="font-family:var(--font-serif);font-size:17px;font-weight:700;color:${accentOnLight()};margin-top:12px">${price}</div>
@@ -2648,7 +2653,7 @@
                   ${panImageHTML(0, computeHeroHeight(shortDesc, 180))}
                 </div>
                 <div style="text-align:center;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(43,38,32,0.6);margin-top:14px">
-                  ${beds} Bedrooms &nbsp;&middot;&nbsp; ${baths} Bathrooms &nbsp;&middot;&nbsp; ${sqft} Sq Ft &nbsp;&middot;&nbsp; Est. ${yearBuilt}
+                  ${beds} Bedrooms &nbsp;&middot;&nbsp; ${baths} Bathrooms &nbsp;&middot;&nbsp; ${sqft} Sq Ft${estYear}
                 </div>
                 ${statusText ? `<div style="text-align:center;margin-top:14px"><span style="border:1px solid ${accentOnLight()};color:${accentOnLight()};padding:7px 23px;font-size:12.8px;letter-spacing:3px;text-transform:uppercase">${statusText}</span></div>` : ''}
                 <div style="font-family:var(--font-serif);font-style:italic;font-size:11.5px;color:#3d3830;line-height:1.65;text-align:center;margin:16px 4px 0">${shortDesc}</div>
@@ -2713,7 +2718,7 @@
               <div style="font-family:var(--font-serif);font-size:19px;font-weight:700;word-break:break-word">${address}</div>
               ${statusText ? `<div style="font-family:var(--font-serif);font-style:italic;font-size:14.2px;color:${accentOnLight()};margin-top:4px">&rarr; ${statusText}</div>` : ''}
               <div style="font-family:var(--font-serif);font-size:22px;font-weight:800;color:${accentOnLight()};margin:10px 0">${price}</div>
-              <div style="font-size:10.5px;letter-spacing:0.5px;color:rgba(43,41,36,0.7);margin-bottom:12px">${beds} bed &nbsp;/&nbsp; ${baths} bath &nbsp;/&nbsp; ${sqft} sq ft &nbsp;/&nbsp; built ${yearBuilt}</div>
+              <div style="font-size:10.5px;letter-spacing:0.5px;color:rgba(43,41,36,0.7);margin-bottom:12px">${beds} bed &nbsp;/&nbsp; ${baths} bath &nbsp;/&nbsp; ${sqft} sq ft${yearBuilt ? ' &nbsp;/&nbsp; built ' + yearBuilt : ''}</div>
               <div style="font-size:11px;color:#3d3830;line-height:1.7;margin-bottom:16px">${shortDesc}</div>
               <div style="margin-bottom:16px">${presentedByBar(false)}</div>
               ${financingText ? `<div style="margin-bottom:18px">${financingNote(financingText, false)}</div>` : ''}
@@ -2775,7 +2780,7 @@
               </div>
               <div style="font-size:8px;letter-spacing:5px;text-transform:uppercase;color:rgba(43,38,32,0.55)">${val('agentCompany', 'Brokerage Name')}</div>
               <div style="font-family:var(--font-serif);font-size:26px;font-weight:700;margin:14px 0 4px;word-break:break-word">${address}</div>
-              <div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(43,38,32,0.5)">Est. ${yearBuilt}</div>
+              ${yearBuilt ? `<div style="font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(43,38,32,0.5)">Est. ${yearBuilt}</div>` : ''}
               <div style="width:60px;height:1px;background:${accentOnLight()};margin:16px auto"></div>
             </div>
             <div style="padding:0 40px">
@@ -4778,6 +4783,21 @@
     let galleryCards = {};      // layout key -> grid card element (built on open)
     let galleryLabels = null;   // { fav, rest } section labels in the grid
 
+    // A tall flyer in a 4:5 post leaves big empty sides. Laying it out a little wider
+    // makes it shorter, so it fills the frame. Returns the width that fits best.
+    function fitWholeFlyerWidth(el, frameW, frameH) {
+      const target = (frameW * 0.86) / (frameH * 0.9);
+      const base = el.offsetWidth || 440;
+      let best = base, bestScore = Infinity;
+      [base, 480, 520, 560, 600, 640].filter(w => w >= base).forEach(w => {
+        el.style.width = w + 'px';
+        const asp = w / (el.offsetHeight || 1);
+        const score = asp > target ? (asp - target) * 3 : target - asp;  // too wide wastes height
+        if (score < bestScore) { bestScore = score; best = w; }
+      });
+      el.style.width = best + 'px';
+      return best;
+    }
     function layoutFlyerWidth(key) {
       if (state.aspect === 'square') return 420;
       return key === 'classic' ? 640 : 440;
@@ -4900,6 +4920,7 @@
       body.appendChild(grid);
       // Whole flyer: shrink the flyer to sit inside the 4:5 frame like the real image does.
       grid.querySelectorAll('.whole-flyer-preview').forEach(c => {
+        fitWholeFlyerWidth(c, 540, 675);
         const sc = Math.min(1, (675 * 0.9) / c.offsetHeight, (540 * 0.86) / c.offsetWidth);
         c.style.setProperty('--wf-scale', sc.toFixed(3));
         c.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
@@ -5379,9 +5400,15 @@
     }
     const canvasToBlob = (canvas, type, quality) => new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error('Could not create the image.')), type, quality));
 
-    function showCaptionModal() {
+    function showCaptionModal(canvas) {
       const modal = $('#caption-modal');
       const textArea = $('#modal-caption-text');
+      const pv = $('#modal-post-preview'), note = $('#modal-post-note');
+      if (pv) {
+        try { if (canvas) pv.src = canvas.toDataURL('image/jpeg', 0.8); } catch (e) { canvas = null; }
+        pv.style.display = canvas ? 'block' : 'none';
+        note.style.display = canvas ? 'block' : 'none';
+      }
       if (modal && textArea) {
         textArea.value = generateCaptionText();
         modal.classList.add('show');
@@ -5574,7 +5601,7 @@
        off. The social image is always 1920x2400 (4:5): the whole flyer, drawn
        sharp at the right size, centered on a background with a soft shadow.
        4:5 also posts uncropped on Facebook, and Stories add space around it. */
-    const SOCIAL_W = 1920, SOCIAL_H = 2400;
+    const SOCIAL_W = 1080, SOCIAL_H = 1350;  // Instagram's own portrait size; opens at a normal size on a computer
     // Background behind the flyer: 'photo' (soft blur of the main property
     // photo, darkened) or 'accent' (deep tone of the flyer's accent color).
     const SOCIAL_BACKGROUND = 'photo';
@@ -5654,8 +5681,8 @@
       portrait:  { w: 540, h: 675, scale: 2,   label: 'Portrait' },   // 1080x1350
       square:    { w: 540, h: 540, scale: 2,   label: 'Square' }      // 1080x1080
     };
-    // Drawn 1920 px wide, the same sharpness as the whole-flyer image.
-    const IG_OUT_W = 1920;
+    // 1080 x 1350: exactly what Instagram and Facebook use for a portrait post.
+    const IG_OUT_W = 1080;
     function igOutSize(formatKey) {
       const f = IG_FORMATS[formatKey] || IG_FORMATS.portrait;
       const s = IG_OUT_W / f.w;
@@ -6525,6 +6552,8 @@
       try {
         await waitForImages(stage, 4000);
         await settleImages(stage);
+        fitWholeFlyerWidth(stage, SOCIAL_W, SOCIAL_H);
+        renderPreviewImages(stage);
         // Where the lender footer lands in the finished image (same fit and
         // centering as renderSocialImage), so the cutout never covers it.
         const sr = stage.getBoundingClientRect();
@@ -6576,7 +6605,7 @@
         await saveFile(handle, await canvasToBlob(out, 'image/jpeg', 0.98), filename);
         markExported();
         hideBusy();
-        showCaptionModal();
+        showCaptionModal(out);
       });
     }
 
@@ -6729,6 +6758,7 @@
         if (whole) {
           // Shrink the flyer to fit the 4:5 frame like the real image does.
           const card = inner.querySelector('.whole-flyer-preview');
+          fitWholeFlyerWidth(card, fmt.w, fmt.h);
           const s = Math.min(1, (fmt.h * 0.9) / card.offsetHeight, (fmt.w * 0.86) / card.offsetWidth);
           card.style.setProperty('--wf-scale', s.toFixed(3));
           // John's NMLS / Equal Housing footer always stays visible: the
