@@ -931,6 +931,7 @@
     #brandCallout { display: none; position: absolute; left: calc(100% + 12px); bottom: 2px; width: 170px; padding: 8px 10px; border-radius: 10px; background: #fff; color: #24404C; font-size: 13px; line-height: 1.35; box-shadow: 0 2px 10px rgba(0,0,0,0.15); }
     #brandCallout::before { content: ''; position: absolute; left: -7px; bottom: 12px; border: 7px solid transparent; border-left: 0; border-right-color: #fff; }
     @media (min-width: 1000px) { body.wz.brand-on:not(.wz-s5):not(.wz-flyer) #brandCallout { display: block; } }
+    .gallery-ink { font-size: 11px; font-weight: 700; color: #8A5A00; background: #FFF3D6; border-radius: 999px; padding: 2px 8px; margin-left: auto; white-space: nowrap; }
     .wz-again { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
     .wz-again button { flex: 1 1 180px; min-height: 48px; border-radius: 999px; border: 2px solid #345A6B; background: #fff; color: #345A6B; font-family: var(--font-head); font-weight: 700; font-size: 15px; cursor: pointer; margin: 0; }
     /* The preview side: only the flyer or post */
@@ -4723,8 +4724,12 @@
     let favoriteLayouts = [];
     function isFavoriteLayout(key) { return favoriteLayouts.includes(key); }
     // Favorites first (in the fixed canonical order), then everything else.
+    // Designs with mostly dark backgrounds use a lot of color ink when printed, so they
+    // come after the light ones and say so.
+    const DARK_LAYOUTS = ['stamp', 'hero', 'banner', 'gallery', 'fireside', 'blueprint', 'constellation', 'tradingcard', 'chalkboard', 'vinyl', 'autumnledger'];
     function orderedLayouts() {
-      return LAYOUTS.filter(l => isFavoriteLayout(l.key)).concat(LAYOUTS.filter(l => !isFavoriteLayout(l.key)));
+      const fav = LAYOUTS.filter(l => isFavoriteLayout(l.key)), rest = LAYOUTS.filter(l => !isFavoriteLayout(l.key));
+      return fav.concat(rest.filter(l => !DARK_LAYOUTS.includes(l.key)), rest.filter(l => DARK_LAYOUTS.includes(l.key)));
     }
     function toggleFavoriteLayout(key) {
       if (!LAYOUT_LABELS[key]) return;
@@ -4807,16 +4812,19 @@
     // A tall flyer in a 4:5 post leaves big empty sides. Laying it out a little wider
     // makes it shorter, so it fills the frame. Returns the width that fits best.
     function fitWholeFlyerWidth(el, frameW, frameH) {
-      const target = (frameW * 0.86) / (frameH * 0.9);
+      return fitWidthToShape(el, (frameW * 0.86) / (frameH * 0.9), 640);
+    }
+    // Tries wider layouts (up to maxW) and keeps the one closest to the target width/height.
+    function fitWidthToShape(el, target, maxW) {
       const base = el.offsetWidth || 440;
       let best = base, bestScore = Infinity;
-      [base, 480, 520, 560, 600, 640].filter(w => w >= base).forEach(w => {
-        el.style.width = w + 'px';
+      [base, 480, 520, 560, 600, 640, 700, 760].filter(w => w >= base && w <= maxW).forEach(w => {
+        el.style.setProperty('width', w + 'px', 'important');
         const asp = w / (el.offsetHeight || 1);
         const score = asp > target ? (asp - target) * 3 : target - asp;  // too wide wastes height
         if (score < bestScore) { bestScore = score; best = w; }
       });
-      el.style.width = best + 'px';
+      el.style.setProperty('width', best + 'px', 'important');
       return best;
     }
     function layoutFlyerWidth(key) {
@@ -4985,6 +4993,12 @@
         name.className = 'gallery-name';
         name.textContent = l.label;
         foot.appendChild(name);
+        if (DARK_LAYOUTS.includes(l.key)) {
+          const ink = document.createElement('span');
+          ink.className = 'gallery-ink';
+          ink.textContent = 'Uses more ink';
+          foot.appendChild(ink);
+        }
         foot.appendChild(makeStarButton(l.key, 'gallery-star'));
         card.appendChild(foot);
         card.addEventListener('click', () => chooseFromGallery(l.key));
@@ -5526,7 +5540,7 @@
       const imgData = canvas.toDataURL('image/jpeg', 0.95);
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const margin = 36; // 0.5in
+      const margin = 18; // 0.25in: most printers print this close to the edge
       const maxW = pageW - margin * 2;
       const maxH = pageH - margin * 2;
       const imgRatio = canvas.width / canvas.height;
@@ -5560,7 +5574,21 @@
         // Standard US Letter page with real 0.5" margins, flyer scaled to fit and
         // centered — printer-standard, instead of a page cropped tight to the canvas.
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
-        await addFlyerPageToPdf(pdf, $('#flyer'));
+        // A tall, narrow flyer leaves wide white sides on Letter paper. Lay it out
+        // wider (shorter) for the PDF so it fills the page, then put it back.
+        const fl = $('#flyer'), oldW = fl.style.width;
+        try {
+          fl.style.transition = 'none';  // no width animation, so photos are placed at the final size
+          fl.style.setProperty('width', fitWidthToShape(fl, (612 - 36) / (792 - 36), 760) + 'px', 'important');
+          renderPreviewImages(fl);
+          await nextFrame();
+          await addFlyerPageToPdf(pdf, fl);
+        } finally {
+          fl.style.removeProperty('width');
+          if (oldW) fl.style.width = oldW;
+          fl.style.transition = '';
+          renderPreviewImages(fl);
+        }
         if (state.backPage !== false && backPageAvailable()) {
           const host = mountBackPage();
           try {
