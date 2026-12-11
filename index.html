@@ -5970,16 +5970,21 @@
     // The realtor is the star of the post: a large round headshot with the
     // name, brokerage and phone set big beside it. The headshot is left off
     // when their cutout photo is on the post, so their face isn't there twice.
+    function slimAgentRow(f, dark, accentC) {
+      const tall = igCtx.H > 600;
+      return `<div style="display:flex;align-items:center;gap:12px;justify-content:space-between"><div style="flex:1;min-width:0">${igAgent(f, 'sm', 'left', dark, accentC)}</div>${logoBoxHTML({ maxW: tall ? 140 : 120, maxH: tall ? 56 : 48 })}</div>`;
+    }
     function igAgent(f, size, align, dark, accentC) {
       const light = dark === false;
       const nameColor = light ? '#1c1a17' : '#fff';
       const subColor = light ? '#4a453e' : 'rgba(255,255,255,0.86)';
       const accC = accentC || (light ? accentOnLight() : accentOnDark());
       const tall = igCtx.H > 600;
-      const photo = tall ? 96 : 78;
-      const nameSize = tall ? 25 : 21;
-      const subSize = tall ? 14 : 13;
-      const phoneSize = tall ? 18 : 16;
+      const sm = size === 'sm';  // a slimmer row, for looks that give the photo more room
+      const photo = sm ? (tall ? 58 : 50) : (tall ? 96 : 78);
+      const nameSize = sm ? (tall ? 19 : 17) : (tall ? 25 : 21);
+      const subSize = sm ? 12 : (tall ? 14 : 13);
+      const phoneSize = sm ? (tall ? 15 : 14) : (tall ? 18 : 16);
       return `
         <div data-protect="1" style="display:flex;align-items:center;gap:${tall ? 16 : 13}px;justify-content:${align === 'center' ? 'center' : 'flex-start'};align-self:${align === 'center' ? 'center' : 'stretch'}">
           ${headshotShowing() ? agentCutoutHTML(photo, !light, accC) : ''}
@@ -6265,17 +6270,17 @@
     // Side by side: the photos run down the left, the details down the right, brand strip across the bottom.
     function buildIgSide(f, W, H) {
       const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e', fill = state.accent, fink = inkOn(fill);
-      const b = postBits(f, { dark: false, ink, sub, acc: A, priceSize: tall ? 42 : 36, statGap: 10, descMax: tall ? 150 : 105 });
+      const b = postBits(f, { dark: false, ink, sub, acc: A, priceSize: tall ? 30 : 26, statGap: 8, descMax: tall ? 150 : 105 });
       const stripBg = bgDark('#24404C'), stripAcc = accentOnDark();
       const bar = state.igBrand === 'none' ? providedByLine('rgba(255,255,255,0.88)', '#fff', true) : minimalBar('rgba(255,255,255,0.88)', '#fff', stripAcc, tall ? 10 : 9.5, true);
-      const colW = Math.round(W * 0.46), regionH = H - (tall ? 58 : 54);
+      const colW = Math.round(W * 0.6), regionH = H - (tall ? 58 : 54);
       const standing = standingPhotoAt(colW - 24, Math.round(regionH * 0.62), 10, 0);
-      const label = f.statusText ? `<div style="align-self:flex-start;background:${fill};color:${fink};padding:6px 14px;font-size:11.5px;letter-spacing:2px;text-transform:uppercase;font-weight:800;border:1px solid ${A}">${f.statusText}</div>` : '';
-      const stack = agentStack(f, { dark: false, ink, sub, acc: A, left: true, width: 240, photo: tall ? 84 : 70 });
+      const label = f.statusText ? `<div style="align-self:flex-start;background:${fill};color:${fink};padding:4px 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:800;border:1px solid ${A}">${f.statusText}</div>` : '';
+      const stack = agentStack(f, { dark: false, ink, sub, acc: A, left: true, width: 180, photo: tall ? 62 : 54 });
       return igShell(W, H, bgLight('#f6f2ea'), `
         <div style="flex:1;min-height:0;display:flex">
           <div style="position:relative;width:${colW}px;flex-shrink:0;overflow:hidden">${collage('col')}${postAccentsHTML()}${standing}</div>
-          <div class="ig-text" data-post-panel="1" style="flex:1;min-width:0;padding:${tall ? '22px 20px 14px 20px' : '16px 18px 10px 18px'};display:flex;flex-direction:column;gap:${tall ? 10 : 8}px;overflow:hidden">
+          <div class="ig-text" data-post-panel="1" style="flex:1;min-width:0;padding:${tall ? '16px 14px 12px 14px' : '12px 12px 8px 12px'};display:flex;flex-direction:column;gap:${tall ? 7 : 6}px;overflow:hidden">
             ${label}${b.price}${b.addr}${b.stats}${igRule(false, A)}
             <div style="max-height:${tall ? 118 : 84}px;overflow:hidden">${b.desc}</div>
             <div style="margin-top:auto">${stack}</div>
@@ -6358,18 +6363,18 @@
     function buildIgCard(f, W, H) {
       const tall = H > 600, A = accentOnDark(), fill = state.accent;
       const glow = /^#[0-9a-f]{6}$/i.test(A) ? `0 0 26px ${A}77` : 'none';
-      const tile = (v, l) => `<div style="flex:1;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.07);border-radius:8px;padding:${tall ? '7px 4px' : '5px 4px'};text-align:center"><div style="font-size:${tall ? 21 : 18}px;font-weight:800;color:#fff;line-height:1.1">${v}</div><div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.7)">${l}</div></div>`;
-      const pill = f.statusText ? `<div style="align-self:center;background:${fill};color:${inkOn(fill)};padding:6px 20px;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;font-weight:800;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
+      const tile = (v, l) => `<div style="flex:1;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.07);border-radius:8px;padding:${tall ? '4px 4px' : '3px 4px'};text-align:center"><div style="font-size:${tall ? 16 : 14}px;font-weight:800;color:#fff;line-height:1.1">${v}</div><div style="font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.7)">${l}</div></div>`;
+      const pill = f.statusText ? `<div style="align-self:center;background:${fill};color:${inkOn(fill)};padding:4px 14px;font-size:10.5px;letter-spacing:2.5px;text-transform:uppercase;font-weight:800;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,0.4)">${f.statusText}</div>` : '';
       return igShell(W, H, bgDark('#14141a'), `
-        <div class="ig-text" style="flex:1;min-height:0;margin:${tall ? '16px 16px 0' : '12px 14px 0'};border:3px solid ${A};border-radius:18px;background:${bgDark('#1d1d29', 0.06)};box-shadow:${glow};padding:${tall ? '12px' : '9px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px">
+        <div class="ig-text" style="flex:1;min-height:0;margin:${tall ? '10px 10px 0' : '8px 8px 0'};border:3px solid ${A};border-radius:16px;background:${bgDark('#1d1d29', 0.06)};box-shadow:${glow};padding:${tall ? '8px' : '7px'};display:flex;flex-direction:column;gap:${tall ? 6 : 5}px">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-family:var(--font-serif);font-size:${tall ? 20 : 17}px;font-weight:800;color:#fff;line-height:1.15;min-width:0;overflow-wrap:anywhere">${f.address}</div><div style="font-family:var(--font-serif);font-size:${tall ? 26 : 22}px;font-weight:800;color:${A};white-space:nowrap">${f.price}</div></div>
           <div style="${REGION};border-radius:10px;border:2px solid rgba(255,255,255,0.3);z-index:0">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div>
           ${pill}
           <div style="display:flex;gap:8px">${tile(f.beds, 'Beds')}${tile(f.baths, 'Baths')}${tile(f.sqft, 'Sq ft')}${postAcres() ? tile(postAcres(), 'Acres') : ''}</div>${postMoreLine('rgba(255,255,255,0.78)', 'center')}
           <div style="font-size:${tall ? 12 : 11}px;font-style:italic;line-height:1.4;color:rgba(255,255,255,0.82);text-align:center">${postDescription(f, tall ? 120 : 90)}</div>
         </div>
-        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 16px 10px' : '8px 14px 8px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
-          <div style="display:flex;align-items:center;gap:14px;justify-content:space-between"><div style="flex:1;min-width:0">${igAgent(f, 0, 'left', true, A)}</div>${logoBoxHTML()}</div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '7px 14px 8px' : '6px 12px 6px'};display:flex;flex-direction:column;gap:${tall ? 6 : 5}px">
+          ${slimAgentRow(f, true, A)}
           ${brandBarFor(true, false)}
         </div>`, 'display:flex;flex-direction:column');
     }
@@ -6379,17 +6384,13 @@
       const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e';
       const status = f.statusText ? `<div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800;color:${A}">${f.statusText}</div>` : '';
       return igShell(W, H, bgLight('#f4f0e8'), `
-        <div style="flex:1;min-height:0;margin:${tall ? '18px 22px 0' : '14px 22px 0'};background:#fff;border:1px solid #d6cfc2;padding:${tall ? 12 : 9}px;display:flex;box-shadow:0 2px 10px rgba(40,30,15,0.12)"><div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
-        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '12px 24px 10px' : '9px 22px 8px'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 5 : 4}px;text-align:center;color:${ink}">
-          <div style="font-size:8.5px;letter-spacing:4px;text-transform:uppercase;color:${sub}">Residential property</div>
-          <div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 24 : 21}px;font-weight:700;line-height:1.1;overflow-wrap:anywhere">${f.address}</div>
-          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${sub}">${f.beds} bed &middot; ${f.baths} bath &middot; ${f.sqft} sq ft${postAcres() ? ` &middot; ${postAcres()} acres` : ''}</div>${postMoreLine(sub, 'center')}
-          ${status}
-          <div style="font-family:var(--font-serif);font-size:${tall ? 28 : 24}px;font-weight:800;color:${ink};line-height:1.05">${f.price}</div>
-          <div style="font-size:${tall ? 12 : 11}px;font-style:italic;line-height:1.4;color:${sub}">${postDescription(f, tall ? 140 : 100)}</div>
+        <div style="flex:1;min-height:0;margin:${tall ? '12px 14px 0' : '10px 12px 0'};background:#fff;border:1px solid #d6cfc2;padding:${tall ? 7 : 6}px;display:flex;box-shadow:0 2px 10px rgba(40,30,15,0.12)"><div style="${REGION};width:100%">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div></div>
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '8px 18px 6px' : '6px 16px 5px'};display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:${ink}">
+          <div style="display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap"><div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 19 : 17}px;font-weight:700;line-height:1.1;overflow-wrap:anywhere">${f.address}</div><div style="font-family:var(--font-serif);font-size:${tall ? 20 : 18}px;font-weight:800;color:${ink};line-height:1.05">${f.price}</div></div>
+          <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:${sub}">${status ? `<span style="color:${A};font-weight:800">${f.statusText}</span> &middot; ` : ''}${f.beds} bed &middot; ${f.baths} bath &middot; ${f.sqft} sq ft${postAcres() ? ` &middot; ${postAcres()} acres` : ''}</div>${postMoreLine(sub, 'center')}
         </div>
-        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '0 22px 10px' : '0 22px 8px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
-          ${presentedBox(f, { bg: '#fff', border: '#d6cfc2', dark: false, acc: A })}
+        <div class="ig-text" style="flex-shrink:0;padding:${tall ? '0 14px 8px' : '0 12px 6px'};display:flex;flex-direction:column;gap:${tall ? 6 : 5}px">
+          <div style="background:#fff;border:1px solid #d6cfc2;padding:${tall ? '7px 10px' : '6px 9px'}">${slimAgentRow(f, false, A)}</div>
           ${brandBarFor(false, false)}
         </div>`, 'display:flex;flex-direction:column;color:#1c1a17');
     }
