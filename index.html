@@ -128,6 +128,8 @@
     .char-count { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; }
     .char-count.full { color: #f0b429; }
     .char-count.over { color: #f85149; }
+    .char-count.post-over { color: #9a6700; font-weight: 600; }
+    body.wz .char-count { font-size: 13px; }
 
     .form-row { display: flex; gap: 10px; margin-bottom: 10px; }
     .form-group { flex: 1; margin-bottom: 10px; }
@@ -1305,8 +1307,8 @@
           </div>
           <div class="slb-row">
             <span class="live-label">Shape:</span>
-            <button type="button" class="pill-btn slb-opt" data-ig-format="portrait"><i class="shape-ico" style="width:9px;height:11px"></i>Portrait</button>
-            <button type="button" class="pill-btn slb-opt" data-ig-format="square"><i class="shape-ico" style="width:11px;height:11px"></i>Square</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-format="portrait" hidden><i class="shape-ico" style="width:9px;height:11px"></i>Portrait</button>
+            <button type="button" class="pill-btn slb-opt" data-ig-format="square" hidden><i class="shape-ico" style="width:11px;height:11px"></i>Square</button>
             <span class="slb-note" id="slbNote"></span>
           </div>
         </div>
@@ -1687,6 +1689,7 @@
     const ICONS = {
       bed: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7"/><path d="M3 18v2"/><path d="M21 18v2"/><path d="M3 13h18"/><path d="M7 13V9a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1"/></svg>',
       bath: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a1 1 0 0 1 1 1 6 6 0 0 1-3 5.2V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H9v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-1.8A6 6 0 0 1 3 13a1 1 0 0 1 1-1Z"/><path d="M6 12V6a2 2 0 0 1 2-3 2 2 0 0 1 1.8 1.1"/></svg>',
+      acres: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M7 20v-4"/><path d="M7 16a3 3 0 1 1 0-6 3 3 0 0 1 3-3 3 3 0 0 1 0 6 3 3 0 0 1-3 3z"/><path d="M15 20l3-8 3 8"/></svg>',
       sqft: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M8 21v-4M16 21v-4M3 8h4M3 16h4M21 8h-4M21 16h-4M8 3v4M16 3v4"/></svg>',
       edit: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
     };
@@ -3495,7 +3498,13 @@
       el.textContent = n > DESC_MAX ? `${n} / ${DESC_MAX} characters — please shorten so it fits the flyer`
         : descPasteCut && n === DESC_MAX ? `${n} / ${DESC_MAX} — your pasted text was cut to fit; trim it to finish the last sentence`
         : `${n} / ${DESC_MAX} characters`;
+      // Posts have room for less: say so as they type, before it gets cut off.
+      if (n > POST_DESC_SHOWN && n <= DESC_MAX) {
+        el.textContent += ` · a post shows about the first ${POST_DESC_SHOWN}; the printed flyer shows it all`;
+        el.classList.add('post-over');
+      } else el.classList.remove('post-over');
     }
+    const POST_DESC_SHOWN = 120;
     $('#shortDesc').addEventListener('paste', e => {
       const t = e.target, pasted = (e.clipboardData || window.clipboardData)?.getData('text') || '';
       descPasteCut = t.value.length - (t.selectionEnd - t.selectionStart) + pasted.length > DESC_MAX;
@@ -5605,12 +5614,26 @@
           <span style="display:inline-flex;color:${ic}">${icon}</span><span style="font-size:${igCtx.H > 600 ? 18 : 16}px;font-weight:700;color:${numColor}">${num}</span>
           <span style="font-size:9.5px;color:${labelColor}">${label}</span>
         </div>`;
-      return `
-        <div style="display:flex;align-items:center;justify-content:${justify || 'center'};gap:${gap || 18}px">
+      return `<div>
+        <div style="display:flex;align-items:center;justify-content:${justify || 'center'};flex-wrap:wrap;row-gap:4px;gap:${gap || 18}px">
           ${cell(ICONS.bed, beds, 'Bd')}
           ${cell(ICONS.bath, baths, 'Ba')}
           ${cell(ICONS.sqft, sqft, 'Sqft')}
-        </div>`;
+          ${postAcres() ? cell(ICONS.acres, postAcres(), postAcres() === '1' ? 'Acre' : 'Acres') : ''}
+        </div>${postMoreLine(labelColor, justify)}</div>`;
+    }
+    // Lot size, year built and HOA show on posts only when the realtor filled them in.
+    function postAcres() {
+      const t = lotText(($('#lotSize') || {}).value || '');
+      const m = t.match(/^([\d.,]+)\s+Acres?$/i);
+      return m ? m[1] : '';
+    }
+    function postMoreLine(color, justify) {
+      const v = id => (($('#' + id) || {}).value || '').trim();
+      const lot = v('lotSize'), lotShown = postAcres() ? '' : lotText(lot);
+      const parts = [lotShown && ('Lot ' + lotShown), v('yearBuilt') && ('Built ' + v('yearBuilt')), v('hoa') && ('HOA ' + v('hoa'))].filter(Boolean);
+      if (!parts.length) return '';
+      return `<div style="margin-top:4px;font-size:${igCtx.H > 600 ? 12 : 11}px;color:${color};display:flex;justify-content:${justify || 'center'};text-align:${justify === 'flex-end' ? 'right' : justify === 'flex-start' ? 'left' : 'center'}">${escapeHTML(parts.join('  ·  '))}</div>`;
     }
 
     function igShell(W, H, bg, inner, extra) {
@@ -5816,12 +5839,14 @@
        The photo area takes whatever height is left, so everything fits the
        4:5 and 1:1 shapes. */
     function postDescription(f, maxOverride) {
-      const max = maxOverride || (igCtx.H > 600 ? 190 : 130);
+      const max = maxOverride || 130;
       let t = (f.desc || '').trim().replace(/\s+/g, ' ');
       if (t.length > max) t = t.slice(0, max).replace(/\s+\S*$/, '').replace(/[,.;:\-–—]+$/, '') + '…';
       return escapeHTML(t);
     }
-    function postPhotoCount() { return Math.min(4, Math.max(1, state.photos.length)); }
+    // Posts use one big photo (the main one). Extra photos were too small to see on a phone;
+    // the printed flyer still uses them.
+    function postPhotoCount() { return 1; }
     function collageCell(i, x, y, w, h) {
       return `<div style="position:absolute;left:${x}%;top:${y}%;width:${w}%;height:${h}%;padding:1.5px;box-sizing:border-box"><div style="position:relative;width:100%;height:100%;overflow:hidden">${panImageFill(i)}</div></div>`;
     }
@@ -6150,7 +6175,7 @@
           <div style="flex:1;min-width:0;padding:${tall ? '12px 14px' : '9px 12px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
             <div style="display:flex;justify-content:space-between;gap:8px">${fld('From', 'On the market', 12)}${fld('To', 'Your new home', 12)}</div>
             ${fld('Destination', f.address, tall ? 17 : 15)}
-            <div style="display:flex;gap:20px">${fld('Bedrooms', f.beds, 16)}${fld('Bathrooms', f.baths, 16)}${fld('Sq ft', f.sqft, 16)}</div>
+            <div style="display:flex;gap:${postAcres() ? 14 : 20}px">${fld('Bedrooms', f.beds, 16)}${fld('Bathrooms', f.baths, 16)}${fld('Sq ft', f.sqft, 16)}${postAcres() ? fld('Acres', postAcres(), 16) : ''}</div>${postMoreLine(sub, 'flex-start')}
             ${chip}
           </div>
           <div style="width:0;border-left:2px dashed #c9c4ba;margin:8px 0"></div>
@@ -6177,7 +6202,7 @@
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div style="font-family:var(--font-serif);font-size:${tall ? 20 : 17}px;font-weight:800;color:#fff;line-height:1.15;min-width:0;overflow-wrap:anywhere">${f.address}</div><div style="font-family:var(--font-serif);font-size:${tall ? 26 : 22}px;font-weight:800;color:${A};white-space:nowrap">${f.price}</div></div>
           <div style="${REGION};border-radius:10px;border:2px solid rgba(255,255,255,0.3);z-index:0">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div>
           ${pill}
-          <div style="display:flex;gap:8px">${tile(f.beds, 'Beds')}${tile(f.baths, 'Baths')}${tile(f.sqft, 'Sq ft')}</div>
+          <div style="display:flex;gap:8px">${tile(f.beds, 'Beds')}${tile(f.baths, 'Baths')}${tile(f.sqft, 'Sq ft')}${postAcres() ? tile(postAcres(), 'Acres') : ''}</div>${postMoreLine('rgba(255,255,255,0.78)', 'center')}
           <div style="font-size:${tall ? 12 : 11}px;font-style:italic;line-height:1.4;color:rgba(255,255,255,0.82);text-align:center">${postDescription(f, tall ? 120 : 90)}</div>
         </div>
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 16px 10px' : '8px 14px 8px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px">
@@ -6195,7 +6220,7 @@
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '12px 24px 10px' : '9px 22px 8px'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 5 : 4}px;text-align:center;color:${ink}">
           <div style="font-size:8.5px;letter-spacing:4px;text-transform:uppercase;color:${sub}">Residential property</div>
           <div style="font-family:var(--font-serif);font-style:italic;font-size:${tall ? 24 : 21}px;font-weight:700;line-height:1.1;overflow-wrap:anywhere">${f.address}</div>
-          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${sub}">${f.beds} bed &middot; ${f.baths} bath &middot; ${f.sqft} sq ft</div>
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:${sub}">${f.beds} bed &middot; ${f.baths} bath &middot; ${f.sqft} sq ft${postAcres() ? ` &middot; ${postAcres()} acres` : ''}</div>${postMoreLine(sub, 'center')}
           ${status}
           <div style="font-family:var(--font-serif);font-size:${tall ? 28 : 24}px;font-weight:800;color:${ink};line-height:1.05">${f.price}</div>
           <div style="font-size:${tall ? 12 : 11}px;font-style:italic;line-height:1.4;color:${sub}">${postDescription(f, tall ? 140 : 100)}</div>
@@ -6251,7 +6276,7 @@
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
               <div style="font-family:var(--font-serif);font-size:${tall ? 21 : 18}px;color:#fff;line-height:1.15;overflow-wrap:anywhere">${f.address}</div>
               <div style="align-self:flex-start;border:1.5px solid ${A};padding:2px 14px;font-family:var(--font-serif);font-size:${tall ? 26 : 22}px;font-weight:800;color:#fff">${f.price}</div>
-              <div>${row('Bedrooms', f.beds)}${row('Bathrooms', f.baths)}${row('Square feet', f.sqft)}</div>
+              <div>${row('Bedrooms', f.beds)}${row('Bathrooms', f.baths)}${row('Square feet', f.sqft)}${postAcres() ? row('Acres', postAcres()) : ''}</div>${postMoreLine(sub, 'flex-start')}
             </div>
             ${stack}
           </div>
@@ -6534,8 +6559,7 @@
       const saved = JSON.parse(localStorage.getItem(SOCIAL_PREFS_KEY) || 'null');
       if (saved) {
         if (['clear', 'bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'full1', 'duo', 'trio', 'quad', 'boarding', 'card', 'museum', 'news', 'blueprint', 'stamp', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
-        if (IG_FORMATS[saved.format]) state.igFormat = saved.format;
-        else if (saved.format === 'landscape') state.igFormat = 'square';  // Landscape was retired
+        // Posts are always portrait (4:5): it fills the most of the screen on Instagram and Facebook.
         // John's branding always starts on; a realtor removes it per post, and that choice isn't remembered.
       }
     } catch (e) { /* storage blocked: defaults are fine */ }
