@@ -4883,7 +4883,7 @@
       const srcs = galleryImageSources();
       galleryCards = {};
       galleryLabels = null;
-      POST_LOOKS.filter(l => lookFits(l[0])).forEach(([key, label]) => {
+      POST_LOOKS.filter(l => lookFits(l[0])).sort((a, b) => POST_PHOTO_FIRST.indexOf(a[0]) - POST_PHOTO_FIRST.indexOf(b[0])).forEach(([key, label]) => {
         const whole = key === 'flyer';
         const fmt = whole ? { w: 540, h: 675 } : (IG_FORMATS[state.igFormat] || IG_FORMATS.portrait);
         let html = whole ? buildWholeFlyerPreviewHTML() : buildSocialPostHTML(key, state.igFormat);
@@ -5955,6 +5955,7 @@
        The photo area takes whatever height is left, so everything fits the
        4:5 and 1:1 shapes. */
     function postDescription(f, maxOverride) {
+      if (igCtx.noDesc) return '';
       const max = maxOverride || 130;
       let t = (f.desc || '').trim().replace(/\s+/g, ' ');
       if (t.length > max) t = t.slice(0, max).replace(/\s+\S*$/, '').replace(/[,.;:\-–—]+$/, '') + '…';
@@ -6412,7 +6413,7 @@
           <div style="font-family:var(--font-serif);font-size:${tall ? 24 : 20}px;color:#fff;line-height:1.1;overflow-wrap:anywhere">${f.address}</div>
           <div style="font-family:var(--font-serif);font-size:${tall ? 38 : 32}px;font-weight:800;color:#fff;line-height:1">${f.price}</div>
           ${socialStatRow(f.beds, f.baths, f.sqft, true, 'center', 26, A)}
-          <div style="background:rgba(255,255,255,0.12);padding:${tall ? '7px 12px' : '5px 10px'};font-size:${tall ? 12 : 11}px;line-height:1.4;color:rgba(255,255,255,0.92)">${postDescription(f, tall ? 140 : 95)}</div>
+          ${postDescription(f, tall ? 140 : 95) ? `<div style="background:rgba(255,255,255,0.12);padding:${tall ? '7px 12px' : '5px 10px'};font-size:${tall ? 12 : 11}px;line-height:1.4;color:rgba(255,255,255,0.92)">${postDescription(f, tall ? 140 : 95)}</div>` : ''}
           <div style="align-self:stretch">${presentedBox(f, { bg: '#faf8f4', border: 'rgba(0,0,0,0.12)', dark: false, acc: accentOnLight() })}</div>
           ${brandBarFor(true, true)}
         </div>`, 'display:flex;flex-direction:column');
@@ -6461,7 +6462,11 @@
     // Posts only offer looks where the photo is the star: it is shown whole, fills the
     // post, or covers well over half of it. The others (photo under half the post) are kept
     // in the code but no longer offered.
-    const POST_PHOTO_FIRST = ['clear', 'bold', 'ribbon', 'bleed', 'full1', 'flyer'];
+    // The first six show the photo biggest; the next seven come back under "More looks"
+    // with their description dropped (it's in the caption) so their photo grows.
+    const POST_PHOTO_FIRST = ['clear', 'bold', 'ribbon', 'bleed', 'full1', 'flyer',
+      'frame', 'boarding', 'museum', 'card', 'side', 'stamp', 'blueprint'];
+    const POST_NO_DESC = ['frame', 'boarding', 'museum', 'card', 'side', 'stamp', 'blueprint'];
     function lookFits(key) {
       if (!POST_PHOTO_FIRST.includes(key)) return false;
       const f = POST_FIT[key]; if (!f) return true;
@@ -6493,7 +6498,7 @@
       const fmt = IG_FORMATS[formatKey] || IG_FORMATS.portrait;
       const wide = fmt.w / fmt.h > 1.5;
       const f = socialListingFields();
-      igCtx = { W: fmt.w, H: fmt.h, wide };
+      igCtx = { W: fmt.w, H: fmt.h, wide, noDesc: POST_NO_DESC.includes(style) };
       const b = { clear: buildIgClear, split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid, full1: buildIgFull1, duo: buildIgDuo, trio: buildIgTrio, quad: buildIgQuad, boarding: buildIgBoarding, card: buildIgCard, museum: buildIgMuseum, news: buildIgNews, blueprint: buildIgBlueprint, stamp: buildIgStamp }[style] || buildIgBold;
       return b(f, fmt.w, fmt.h, wide);
     }
@@ -7268,9 +7273,7 @@
         galleryMode = isPost() ? 'post' : 'flyer';
         galleryView = 'grid';
         renderGallery();
-        // Posts have only a handful of looks now: show them all, no "More looks" button.
-        $('#wzMore').parentElement.style.display = isPost() ? 'none' : '';
-        $('#wzLooks').classList.toggle('few', !isPost() && $('#wzMore').textContent === 'More looks');
+        $('#wzLooks').classList.toggle('few', $('#wzMore').textContent === 'More looks');
         window.wzMarkPicked();
       }
       window.wzMarkPicked = function () {
