@@ -828,7 +828,7 @@
       <img class="hdr-logo" src="hms-logo.png" alt="Home Mortgage Solutions, LLC" />
       <div class="header-text">
         <h1>FlyerGen</h1>
-        <div class="provided">Provided by <strong>John Bischof</strong> &middot; <span class="nmls">NMLS 165831</span> <span class="mobile-hide">&middot; <button type="button" id="btnReplayTour" class="btn-link" title="Replay the quick walkthrough">Show me how this works</button></span></div>
+        <div class="provided">Provided by <strong id="loName">John Bischof</strong> &middot; <span class="nmls" id="loNmls">NMLS 165831</span> <span class="mobile-hide">&middot; <button type="button" id="btnReplayTour" class="btn-link" title="Replay the quick walkthrough">Show me how this works</button></span></div>
       </div>
     </div>
   </header>
@@ -899,6 +899,7 @@
         <div class="form-group">
           <label>Address / title header</label>
           <input type="text" id="address" placeholder="123 ABC Street" />
+          <p id="stateWarn" role="status" style="display:none;margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FDECEA;color:#8A1C12;font-size:14px;line-height:1.4"></p>
         </div>
         <div class="form-group">
           <label>Price</label>
@@ -1165,7 +1166,7 @@
 
       <div class="post-options-bar">
         <div class="slb-row">
-          <span class="live-label">John&rsquo;s branding:</span>
+          <span class="live-label" id="loBrandLabel">John&rsquo;s branding:</span>
           <button type="button" class="pill-btn slb-opt" data-ig-brand="minimal">Minimal</button>
           <button type="button" class="pill-btn slb-opt" data-ig-brand="none">No branding</button>
           <span class="slb-note" id="brandNote"></span>
@@ -1328,30 +1329,51 @@
     // John's cell number is never written out in this file: scrapers read page
     // source and that drives spam calls. The pieces are joined in the browser
     // when a flyer is drawn.
-    const CELL = ['423', '505', '9811'];
+    // Loan officers. The flyer is branded to whoever's link the realtor used:
+    // ?lo=dw (Darrell) or ?lo=kb (Kristie); no code means John. The choice is
+    // remembered on the device so a realtor's next visit keeps the same lender.
+    // Cell numbers are never written out: they are joined from pieces here.
+    const LOS = {
+      jb: { name: 'John Bischof', title: 'Senior Mortgage Lender', nmls: '165831',
+            phone: ['423', '505', '9811'].join('-'), canText: true, email: 'john@hmsloan.com', site: 'john.hmsloan.com',
+            states: ['TN'], photo: 'john-headshot.png', tagline: 'More than 30 years of mortgage lending, serving Cleveland and all of Tennessee.' },
+      dw: { name: 'Darrell Whitaker', title: 'Owner and Mortgage Specialist', nmls: '168727',
+            phone: ['423', '505', '1376'].join('-'), canText: true, email: 'darrell@hmsloan.com', site: 'darrell.hmsloan.com',
+            states: ['TN', 'GA'], photo: 'darrell-headshot.png', tagline: '25 years in the mortgage business, serving Cleveland, Tennessee and Georgia.' },
+      kb: { name: 'Kristie Bruce', title: 'Mortgage Specialist', nmls: '163760',
+            phone: '423-339-8086 ext. 4', canText: false, email: 'processor@hmsloan.com', site: 'kristie.hmsloan.com',
+            states: ['TN'], photo: 'kristie-headshot.png', tagline: '25 years in the mortgage business, serving Cleveland and all of Tennessee.' }
+    };
+    const LO_KEY = (() => {
+      let k = (new URLSearchParams(location.search).get('lo') || '').toLowerCase();
+      try { if (LOS[k]) localStorage.setItem('flyerLo', k); else k = localStorage.getItem('flyerLo') || ''; } catch (e) {}
+      return LOS[k] ? k : 'jb';
+    })();
+    const LO = LOS[LO_KEY];
     const CONFIG = {
       lender: {
-        name: 'John Bischof',
+        name: LO.name,
+        first: LO.name.split(' ')[0],
         company: 'Home Mortgage Solutions, LLC',
         companyDisplay: 'Home Mortgage Solutions, LLC',
         companyNmls: '168687',
-        title: 'Senior Mortgage Lender',
-        nmls: '165831',
-        phone: CELL.join('-'),
-        // The Minimal branding line says "Call or text" this number.
-        textNumber: CELL.join('-'),
-        email: 'john@hmsloan.com',
-        website: 'https://john.hmsloan.com/',
-        siteDisplay: 'john.hmsloan.com',
-        // Where the flyer's QR code goes: John's site (calculator and application).
-        qrUrl: 'https://john.hmsloan.com/',
+        title: LO.title,
+        nmls: LO.nmls,
+        phone: LO.phone,
+        // "Call or text" for a cell; just "Call" for an office line (Kristie).
+        callVerb: LO.canText ? 'Call or text' : 'Call',
+        email: LO.email,
+        website: 'https://' + LO.site + '/',
+        siteDisplay: LO.site,
+        // Where the flyer's QR code goes: the loan officer's site (calculator and application).
+        qrUrl: 'https://' + LO.site + '/',
         // Square PNG, round with its own gold ring and a see-through outside.
         // Must stay square: the image export can't crop (object-fit), so a
         // tall photo in a square box came out squashed.
-        photoUrl: 'https://raw.githubusercontent.com/jfb315-dotcom/flyer/main/john-headshot.png',
+        photoUrl: 'https://raw.githubusercontent.com/jfb315-dotcom/flyer/main/' + LO.photo,
         // The logo from john.hmsloan.com (white roofline on slate). Never redrawn or recolored.
         logoUrl: 'hms-logo.png',
-        tagline: 'Three decades of mortgage lending expertise, proudly serving Cleveland, Tennessee and the surrounding communities.',
+        tagline: LO.tagline,
         // Fair-housing legend printed beside the NMLS line (with the house icon)
         // on every layout and every social export.
         ehoLabel: 'Equal Housing Opportunity'
@@ -1359,8 +1381,22 @@
       // Where the Financing Highlight box links to in exported PDFs (and the
       // copyable social caption). Point this at a dedicated "Apply Now" or
       // financing landing page instead of the homepage if you have one.
-      financingUrl: 'https://john.hmsloan.com/'
+      financingUrl: 'https://' + LO.site + '/'
     };
+    document.title = 'FlyerGen – Provided by ' + LO.name + ' | Home Mortgage Solutions LLC';
+    document.addEventListener('DOMContentLoaded', () => {
+      const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      // Licensing: warn if the listing looks like it is in a state this loan officer can't lend in.
+      const addr = document.getElementById('address'), warn = document.getElementById('stateWarn');
+      const checkState = () => {
+        const v = (addr && addr.value) || '';
+        const ga = /(,|\s)(GA|Ga\.?|Georgia)(\s+\d{5}|\s*$|,)/.test(v);
+        const show = ga && LO.states.indexOf('GA') < 0;
+        if (warn) { warn.style.display = show ? 'block' : 'none'; warn.textContent = show ? LO.name + ' is licensed in Tennessee only, so these flyers can\u2019t advertise financing for a Georgia home. For Georgia listings, use Darrell Whitaker\u2019s FlyerGen link (licensed in Tennessee and Georgia).' : ''; }
+      };
+      if (addr) { addr.addEventListener('input', checkState); addr.addEventListener('change', checkState); setTimeout(checkState, 800); }
+      set('loName', LO.name); set('loNmls', 'NMLS ' + LO.nmls); set('loBrandLabel', CONFIG.lender.first + '\u2019s branding:');
+    });
 
     // Loan programs the realtor can tick per listing (Property metrics), in
     // print order. VA and USDA carry their 100% financing selling point.
@@ -1882,7 +1918,7 @@
           <div style="flex:1;min-width:0;font-size:8px;color:${subColor};line-height:1.4">
             <div style="font-size:8.5px;color:${labelAccent};font-weight:700;margin-bottom:1px">${L.company} &middot; NMLS ${L.companyNmls}</div>
             <div><strong style="color:${nameColor}">${L.name}</strong>, ${L.title} &middot; NMLS ${L.nmls}</div>
-            <div>Call or text ${L.phone} &middot; ${L.siteDisplay}</div>
+            <div>${L.callVerb} ${L.phone} &middot; ${L.siteDisplay}</div>
             <div style="margin-top:2px">${ehoMark(dark ? '#d6d4d2' : '#4a453e', 9, 7.5)}</div>
           </div>
           <img src="${L.logoUrl}" alt="Home Mortgage Solutions, LLC" style="height:30px;width:auto;flex-shrink:0;border-radius:2px" />
@@ -1899,7 +1935,7 @@
     // The pre-approval call to action.
     function ctaLine(color, strong, size) {
       const L = CONFIG.lender;
-      return `<div style="font-size:${size || 10.5}px;line-height:1.4;color:${color}">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. Call or text <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div>`;
+      return `<div style="font-size:${size || 10.5}px;line-height:1.4;color:${color}">Get pre-approved &amp; qualified by <strong style="color:${strong}">${L.name}</strong> at ${L.companyDisplay}. ${L.callVerb} <strong style="color:${strong};white-space:nowrap">${L.phone}</strong></div>`;
     }
     // Both NMLS numbers and Equal Housing, led by a tiny photo of John and the logo.
     function complianceLine(color, fontPx, center) {
@@ -1919,7 +1955,7 @@
     // (pre-approval + site, then both NMLS numbers + Equal Housing). One block, no logo.
     function minimalBar(color, strong, acc, size, center) {
       const L = CONFIG.lender;
-      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. Call or text <strong style="color:${strong};white-space:nowrap">${L.textNumber}</strong></div><div style="font-size:${size - 3}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS ${L.companyNmls}</span>${ehoMark(color, 7, size - 3)}</div></div></div>`;
+      return `<div data-pdf-link="${L.qrUrl || L.website}" style="position:relative;z-index:7;display:flex;align-items:center;gap:8px;color:${color};${center ? 'justify-content:center;' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:${size * 3}px;height:${size * 3}px;flex-shrink:0;border-radius:50%;object-fit:cover" /><div style="min-width:0;line-height:1.35;${center ? 'text-align:left' : ''}"><div style="font-size:${size}px">Get pre-approved by <strong style="color:${strong}">${L.name}</strong>, ${L.companyDisplay}. ${L.callVerb} <strong style="color:${strong};white-space:nowrap">${L.phone}</strong></div><div style="font-size:${size - 3}px;opacity:0.9;display:flex;flex-wrap:wrap;align-items:center;gap:0 5px"><strong style="color:${acc};white-space:nowrap">${L.siteDisplay}</strong><span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span><span style="white-space:nowrap">${L.companyDisplay} NMLS ${L.companyNmls}</span>${ehoMark(color, 7, size - 3)}</div></div></div>`;
     }
     // Minimal branding on a flyer-sized surface (the Whole flyer post's footer).
     function socialCredit(dark, align) {
@@ -6193,8 +6229,8 @@
       $$('[data-ig-format]').forEach(b => { b.classList.toggle('active', !whole && b.dataset.igFormat === state.igFormat); b.disabled = whole; });
       $$('[data-ig-brand]').forEach(b => b.classList.toggle('active', b.dataset.igBrand === state.igBrand));
       $('#slbNote').textContent = whole ? 'Whole Flyer is always portrait.' : '';
-      $('#brandNote').textContent = state.igBrand === 'none' ? 'One line: a tiny photo of John and “FlyerGen provided by john.hmsloan.com”.'
-        : 'The pre-approval line, a tiny photo of John, both NMLS numbers, Equal Housing, and john.hmsloan.com at the bottom.';
+      $('#brandNote').textContent = state.igBrand === 'none' ? 'One line: a tiny photo of ' + CONFIG.lender.first + ' and “FlyerGen provided by ' + CONFIG.lender.siteDisplay + '”.'
+        : 'The pre-approval line, a tiny photo of ' + CONFIG.lender.first + ', both NMLS numbers, Equal Housing, and ' + CONFIG.lender.siteDisplay + ' at the bottom.';
       $$('[data-photo-accent]').forEach(b => b.classList.toggle('active', hasAccent(b.dataset.photoAccent)));
       const n = (state.accents || []).length;
       $('#accentNote').textContent = hasAccent('beachgrass') ? 'Beach grass shows on the Facebook & Instagram posts; the others also show on the printed flyer.'
