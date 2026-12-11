@@ -920,6 +920,7 @@
           <label>Main summary description</label>
           <textarea id="shortDesc" maxlength="350" placeholder="Stunning open-concept home with modern updates, fully renovated kitchen, new roof & HVAC (2024), and a fenced backyard with deck. Perfect for families looking for luxury and comfort."></textarea>
           <div class="char-count" id="descCount" aria-live="polite"></div>
+          <p id="descWarn" role="status" style="display:none;margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#FDECEA;color:#8A1C12;font-size:14px;line-height:1.4"></p>
         </div>
       </div>
 
@@ -1388,12 +1389,32 @@
       const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
       // Licensing: warn if the listing looks like it is in a state this loan officer can't lend in.
       const addr = document.getElementById('address'), warn = document.getElementById('stateWarn');
-      const checkState = () => {
-        const v = (addr && addr.value) || '';
-        const ga = /(,|\s)(GA|Ga\.?|Georgia)(\s+\d{5}|\s*$|,)/.test(v);
-        const show = ga && LO.states.indexOf('GA') < 0;
-        if (warn) { warn.style.display = show ? 'block' : 'none'; warn.textContent = show ? LO.name + ' is licensed in Tennessee only, so these flyers can\u2019t advertise financing for a Georgia home. For Georgia listings, use Darrell Whitaker\u2019s FlyerGen link (licensed in Tennessee and Georgia).' : ''; }
+      const STATES = {AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+      // The state at the end of the address: "..., GA 30701", "..., Georgia", "... AL".
+      const stateOf = v => {
+        const last = String(v || '').trim().replace(/\s+\d{5}(-\d{4})?$/, '').split(/[\s,]+/).pop().replace(/\.$/, '').toUpperCase();
+        if (last.length === 2 && STATES[last]) return last;
+        const m = String(v || '').trim().match(/(?:^|[\s,])([A-Za-z]{2}|[A-Za-z][A-Za-z ]+?)\.?(?:\s+\d{5}(?:-\d{4})?)?\s*$/);
+        if (!m) return '';
+        const t = m[1].trim(), up = t.toUpperCase();
+        if (up.length === 2 && STATES[up]) return up;
+        const hit = Object.keys(STATES).find(k => STATES[k].toLowerCase() === t.toLowerCase() || t.toLowerCase().endsWith(' ' + STATES[k].toLowerCase()) || t.toLowerCase() === STATES[k].toLowerCase());
+        return hit || '';
       };
+      const licensedIn = LO.states.map(k => STATES[k]).join(' and ');
+      // Advertising terms (Reg Z): a rate, payment, or down-payment amount next to the lender's name needs full disclosures.
+      const TRIGGER = /(\d+(\.\d+)?\s*%\s*(down|apr|rate|interest|fixed))|(\b(apr|interest rate)\b)|(\$\s?0\s*down)|(zero down)|(no money down)|(100\s*%\s*financ)|(per month)|(\/\s?mo\b)|(monthly payments?)|(down payment of)|(\$[\d,]+\s*down)/i;
+      const desc = document.getElementById('shortDesc');
+      const checkState = () => {
+        const st = stateOf((addr && addr.value) || '');
+        const badState = st && LO.states.indexOf(st) < 0;
+        const badWords = desc && TRIGGER.test(desc.value || '');
+        const msgs = [], dw = document.getElementById('descWarn');
+        if (badState) msgs.push(LO.name + ' is licensed in ' + licensedIn + ' only, so these flyers can’t advertise financing for a ' + STATES[st] + ' home.' + (st === 'GA' ? ' For Georgia listings, use Darrell Whitaker’s FlyerGen link (licensed in Tennessee and Georgia).' : ''));
+        if (dw) { dw.style.display = badWords ? 'block' : 'none'; dw.textContent = badWords ? 'The description mentions a rate, payment or down-payment amount. Because this flyer carries ' + LO.name + '’s name, those terms need full lending disclosures. Please describe the home instead, or ask ' + LO.name.split(' ')[0] + ' first.' : ''; }
+        if (warn) { warn.style.display = msgs.length ? 'block' : 'none'; warn.textContent = msgs.join(' '); }
+      };
+      if (desc) { desc.addEventListener('input', checkState); desc.addEventListener('change', checkState); }
       if (addr) { addr.addEventListener('input', checkState); addr.addEventListener('change', checkState); setTimeout(checkState, 800); }
       set('loName', LO.name); set('loNmls', 'NMLS ' + LO.nmls); set('loBrandLabel', CONFIG.lender.first + '\u2019s branding:');
     });
@@ -1949,7 +1970,7 @@
     // No branding: just a one-line credit with a tiny photo.
     function providedByLine(color, strong, center) {
       const L = CONFIG.lender;
-      return `<div style="display:flex;align-items:center;gap:7px;font-size:11px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:20px;height:20px;flex-shrink:0" /><span>FlyerGen provided by <strong style="color:${strong}">${L.siteDisplay}</strong></span></div>`;
+      return `<div style="display:flex;align-items:center;gap:7px;font-size:11px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:20px;height:20px;flex-shrink:0" /><span>FlyerGen provided by <strong style="color:${strong}">${L.siteDisplay}</strong> &middot; <span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span> &middot; <span style="white-space:nowrap">${L.company} NMLS ${L.companyNmls}</span> &middot; ${ehoMark(color, 8, 10)}</span></div>`;
     }
     // The minimal brand bar: a small photo of John beside two small lines
     // (pre-approval + site, then both NMLS numbers + Equal Housing). One block, no logo.
