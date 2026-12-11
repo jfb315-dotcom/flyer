@@ -490,6 +490,8 @@
     .headshot-thumb.is-cut, .cutout-preview { background: repeating-conic-gradient(#2a3a43 0% 25%, #1b3039 0% 50%) 50% / 12px 12px; }
     .pan-stage.checker { background: repeating-conic-gradient(#2a3a43 0% 25%, #1b3039 0% 50%) 50% / 16px 16px; }
     .headshot-thumb { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); background: #1b3039; }
+    #photoRow, #cutoutHelp, .coagent-block { display: none !important; }
+    .agent-logo-row .cutout-preview { width: 96px; height: 64px; }
     .cutout-help { margin-top: 8px; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
     .cutout-help summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 4px 0; }
     .cutout-help p { margin: 6px 0 0; }
@@ -1004,14 +1006,13 @@
           </div>
         </div>
 
-        <div class="form-group" style="margin-top:6px">
-          <button type="button" id="btnGoLogo" class="btn btn-secondary" style="margin:0;border-color:var(--accent);color:var(--accent)">Add your company logo &darr;</button>
-          <div class="section-hint" style="margin:6px 0 0">Upload it under the preview. It goes next to your name on the post; tap it there to pan and zoom.</div>
-        </div>
-
-        <div class="form-group" style="margin-top:6px">
-          <button type="button" id="btnGoCutout" class="btn btn-secondary" style="margin:0;border-color:var(--accent);color:var(--accent)">Photo with no background? Tap here to learn how &darr;</button>
-          <div class="section-hint" style="margin:6px 0 0">A regular photo sits in a round frame beside your name. A photo with no background stands on the post instead. Tap it on the post to pan and zoom.</div>
+        <div class="form-group agent-logo-row" id="logoRow" style="margin-top:10px">
+          <label>Your company logo</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <img id="agentLogoPreview" class="cutout-preview" style="display:none" alt="Logo" />
+          <button type="button" class="pill-btn slb-opt" id="btnLogoUpload">Upload logo</button>
+          <button type="button" class="btn-link" id="clearLogoBtn" style="display:none">Remove</button>
+          <input type="file" id="agentLogoInput" accept="image/*" hidden />
+          </div><div class="section-hint" id="logoNote" style="margin:6px 0 0"></div>
         </div>
       </div>
 
@@ -1187,14 +1188,7 @@
           <p><strong>Other phones or a computer:</strong> a free tool such as Adobe Express&rsquo;s <em>Remove background</em> or remove.bg. Download the result as a PNG.</p>
           <p>It has to be a PNG (or WebP) file. A regular JPEG photo always keeps its background.</p>
         </details>
-        <div class="slb-row" id="logoRow">
-          <span class="live-label">Your company logo:</span>
-          <img id="agentLogoPreview" class="cutout-preview" style="display:none" alt="Logo" />
-          <button type="button" class="pill-btn slb-opt" id="btnLogoUpload">Upload logo</button>
-          <button type="button" class="btn-link" id="clearLogoBtn" style="display:none">Remove</button>
-          <input type="file" id="agentLogoInput" accept="image/*" hidden />
-          <span class="slb-note" id="logoNote"></span>
-        </div>
+
       </div>
 
       <div class="preview-export-bar">
@@ -1621,7 +1615,7 @@
     function agentLogoTag(dark) {
       if (!state.agentLogo) return '';
       // Sized to roughly match the headshot's height (94px) alongside it.
-      return `<img src="${state.agentLogo}" style="max-height:60px;max-width:90px;object-fit:contain;flex-shrink:0" alt="Logo" />`;
+      return `<img src="${state.agentLogo}" style="max-height:120px;max-width:180px;object-fit:contain;flex-shrink:0" alt="Logo" />`;
     }
 
     // Standard Print's hero photo grows to fill unused vertical space when the
@@ -1844,7 +1838,7 @@
     // Co-listing agent: shown only when this listing has one. With none, the
     // Presented By card renders exactly as it always has.
     function coAgentActive() {
-      return !!(val('coAgentName', '').trim() || val('coAgentPhone', '').trim() || state.coAgentPhoto);
+      return false && !!(val('coAgentName', '').trim() || val('coAgentPhone', '').trim() || state.coAgentPhoto);
     }
     function coAgentPhotoTag(widthPx, heightPx, dark) {
       if (!state.coAgentPhoto) return '';
@@ -1881,7 +1875,7 @@
               ${ph ? `<div style="font-size:12px;font-weight:700;color:${nameColor};white-space:nowrap;margin-top:2px">${ph}</div>` : ''}
             </div>
           </div>`;
-        const logo = state.agentLogo ? `<img src="${state.agentLogo}" style="max-height:44px;max-width:72px;object-fit:contain;flex-shrink:0" alt="Logo" />` : '';
+        const logo = state.agentLogo ? `<img src="${state.agentLogo}" style="max-height:88px;max-width:144px;object-fit:contain;flex-shrink:0" alt="Logo" />` : '';
         return `
         <div data-protect="1" style="background:${bg};border:1px solid ${border};padding:10px 12px;border-radius:4px">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px">
@@ -1923,7 +1917,8 @@
 
     function lenderFooter(dark) {
       const L = CONFIG.lender;
-      if (brandOverride === 'minimal' || brandOverride === 'none') {
+      if (brandOverride === 'none') return '';
+      if (brandOverride === 'minimal') {
         // Whole Flyer post: the minimal block, or just the one-line credit.
         const inner = brandOverride === 'none' ? providedByLine(dark ? 'rgba(255,255,255,0.88)' : '#4a453e', dark ? '#fff' : '#1c1a17', true) : socialCredit(dark, 'center');
         return `<div data-lender-footer="1" style="background:${dark ? '#1c1815' : '#faf8f4'};border-top:1px solid ${accentOnLight()};padding:9px 14px">${inner}</div>`;
@@ -1969,6 +1964,7 @@
     }
     // No branding: just a one-line credit with a tiny photo.
     function providedByLine(color, strong, center) {
+      return '';
       const L = CONFIG.lender;
       return `<div style="display:flex;align-items:center;gap:7px;font-size:11px;color:${color};${center ? 'justify-content:center' : ''}"><img src="${L.photoUrl}" onerror="this.onerror=null;this.src='${lenderPlaceholder()}'" alt="" style="width:20px;height:20px;flex-shrink:0" /><span>FlyerGen provided by <strong style="color:${strong}">${L.siteDisplay}</strong> &middot; <span style="white-space:nowrap">${L.name} NMLS ${L.nmls}</span> &middot; <span style="white-space:nowrap">${L.company} NMLS ${L.companyNmls}</span> &middot; ${ehoMark(color, 8, 10)}</span></div>`;
     }
@@ -4276,8 +4272,6 @@
         reader.readAsDataURL(file);
       });
     }
-    $('#btnGoCutout').addEventListener('click', () => goToPhoto(true));
-    $('#btnGoLogo').addEventListener('click', goToLogo);
     // After an upload: bring the post into view and confirm the photo really is on it.
     // If it somehow isn't, say so instead of leaving the realtor guessing.
     function revealPlaced(target, message) {
@@ -4342,9 +4336,7 @@
       let src, cutPhoto = false, aspect = 0.75;
       try {
         const converted = await convertHeicIfNeeded(file);
-        const probe = await readCutout(converted, 700);
-        if (probe.transparent) { src = probe.src; cutPhoto = true; aspect = probe.aspect; }
-        else src = await compressImage(converted, 500, 0.85);
+        src = await compressImage(converted, 500, 0.85);
       } catch (err) { alert(err.message || 'That photo could not be added.'); return; }
       const before = { p: state.agentPhoto, c: state.agentPhotoCut, a: state.agentPhotoAspect, o: state.agentOffset };
       state.agentPhoto = src;
@@ -4986,8 +4978,8 @@
       text += (facts.length ? facts.join(' - ') + '\n' : '') + '\n';
       if (isSold) text += `Congratulations to the new homeowners! Thinking about making a move? Let's talk about what your home could sell for in today's market.\n\n`;
       else if (shortDesc) text += `${shortDesc}\n\n`;
-      const coName = val('coAgentName', '').trim();
-      const coPhone = fmtPhone(val('coAgentPhone', '').trim());
+      const coName = '';
+      const coPhone = '';
       if (agentName || coName) text += `${isSold ? 'Sold by' : 'Listed by'} ${[agentName, coName].filter(Boolean).join(' & ')}\n`;
       if (agentPhone) text += `${agentPhone}\n`;
       if (agentEmail) text += `${agentEmail}\n`;
@@ -5433,8 +5425,8 @@
     }
     // The realtor's photo: a regular photo sits in the round frame beside their name;
     // a photo with no background stands on the post instead.
-    function cutoutShowing() { return !!(state.agentPhoto && state.agentPhotoCut); }
-    function headshotShowing() { return !!(state.agentPhoto && !state.agentPhotoCut); }
+    function cutoutShowing() { return false; }
+    function headshotShowing() { return !!state.agentPhoto; }
     // A photo or logo in a fixed spot that can be panned and zoomed (tap it).
     function placedBoxHTML(target, src, off, style) {
       return `<div class="placed-box" data-target="${target}" style="${style}"><img data-natural-pending="1" data-rel-x="${off.relX}" data-rel-y="${off.relY}" data-zoom="${off.zoom}" src="${src}" /></div>`;
@@ -5450,11 +5442,11 @@
     function logoBoxHTML() {
       if (!state.agentLogo) return '';
       const tall = igCtx.H > 600, asp = Math.min(4, Math.max(0.6, state.agentLogoAspect || 2));
-      let h = tall ? 72 : 60, w = h * asp;
-      const maxW = tall ? 170 : 150;
+      let h = tall ? 144 : 120, w = h * asp;
+      const maxW = tall ? 300 : 260;
       if (w > maxW) { w = maxW; h = w / asp; }
       const off = state.logoOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
-      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;height:${Math.round(h)}px;flex-shrink:0`);
+      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;max-width:46%;aspect-ratio:${asp.toFixed(3)};flex-shrink:1;min-width:0`);
     }
     function exclaim(t) { return t + (t.slice(-1) !== '!' ? '!' : ''); }
     // A photo that fills whatever space its box ends up with (the info area
@@ -6250,7 +6242,7 @@
       $$('[data-ig-format]').forEach(b => { b.classList.toggle('active', !whole && b.dataset.igFormat === state.igFormat); b.disabled = whole; });
       $$('[data-ig-brand]').forEach(b => b.classList.toggle('active', b.dataset.igBrand === state.igBrand));
       $('#slbNote').textContent = whole ? 'Whole Flyer is always portrait.' : '';
-      $('#brandNote').textContent = state.igBrand === 'none' ? 'One line: a tiny photo of ' + CONFIG.lender.first + ' and “FlyerGen provided by ' + CONFIG.lender.siteDisplay + '”.'
+      $('#brandNote').textContent = state.igBrand === 'none' ? 'Nothing about ' + CONFIG.lender.first + ' or the lender on the post.'
         : 'The pre-approval line, a tiny photo of ' + CONFIG.lender.first + ', both NMLS numbers, Equal Housing, and ' + CONFIG.lender.siteDisplay + ' at the bottom.';
       $$('[data-photo-accent]').forEach(b => b.classList.toggle('active', hasAccent(b.dataset.photoAccent)));
       const n = (state.accents || []).length;
