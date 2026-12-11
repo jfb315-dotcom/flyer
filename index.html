@@ -914,6 +914,22 @@
     /* The preview side: only the flyer or post */
     body.wz .right-panel > :not(.preview-container) { display: none !important; }
     body.wz #previewJump, body.wz #miniPreview, body.wz #checklistSection, body.wz .post-options-bar > :not(.wz-keep) { display: none !important; }
+
+    html.wzr:not(.export-size) #flyer { width: 440px !important; }
+    html.wzr:not(.export-size) #flyer.full-page { width: 640px !important; }
+    html.wzr:not(.export-size) #flyer.square { width: 420px !important; }
+    .exporting #flyer-stage, .export-size #flyer-stage { transform: none !important; margin: 0 !important; }
+    .wz-touches { margin: 0 0 16px; border-radius: 14px; background: #F3F6F7; padding: 14px 16px; }
+    .wz-touches summary { cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 18px; color: #24404C; min-height: 32px; }
+    .wz-touches summary span { font-family: var(--font-ui); font-weight: 400; color: #4A6470; font-size: 16px; }
+    body.wz .wz-touches .wz-extras { display: block; margin: 0; padding: 0; background: transparent; }
+    @media (max-width: 1023px) {
+      body.wz.wz-s5 .right-panel { position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 14px rgba(36,64,76,.18); }
+      body.wz.wz-s5 .preview-container { display: block !important; text-align: left; overflow: hidden; padding: 10px 0 !important; }
+      body.wz.wz-s5 #socialPreviewWrap { margin: 0 auto; }
+      body.wz.wz-s5.wz-flyer #flyer-stage { display: block !important; width: max-content; }
+      body.wz.wz-s5 #hintToast { display: none !important; }
+    }
     @media (min-width: 1024px) {
       body.wz .right-panel { display: block; background: #DDE6EA; }
       body.wz .right-panel > .preview-container { position: sticky; top: 0; height: var(--pane-h, 720px); border-left: 0; display: flex; align-items: center; justify-content: center; }
@@ -986,13 +1002,12 @@
             <div class="wz-looks few" id="wzLooks"></div>
             <div class="wz-more-row">
               <button type="button" id="wzMore">More looks</button>
-              <button type="button" id="wzExtrasBtn" aria-expanded="false">Colors &amp; extras</button>
             </div>
-            <div class="wz-extras" id="wzExtras"></div>
           </section>
           <section class="wz-step" data-step="5">
             <h2 id="wzDoneTitle">Your flyer is ready</h2>
             <p class="wz-lead" id="wzDoneLead">Check it over, then save or share it.</p>
+            <details class="wz-touches" id="wzTouches"><summary>Finishing touches <span>(optional)</span></summary><p class="wz-note" style="margin:8px 0 12px">Colors, leaves, sparkles and more. Watch the preview change as you tap.</p><div class="wz-extras open" id="wzExtras"></div></details>
             <label class="wz-brand wz-keep" id="wzBrandWrap"><input type="checkbox" id="wzBrand" checked><span><span id="wzBrandText">Include the pre-approval line</span><small id="wzBrandSmall">Your lender's name, NMLS numbers and Equal Housing Opportunity at the bottom.</small></span></label>
             <div class="wz-export" id="wzExport"></div>
             <div class="wz-again">
@@ -4451,7 +4466,7 @@
     function revealPlaced(target, message) {
       setTimeout(() => {
         const wrap = $('#socialPreviewWrap');
-        if (wrap) scrollIntoPanel(wrap);
+        if (wrap && !document.body.classList.contains('wz')) scrollIntoPanel(wrap);
         const box = $(`#socialPreview [data-target="${target}"]`);
         const img = box && box.querySelector('img');
         const ok = img && img.complete && img.naturalWidth > 0 && box.getBoundingClientRect().width > 4;
@@ -4773,7 +4788,7 @@
       closeDesignGallery();
       if (!socialView) setSocialView(true); else { syncSocialButtons(); updatePreview(); }
       const wrap = $('#socialPreviewWrap');
-      if (wrap) scrollIntoPanel(wrap);
+      if (wrap && !window.wzInline) scrollIntoPanel(wrap);
     }
     // One thumbnail per post look, drawn by the same code as the post itself
     // (this listing's photo, accents, logo, cutout and branding), so what the
@@ -6458,7 +6473,7 @@
       const avail = Math.max(240, $('.preview-container').clientWidth - 40);
       const pinned = desktopPinned();
       const maxW = pinned ? 9999 : (fmt.w > fmt.h ? 680 : 480);
-      const availH = pinned ? Math.max(240, $('.preview-container').clientHeight - 40) : Infinity;
+      const availH = pinned ? Math.max(240, $('.preview-container').clientHeight - 40) : (document.body.classList.contains('wz-s5') ? Math.round(window.innerHeight * 0.38) : Infinity);
       const k = Math.min(1, Math.min(avail, maxW) / fmt.w, availH / fmt.h) || 1;
       wrap.style.width = Math.round(fmt.w * k) + 'px';
       wrap.style.height = Math.round(fmt.h * k) + 'px';
@@ -6936,6 +6951,7 @@
     /* ===== Five easy steps ===== */
     (function initSteps() {
       document.body.classList.add('wz');
+      document.documentElement.classList.add('wzr');
       const move = (sel, into) => { const el = typeof sel === 'string' ? $(sel) : sel; if (el && into) into.appendChild(el); return el; };
       move('.listing-bar', $('#wzListing'));
       move('#btn-clear-form', $('#wzListing'));
@@ -6978,16 +6994,13 @@
         const cur = isPost() ? state.igStyle : state.layout;
         $$('#wzLooks .gallery-card').forEach(c => c.classList.toggle('current', (c.dataset.look || c.dataset.layout) === cur));
         if (desktopPinned()) { if (isPost()) renderSocialPreview(); else fitDesktopPreview(); }
+        else if (step === 4 && window.wzPickedOnce) showToast('Got it! Tap Next to see it and add finishing touches.');
+        window.wzPickedOnce = true;
       };
       $('#wzMore').addEventListener('click', () => {
         const few = $('#wzLooks').classList.toggle('few');
         $('#wzMore').textContent = few ? 'More looks' : 'Fewer looks';
         if (!few) fitAllGalleryThumbs();
-      });
-      $('#wzExtrasBtn').addEventListener('click', () => {
-        const open = $('#wzExtras').classList.toggle('open');
-        $('#wzExtrasBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-        $('#wzExtrasBtn').textContent = open ? 'Hide colors & extras' : 'Colors & extras';
       });
 
       // Step 5: posts get one plain checkbox for the lender line; printed flyers always carry it.
@@ -7009,6 +7022,21 @@
         $('#wzDoneLead').textContent = isPost() ? 'Check it over, then save it or share it to Facebook or Instagram.' : 'Check it over, then download the PDF to print or email.';
         $('#wzOther').textContent = isPost() ? 'Make the printed flyer too' : 'Make the post too';
       }
+      function fitPhone() {
+        const pane = $('.preview-container'), stage = $('#flyer-stage'), fl = $('#flyer');
+        if (!pane || !stage || !fl) return;
+        if (desktopPinned() || socialView || step !== 5 || document.documentElement.classList.contains('exporting')) { stage.style.transform = ''; stage.style.marginLeft = ''; stage.style.marginBottom = ''; return; }
+        const w = fl.offsetWidth || 440, h = fl.offsetHeight || 600;
+        const k = Math.min(1, (pane.clientWidth - 24) / w, (window.innerHeight * 0.38) / h);
+        stage.style.transformOrigin = 'top left';
+        stage.style.transform = 'scale(' + k.toFixed(4) + ')';
+        stage.style.marginLeft = Math.max(0, (pane.clientWidth - w * k) / 2) + 'px';
+        stage.style.marginBottom = (h * (k - 1)) + 'px';
+      }
+      window.wzFitPhone = fitPhone;
+      $('#wzExtras').addEventListener('click', () => [80, 400].forEach(ms => setTimeout(fitPhone, ms)));
+      $('#wzExtras').addEventListener('input', () => setTimeout(fitPhone, 80));
+      window.addEventListener('resize', fitPhone);
       $('#wzChange').addEventListener('click', () => go(2));
       $('#wzOther').addEventListener('click', () => { setKind(isPost() ? 'flyer' : 'post'); go(4); });
 
@@ -7034,9 +7062,9 @@
         $('#wzNext').hidden = step === 5;
         $('#wzNext').textContent = step === 4 ? 'Next: see it' : 'Next';
         $('#wzLookLead').textContent = isPost() ? 'Each look already shows your home. Tap the one you like.' : 'Each design already shows your home. Tap the one you like.';
-        if (step === 4) buildLooks(); else { window.wzInline = false; }
+        if (step === 4) { window.wzPickedOnce = false; buildLooks(); } else { window.wzInline = false; }
         if (step === 5) { syncDone(); if (isPost()) renderSocialPreview(); else { updatePreview(); renderPreviewImages($('#flyer')); } }
-        [150, 600, 1500].forEach(ms => setTimeout(() => { fitDesktopPreview(); if (isPost()) renderSocialPreview(); }, ms));
+        [150, 600, 1500].forEach(ms => setTimeout(() => { fitDesktopPreview(); if (isPost()) renderSocialPreview(); fitPhone(); }, ms));
         $('#wzBody').scrollTop = 0;
         if (!desktopPinned()) window.scrollTo(0, 0);
         fitDesktopPreview();
