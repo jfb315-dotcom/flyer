@@ -1101,7 +1101,7 @@
         </div>
         <div class="form-row">
           <div class="form-group"><label>Year built</label><input type="text" id="yearBuilt" placeholder="2015" /></div>
-          <div class="form-group"><label>Lot size</label><input type="text" id="lotSize" placeholder="0.5 Acres" /></div>
+          <div class="form-group"><label>Lot size (acres)</label><input type="text" id="lotSize" inputmode="decimal" placeholder="0.5" /></div>
           <div class="form-group"><label>HOA</label><input type="text" id="hoa" placeholder="$50/mo" /></div>
         </div>
         <div class="form-group">
@@ -1157,11 +1157,11 @@
         </div>
         <div class="form-row" style="margin-top:6px">
           <div class="form-group"><label>Agent phone</label><input type="tel" id="agentPhone" placeholder="555-000-0000" /></div>
-          <div class="form-group"><label>Agent email</label><input type="email" id="agentEmail" placeholder="agent@realty.com" /></div>
+          <div class="form-group"><label>Agent email</label><input type="email" id="agentEmail" placeholder="agent@realty.com" autocapitalize="none" autocorrect="off" spellcheck="false" /></div>
         </div>
         <div class="form-group">
           <label>Website URL</label>
-          <input type="text" id="agentWebsite" placeholder="www.website.com" />
+          <input type="text" id="agentWebsite" placeholder="www.website.com" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" />
         </div>
 
         <!-- Optional co-listing agent (per listing; off by default) -->
@@ -1196,6 +1196,7 @@
           <label>Your company logo</label><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <img id="agentLogoPreview" class="cutout-preview" style="display:none" alt="Logo" />
           <button type="button" class="pill-btn slb-opt" id="btnLogoUpload">Upload logo</button>
+          <button type="button" class="pill-btn slb-opt" id="btnLogoAdjust" style="display:none">Zoom or crop</button>
           <button type="button" class="btn-link" id="clearLogoBtn" style="display:none">Remove</button>
           <input type="file" id="agentLogoInput" accept="image/*" hidden />
           </div><div class="section-hint" id="logoNote" style="margin:6px 0 0"></div>
@@ -1703,7 +1704,7 @@
       designPicked: false,
       exported: false,
       // Look and shape of the Facebook & Instagram image (see buildSocialPostHTML)
-      igStyle: 'bold',
+      igStyle: 'clear',
       igFormat: 'portrait',
       // 'full' = financing options + full lender info; 'minimal' = one slim credit line
       igBrand: 'minimal',
@@ -2051,7 +2052,7 @@
       const name = val('agentName', 'Your Name');
       const company = val('agentCompany', 'Brokerage Name');
       const phone = fmtPhone(val('agentPhone', '555-000-0000'));
-      const website = val('agentWebsite', 'www.website.com');
+      const website = val('agentWebsite', 'www.website.com').toLowerCase();
       const bg = dark ? 'rgba(255,255,255,0.05)' : '#faf8f4';
       const border = dark ? 'rgba(255,255,255,0.14)' : 'rgba(28,26,23,0.12)';
       const labelColor = dark ? 'rgba(255,255,255,0.45)' : 'rgba(28,26,23,0.45)';
@@ -2260,7 +2261,7 @@
       const baths = val('baths', '2.5');
       const sqft = val('sqft', '2,100');
       const yearBuilt = val('yearBuilt', '2015');
-      const lotSize = val('lotSize', '0.5 Acres');
+      const lotSize = lotText(val('lotSize', '0.5'));
       const hoa = val('hoa', '$50/mo');
       const shortDesc = val('shortDesc', 'Stunning open-concept home with modern updates, fully renovated kitchen, and fenced backyard.');
       const financingText = financingLine();
@@ -4581,10 +4582,16 @@
       prev.style.display = state.agentLogo ? 'block' : 'none';
       if (state.agentLogo) prev.src = state.agentLogo;
       $('#clearLogoBtn').style.display = state.agentLogo ? 'inline' : 'none';
+      $('#btnLogoAdjust').style.display = state.agentLogo ? '' : 'none';
+      prev.style.cursor = state.agentLogo ? 'pointer' : '';
       $('#btnLogoUpload').textContent = state.agentLogo ? 'Replace logo' : 'Upload logo';
       $('#logoNote').textContent = state.agentLogo ? 'It sits next to your name. Tap it on the preview to pan and zoom.' : 'Add your company logo. It goes next to your name.';
     }
     $('#btnLogoUpload').addEventListener('click', () => $('#agentLogoInput').click());
+    // The logo can be zoomed from here too, not only by tapping it on the preview.
+    const openLogoEditor = () => { if (state.agentLogo) openPanEditor({ type: 'logo', aspect: Math.min(4, Math.max(0.6, state.agentLogoAspect || 2)) }); };
+    $('#btnLogoAdjust').addEventListener('click', openLogoEditor);
+    $('#agentLogoPreview').addEventListener('click', openLogoEditor);
     $('#agentLogoInput').addEventListener('change', async e => {
       const file = e.target.files[0];
       e.target.value = '';
@@ -4823,7 +4830,7 @@
     // One thumbnail per post look, drawn by the same code as the post itself
     // (this listing's photo, accents, logo, cutout and branding), so what the
     // gallery shows is what the post will be.
-    const POST_LOOKS = [['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['bleed', 'Full photo'], ['type', 'Poster type'], ['side', 'Side by side'], ['polaroid', 'Snapshots'], ['full1', 'Full page'], ['duo', 'Two across'], ['trio', 'Three up'], ['quad', 'Four square'], ['boarding', 'Boarding pass'], ['card', 'Trading card'], ['museum', 'Museum placard'], ['news', 'Front page'], ['blueprint', 'Blueprint'], ['stamp', 'Vintage poster'], ['flyer', 'Whole flyer']];
+    const POST_LOOKS = [['clear', 'Photo first'], ['bold', 'Headline banner'], ['split', 'Color block'], ['frame', 'Framed border'], ['corner', 'Photo wall'], ['ribbon', 'Diagonal ribbon'], ['bleed', 'Full photo'], ['type', 'Poster type'], ['side', 'Side by side'], ['polaroid', 'Snapshots'], ['full1', 'Full page'], ['duo', 'Two across'], ['trio', 'Three up'], ['quad', 'Four square'], ['boarding', 'Boarding pass'], ['card', 'Trading card'], ['museum', 'Museum placard'], ['news', 'Front page'], ['blueprint', 'Blueprint'], ['stamp', 'Vintage poster'], ['flyer', 'Whole flyer']];
     function buildPostGallery() {
       const body = $('#galleryBody');
       const grid = document.createElement('div');
@@ -5659,14 +5666,23 @@
     }
     // The logo: in the info panel, to the right of the realtor. Its frame takes the
     // logo's own shape, so at 100% the whole logo shows; zoom in to crop it.
-    function logoBoxHTML() {
+    // "0.52" or "10.2" becomes "0.52 Acres"; anything with words in it stays as typed.
+    function lotText(v) {
+      const t = String(v || '').trim();
+      const m = t.match(/^(\d*\.?\d+)\s*(ac|acre|acres)?\.?$/i);
+      if (!m) return t;
+      const n = m[1].startsWith('.') ? '0' + m[1] : m[1];
+      return n + (parseFloat(n) === 1 ? ' Acre' : ' Acres');
+    }
+    function logoBoxHTML(o) {
+      o = o || {};
       if (!state.agentLogo) return '';
       const tall = igCtx.H > 600, asp = Math.min(4, Math.max(0.6, state.agentLogoAspect || 2));
-      let h = tall ? 144 : 120, w = h * asp;
-      const maxW = tall ? 300 : 260;
+      let h = o.maxH || (tall ? 144 : 120), w = h * asp;
+      const maxW = o.maxW || (tall ? 300 : 260);
       if (w > maxW) { w = maxW; h = w / asp; }
       const off = state.logoOffset || { relX: 0.5, relY: 0.5, zoom: 1 };
-      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;max-width:46%;aspect-ratio:${asp.toFixed(3)};flex-shrink:1;min-width:0`);
+      return placedBoxHTML('logo', state.agentLogo, off, `width:${Math.round(w)}px;max-width:${o.maxW ? '100%' : '46%'};aspect-ratio:${asp.toFixed(3)};flex-shrink:${o.maxW ? 0 : 1};min-width:0`);
     }
     function exclaim(t) { return t + (t.slice(-1) !== '!' ? '!' : ''); }
     // A photo that fills whatever space its box ends up with (the info area
@@ -5917,7 +5933,7 @@
     // The realtor stacked: photo on top, name, brokerage, phone, then the logo.
     function agentStack(f, o) {
       const tall = igCtx.H > 600, photo = o.photo || (tall ? 92 : 76);
-      return `<div style="display:flex;flex-direction:column;align-items:${o.left ? 'flex-start' : 'center'};gap:6px;text-align:${o.left ? 'left' : 'center'};width:${o.width || 170}px;max-width:100%">${headshotShowing() ? agentCutoutHTML(photo, o.dark, o.acc) : ''}<div style="line-height:1.15;max-width:100%"><div style="font-family:var(--font-serif);font-size:${o.nameSize || 19}px;font-weight:800;color:${o.ink};overflow-wrap:anywhere;max-height:2.3em;overflow:hidden">${f.agentName}</div><div style="font-size:12.5px;color:${o.sub};margin-top:2px;overflow-wrap:anywhere;max-height:2.45em;overflow:hidden">${f.agentCompany}</div><div style="font-size:15px;font-weight:800;color:${o.acc};margin-top:3px;white-space:nowrap">${f.agentPhone}</div></div>${o.noLogo ? '' : logoBoxHTML()}</div>`;
+      return `<div style="display:flex;flex-direction:column;align-items:${o.left ? 'flex-start' : 'center'};gap:6px;text-align:${o.left ? 'left' : 'center'};width:${o.width || 170}px;max-width:100%">${headshotShowing() ? agentCutoutHTML(photo, o.dark, o.acc) : ''}<div style="line-height:1.15;max-width:100%"><div style="font-family:var(--font-serif);font-size:${o.nameSize || 19}px;font-weight:800;color:${o.ink};overflow-wrap:anywhere;max-height:2.3em;overflow:hidden">${f.agentName}</div><div style="font-size:12.5px;color:${o.sub};margin-top:2px;overflow-wrap:anywhere;max-height:2.45em;overflow:hidden">${f.agentCompany}</div><div style="font-size:15px;font-weight:800;color:${o.acc};margin-top:3px;white-space:nowrap">${f.agentPhone}</div></div>${o.noLogo ? '' : logoBoxHTML({ maxW: o.width || 170, maxH: igCtx.H > 600 ? 84 : 70 })}</div>`;
     }
     // The standing photo sized to fit a space (never wider than maxW).
     function standingSize(maxW, maxH) {
@@ -5960,6 +5976,71 @@
         </div>`, '');
     }
 
+
+    // Photo first: the whole main photo, uncropped and clear, with nothing on it.
+    // A soft, darkened copy of the same photo fills the rest of the post, and the
+    // price, the realtor with their logo beside them, and the lender line sit there.
+    const clearPhotoCache = {};
+    function clearPhotoInfo(src) {
+      if (!src || !/^(data:|blob:|https?:)/.test(src)) return null;
+      const c = clearPhotoCache[src];
+      if (c) return c.ready ? c : null;
+      const n = clearPhotoCache[src] = { ready: false };
+      const im = new Image();
+      im.onload = () => {
+        n.asp = im.naturalWidth / im.naturalHeight;
+        const cv = document.createElement('canvas');
+        cv.width = 28; cv.height = Math.max(1, Math.round(28 / n.asp));
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        n.soft = cv.toDataURL('image/jpeg', 0.85);
+        n.ready = true;
+        if (state.igStyle === 'clear') { try { lastSocialHTML = ''; renderSocialPreview(); } catch (e) { /* ignore */ } }
+      };
+      im.src = src;
+      return null;
+    }
+    function buildIgClear(f, W, H) {
+      const tall = H > 600, A = accentOnDark(), fill = state.accent, ink = inkOn(fill);
+      const sub = 'rgba(255,255,255,0.9)';
+      const b = postBits(f, { dark: true, ink: '#fff', sub, acc: A, priceSize: tall ? 36 : 30, statGap: 12 });
+      const ap = tall ? 54 : 46;
+      const logo = logoBoxHTML({ maxW: tall ? 150 : 128, maxH: tall ? 62 : 52 });
+      const agent = `<div data-protect="1" style="display:flex;align-items:center;gap:12px;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">${headshotShowing() ? agentCutoutHTML(ap, true, A) : ''}
+            <div style="min-width:0;line-height:1.15">
+              <div style="font-family:var(--font-serif);font-size:${tall ? 19 : 17}px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.agentName}</div>
+              <div style="font-size:${tall ? 12.5 : 11.5}px;color:${sub};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${f.agentCompany}</div>
+              <div style="font-size:${tall ? 15 : 14}px;font-weight:800;color:${A};white-space:nowrap">${f.agentPhone}</div>
+            </div>
+          </div>${logo}</div>`;
+      const info = `<div class="ig-text" style="position:absolute;left:0;right:0;bottom:0;padding:${tall ? '0 22px 12px' : '0 18px 9px'};display:flex;flex-direction:column;gap:${tall ? 9 : 7}px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,0.4)">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px"><div style="min-width:0">${b.price}<div style="margin-top:2px">${b.addr}</div></div>${socialStatRow(f.beds, f.baths, f.sqft, true, 'flex-end', 12)}</div>
+          ${agent}
+          ${b.bottom}
+        </div>`;
+      const p = state.photos.length ? clearPhotoInfo(getPhotoSrc(0)) : null;
+      if (!p) {
+        // Until the photo's shape is known (or with no photo yet): the photo fills the post.
+        return igShell(W, H, '#14141a', `
+          <div style="position:absolute;inset:0">${panImageFill(0)}</div>
+          ${postAccentsHTML()}${statusChip(f, fill, ink)}
+          <div style="position:absolute;left:0;right:0;bottom:0;height:${tall ? 38 : 46}%;pointer-events:none;background:linear-gradient(180deg,rgba(${fadeRGB()},0) 0%,rgba(${fadeRGB()},0.72) 42%,rgba(${fadeRGB()},0.93) 100%)"></div>
+          ${info}`, '');
+      }
+      const infoH = tall ? 196 : 168, chipH = f.statusText ? (tall ? 58 : 52) : 10;
+      const room = H - infoH - chipH;
+      let ph = Math.round(W / p.asp), pw = W;
+      if (ph > room) { ph = room; pw = Math.min(W, Math.round(ph * p.asp)); }
+      const top = chipH + Math.max(0, Math.round((room - ph) / 2));
+      const chip = f.statusText ? `<div class="ig-text" style="position:absolute;top:${tall ? 12 : 10}px;left:0;right:0;display:flex;justify-content:center"><div style="background:${fill};color:${ink};padding:${tall ? '8px 20px' : '7px 18px'};font-size:${tall ? 14 : 13}px;letter-spacing:2px;text-transform:uppercase;font-weight:800;box-shadow:0 3px 12px rgba(0,0,0,0.35)">${f.statusText}</div></div>` : '';
+      return igShell(W, H, '#14141a', `
+        <img src="${p.soft}" alt="" style="position:absolute;left:-8%;top:-8%;width:116%;height:116%;object-fit:cover" />
+        <div style="position:absolute;inset:0;background:rgba(${fadeRGB()},0.62)"></div>
+        <div style="position:absolute;left:${Math.round((W - pw) / 2)}px;top:${top}px;width:${pw}px;height:${ph}px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.45)">${panImageFill(0)}</div>
+        ${postAccentsHTML()}${chip}
+        ${info}`, '');
+    }
+
     // Poster type: the status as giant type, the photos in an offset frame, info in two columns.
     function buildIgType(f, W, H) {
       const tall = H > 600, base = state.accent, ink = inkOn(base), dark = ink === '#ffffff';
@@ -5971,13 +6052,13 @@
       const oneLine = !tall && l2;
       const size = Math.floor(Math.min(tall ? 76 : 66, (W - 48) / (0.64 * (oneLine ? l1.length + 1 + l2.length : longest))));
       const head = `<div class="ig-text" style="padding:${tall ? '22px 24px 0' : '16px 22px 0'}"><div style="font-family:var(--font-serif);font-weight:800;font-style:italic;font-size:${size}px;line-height:0.92;color:${ink};letter-spacing:-1px;overflow-wrap:anywhere">${l1}${l2 ? (oneLine ? ' ' : '<br>') + l2 : ''}</div></div>`;
-      const stack = agentStack(f, { dark, ink, sub, acc: ink, width: 170, photo: tall ? 84 : 64, noLogo: true });
+      const stack = agentStack(f, { dark, ink, sub, acc: ink, width: 170, photo: tall ? 84 : 64 });
       return igShell(W, H, base, `
         ${head}
         <div style="${REGION};margin:${tall ? '16px 32px 0 24px' : '12px 30px 0 22px'};box-shadow:8px 8px 0 ${ink}">${collage('strip')}${postAccentsHTML()}${standingPhotoHTML()}</div>
         <div class="ig-text" data-post-panel="1" style="flex-shrink:0;padding:${tall ? '20px 24px 14px' : '16px 22px 10px'};display:flex;flex-direction:column;gap:${tall ? 10 : 8}px">
           <div style="display:flex;gap:16px;align-items:flex-start">
-            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">${b.price}${b.addr}${b.stats}<div style="align-self:flex-start;margin-top:2px">${logoBoxHTML()}</div></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">${b.price}${b.addr}${b.stats}</div>
             ${stack}
           </div>
           <div style="max-height:${tall ? 38 : 34}px;overflow:hidden">${b.desc}</div>${b.bottom}
@@ -6122,7 +6203,7 @@
     function buildIgNews(f, W, H) {
       const tall = H > 600, A = accentOnLight(), ink = '#1c1a17', sub = '#4a453e';
       const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-      const stack = agentStack(f, { dark: false, ink, sub, acc: A, width: 170, photo: tall ? 84 : 64, noLogo: true });
+      const stack = agentStack(f, { dark: false, ink, sub, acc: A, width: 170, photo: tall ? 84 : 64 });
       const caption = tall ? `<div style="font-size:9.5px;font-style:italic;color:${sub};margin:4px 22px 0">Pictured: ${f.address} &mdash; ${f.beds} bed, ${f.baths} bath, ${f.sqft} sq ft</div>` : '';
       return igShell(W, H, bgLight('#f4f0e8'), `
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '14px 22px 0' : '10px 22px 0'};text-align:center;color:${ink}">
@@ -6136,7 +6217,7 @@
         ${caption}
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '10px 22px 8px' : '8px 22px 6px'};display:flex;flex-direction:column;gap:${tall ? 8 : 6}px;color:${ink}">
           <div style="display:flex;gap:16px;align-items:flex-start;border-top:1px solid ${ink};padding-top:${tall ? 8 : 6}px">
-            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px"><div style="font-size:${tall ? 12.5 : 11.5}px;line-height:1.45;color:${sub};text-align:justify">${postDescription(f, tall ? 150 : 100)}</div>${socialStatRow(f.beds, f.baths, f.sqft, false, 'flex-start', 12)}<div style="align-self:flex-start">${logoBoxHTML()}</div></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px"><div style="font-size:${tall ? 12.5 : 11.5}px;line-height:1.45;color:${sub};text-align:justify">${postDescription(f, tall ? 150 : 100)}</div>${socialStatRow(f.beds, f.baths, f.sqft, false, 'flex-start', 12)}</div>
             ${stack}
           </div>
           ${brandBarFor(false, false)}
@@ -6150,7 +6231,7 @@
       const row = (l, v) => `<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted rgba(214,232,248,0.45);padding:2px 0;${mono};font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:${sub}"><span>${l}</span><strong style="color:#fff;font-size:12px">${v}</strong></div>`;
       const mark = (pos) => `<div style="position:absolute;${pos};width:14px;height:14px;border-color:${ink};border-style:solid;border-width:0;z-index:2"></div>`;
       const marks = mark('left:0;top:0;border-left-width:2px;border-top-width:2px') + mark('right:0;top:0;border-right-width:2px;border-top-width:2px') + mark('left:0;bottom:0;border-left-width:2px;border-bottom-width:2px') + mark('right:0;bottom:0;border-right-width:2px;border-bottom-width:2px');
-      const stack = agentStack(f, { dark: true, ink: '#fff', sub, acc: A, width: 170, photo: tall ? 84 : 64, noLogo: true });
+      const stack = agentStack(f, { dark: true, ink: '#fff', sub, acc: A, width: 170, photo: tall ? 84 : 64 });
       return igShell(W, H, bgDark('#0f1e2e'), `
         ${gridSVG(W, H, 'rgba(120,170,220,0.13)')}
         <div class="ig-text" style="flex-shrink:0;padding:${tall ? '12px 22px 0' : '9px 22px 0'};display:flex;flex-direction:column;align-items:center;gap:${tall ? 8 : 5}px">
@@ -6164,7 +6245,6 @@
               <div style="font-family:var(--font-serif);font-size:${tall ? 21 : 18}px;color:#fff;line-height:1.15;overflow-wrap:anywhere">${f.address}</div>
               <div style="align-self:flex-start;border:1.5px solid ${A};padding:2px 14px;font-family:var(--font-serif);font-size:${tall ? 26 : 22}px;font-weight:800;color:#fff">${f.price}</div>
               <div>${row('Bedrooms', f.beds)}${row('Bathrooms', f.baths)}${row('Square feet', f.sqft)}</div>
-              <div style="align-self:flex-start">${logoBoxHTML()}</div>
             </div>
             ${stack}
           </div>
@@ -6227,7 +6307,7 @@
     const POST_FIT = {
       bold: [1, 3], split: [2, 4], frame: [1, 4], corner: [2, 4], ribbon: [1, 3],
       bleed: [1, 3], type: [1, 2], side: [1, 4], polaroid: [1, 4],
-      full1: [1, 1], duo: [2, 2], trio: [3, 3], quad: [4, 4],
+      clear: [1, 4], full1: [1, 1], duo: [2, 2], trio: [3, 3], quad: [4, 4],
       boarding: [1, 3], card: [1, 3], museum: [1, 2], news: [1, 3], blueprint: [1, 3], stamp: [1, 2]
     };
     function lookFits(key) {
@@ -6261,7 +6341,7 @@
       const wide = fmt.w / fmt.h > 1.5;
       const f = socialListingFields();
       igCtx = { W: fmt.w, H: fmt.h, wide };
-      const b = { split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid, full1: buildIgFull1, duo: buildIgDuo, trio: buildIgTrio, quad: buildIgQuad, boarding: buildIgBoarding, card: buildIgCard, museum: buildIgMuseum, news: buildIgNews, blueprint: buildIgBlueprint, stamp: buildIgStamp }[style] || buildIgBold;
+      const b = { clear: buildIgClear, split: buildIgSplit, frame: buildIgFrame, corner: buildIgCorner, ribbon: buildIgRibbon, bleed: buildIgBleed, type: buildIgType, side: buildIgSide, polaroid: buildIgPolaroid, full1: buildIgFull1, duo: buildIgDuo, trio: buildIgTrio, quad: buildIgQuad, boarding: buildIgBoarding, card: buildIgCard, museum: buildIgMuseum, news: buildIgNews, blueprint: buildIgBlueprint, stamp: buildIgStamp }[style] || buildIgBold;
       return b(f, fmt.w, fmt.h, wide);
     }
 
@@ -6446,7 +6526,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(SOCIAL_PREFS_KEY) || 'null');
       if (saved) {
-        if (['bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'full1', 'duo', 'trio', 'quad', 'boarding', 'card', 'museum', 'news', 'blueprint', 'stamp', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
+        if (['clear', 'bold', 'split', 'frame', 'corner', 'ribbon', 'bleed', 'type', 'side', 'polaroid', 'full1', 'duo', 'trio', 'quad', 'boarding', 'card', 'museum', 'news', 'blueprint', 'stamp', 'flyer'].includes(saved.style)) state.igStyle = saved.style;
         if (IG_FORMATS[saved.format]) state.igFormat = saved.format;
         else if (saved.format === 'landscape') state.igFormat = 'square';  // Landscape was retired
         // John's branding always starts on; a realtor removes it per post, and that choice isn't remembered.
@@ -7023,7 +7103,7 @@
         kind = k;
         try { localStorage.setItem('flyergen_wz_kind', k); } catch (e) {}
         $$('.wz-kind').forEach(b => { b.classList.toggle('on', b.dataset.kind === k); b.setAttribute('aria-pressed', b.dataset.kind === k ? 'true' : 'false'); });
-        if (isPost() && state.igStyle === 'flyer') { state.igStyle = 'bold'; saveSocialPrefs(); }
+        if (isPost() && state.igStyle === 'flyer') { state.igStyle = 'clear'; saveSocialPrefs(); }
         setSocialView(isPost());
       }
       $$('.wz-kind').forEach(b => b.addEventListener('click', () => { setKind(b.dataset.kind); go(2); }));
