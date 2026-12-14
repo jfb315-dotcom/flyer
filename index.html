@@ -73,6 +73,10 @@
       z-index: 10;
     }
     .header-left { display: flex; align-items: center; gap: 16px; }
+    /* Way back to the loan officer's page (FlyerGen opens in a new tab, so Back doesn't help) */
+    .hdr-back { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.6); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .hdr-back:hover { background: rgba(255,255,255,.14); border-color: #fff; }
+    @media (max-width: 640px) { .hdr-back { min-height: 40px; padding: 0 12px; font-size: 14px; margin-left: auto; } }
     .hdr-logo { height: 64px; width: auto; display: block; }
     .header-text { border-left: 1px solid rgba(255, 255, 255, 0.35); padding-left: 16px; }
     .header-text h1 { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: #fff; line-height: 1.15; }
@@ -985,6 +989,7 @@
         <div class="provided">Provided by <strong id="loName">John Bischof</strong> &middot; <span class="nmls" id="loNmls">NMLS 165831</span> <span class="mobile-hide">&middot; <button type="button" id="btnReplayTour" class="btn-link" title="Replay the quick walkthrough">Show me how this works</button></span></div>
       </div>
     </div>
+    <a id="backToLo" class="hdr-back" href="https://john.hmsloan.com/">&larr; <span id="backToLoName">John</span>&rsquo;s page</a>
   </header>
 
 
@@ -1629,7 +1634,8 @@
       };
       if (desc) { desc.addEventListener('input', checkState); desc.addEventListener('change', checkState); }
       if (addr) { addr.addEventListener('input', checkState); addr.addEventListener('change', checkState); setTimeout(checkState, 800); }
-      set('loName', LO.name); set('loNmls', 'NMLS ' + LO.nmls); set('loBrandLabel', CONFIG.lender.first + '\u2019s branding:');
+      set('loName', LO.name); set('loNmls', 'NMLS ' + LO.nmls); set('backToLoName', LO.name.split(' ')[0]);
+      { const bk = document.getElementById('backToLo'); if (bk) bk.href = 'https://' + LO.site + '/'; } set('loBrandLabel', CONFIG.lender.first + '\u2019s branding:');
     });
 
     // Loan programs the realtor can tick per listing (Property metrics), in
