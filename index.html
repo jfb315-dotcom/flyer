@@ -6197,9 +6197,16 @@
       const im = new Image();
       im.onload = () => {
         n.asp = im.naturalWidth / im.naturalHeight;
+        // Shrink to a tiny picture, then smooth it back up to a medium one: a soft blur
+        // with no blocky squares when the download stretches it to full size.
+        const tiny = document.createElement('canvas');
+        tiny.width = 28; tiny.height = Math.max(1, Math.round(28 / n.asp));
+        tiny.getContext('2d').drawImage(im, 0, 0, tiny.width, tiny.height);
         const cv = document.createElement('canvas');
-        cv.width = 28; cv.height = Math.max(1, Math.round(28 / n.asp));
-        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        cv.width = 360; cv.height = Math.max(1, Math.round(360 / n.asp));
+        const cx = cv.getContext('2d');
+        cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+        cx.drawImage(tiny, 0, 0, cv.width, cv.height);
         n.soft = cv.toDataURL('image/jpeg', 0.85);
         n.ready = true;
         if (state.igStyle === 'clear') { try { lastSocialHTML = ''; renderSocialPreview(); } catch (e) { /* ignore */ } }
